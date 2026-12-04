@@ -65,6 +65,7 @@ TIER_LABELS = ("D", "C", "B", "A", "S")  # game enum Tier: 0=D .. 4=S
 FINANCE_TYPES = ("Wages Transfer Rent Tickets Hotel Shop Contract Tournament Sponsor Participation "
                  "AnnualBonus Loan Lawsuit Stickers Academy").split()
 T_TAG, T_NAME, T_LINEUP, T_SQUAD, T_STAFF = 0, 2, 14, 15, 16  # team fields
+T_IS_ACADEMY, T_ACADEMY_NAME = 6, 41  # academy flag and parent's linked academy name
 P_ID, P_NICK, P_FIRST, P_LAST, P_TEAM, P_RATING, P_CONTRACT, P_STATS, P_ROLE = 0, 1, 2, 3, 6, 9, 11, 14, 18
 P_BENCH_WEEKS, P_BENCHED_SINCE = 30, 57
 P_WANTS_TRANSFER, P_TRANSFER_EXPIRY, P_TRANSFER_REASON, P_RETIRED = 40, 41, 42, 43
@@ -1381,11 +1382,14 @@ def api_club(save):
                           "value": round(save.doc.node(path[0]).value)})
     ers_val, _, _ = team_ers(save)
     rank = team[T_PREV_RANK].value if T_PREV_RANK < len(team) and team[T_PREV_RANK].kind == "int" else None
+    acad_idx = academy_index_of(save)
+    my_academy = api_team_detail(save, text_or_empty(save.team(acad_idx)[T_TAG])) if acad_idx is not None else None
     return {"team": save.team_name, "tag": save.tag, "country": text_or_empty(team[3]),
             "logoKey": text_or_empty(team[19]) if len(team) > 19 else "",
             "club": club, "wages": wages, "maps": map_training(save)[1],
             "mapPool": active_map_pool(save), "postings": finance_postings(save),
             "ers": ers_val, "rank": rank, "lineup": team_lineup(save), "career": career_settings(save),
+            "academy": my_academy, "academies": academy_summary_list(save),
             "budgets": [{"key": k, "label": label, "value": finance[i].value} for k, (i, label) in BUDGETS.items()]}
 
 
@@ -2315,13 +2319,17 @@ def api_overview(save):
             "age": age_on(birth, save.game_date),
             "rating": p["rating"], "wage": contract_wage(f.get(11)), "free": p["free"],
         })
+    parents = parent_team_map(save)
     teams = []
     for tn in doc.section(TEAMS).value:
         t = tn.value
         ers_arr = t[T_ERS].value[0].value if T_ERS < len(t) and t[T_ERS].kind == "array" and t[T_ERS].value and t[T_ERS].value[0].kind == "array" else []
         ers_val = round(ers_arr[-1].value, 1) if ers_arr and ers_arr[-1].kind == "float" else 0.0
+        t_tag, t_name = text_or_empty(t[T_TAG]), text_or_empty(t[T_NAME])
+        is_acad = T_IS_ACADEMY < len(t) and t[T_IS_ACADEMY].kind == "bool" and t[T_IS_ACADEMY].value is True
+        parent = parents.get(t_name) or parents.get(t_tag)
         teams.append({
-            "tag": text_or_empty(t[T_TAG]), "name": text_or_empty(t[T_NAME]),
+            "tag": t_tag, "name": t_name,
             "country": text_or_empty(t[3]),
             "logoKey": text_or_empty(t[19]) if len(t) > 19 else "",
             "rating": round(t[T_RATING].value, 2) if t[T_RATING].kind == "float" else 0.0,
@@ -2329,8 +2337,10 @@ def api_overview(save):
             "ers": ers_val,
             "rank": t[T_PREV_RANK].value if T_PREV_RANK < len(t) and t[T_PREV_RANK].kind == "int" else 9999,
             "squad": len(t[T_SQUAD].value) if t[T_SQUAD].kind == "array" else 0,
+            "staff": len(t[T_STAFF].value) if t[T_STAFF].kind == "array" else 0,
             "budget": t[9].value if t[9].kind == "int" else 0,
-            "mine": text_or_empty(t[T_TAG]) == save.tag,
+            "isAcademy": is_acad, "parentName": parent["name"] if parent else "",
+            "mine": t_tag == save.tag,
         })
     teams.sort(key=lambda x: (-x["ers"], x["rank"], x["name"].lower()))
     save._overview_cache = {"myTag": save.tag, "team": save.team_name, "players": players, "teams": teams, "staff": staff_rows}
@@ -2357,6 +2367,70 @@ def team_lineup(save, team_index=None):
         rows.append({"nick": nick, "ref": p["ref"] if p else "", "role": role, "igl": igl,
                      "country": p["country"] if p else "",
                      "rating": p["rating"] if p else 0, "starter": nick in starters})
+    return rows
+
+
+def team_staff(save, team_index=None):
+    """List of staff members employed by the team."""
+    team = save.team(team_index)
+    rows = []
+    for x in team[T_STAFF].value:
+        if x.kind != "str":
+            continue
+        sid = x.value
+        p = save.by_id.get(sid)
+        rows.append({
+            "id": sid, "nick": p["nick"] if p else sid, "full": p["full"] if p else "",
+            "ref": p["ref"] if p else "", "role": p["role"] if p else "",
+            "country": p["country"] if p else "", "rating": p["rating"] if p else 0,
+            "me": p["me"] if p else False,
+        })
+    return rows
+
+
+def parent_team_map(save):
+    """Map academy team name/tag -> {'tag', 'name'} of its parent organization."""
+    parents = {}
+    for tn in save.doc.section(TEAMS).value:
+        t = tn.value
+        an = text_or_empty(t[T_ACADEMY_NAME]) if T_ACADEMY_NAME < len(t) else ""
+        if an:
+            parents[an] = {"tag": text_or_empty(t[T_TAG]), "name": text_or_empty(t[T_NAME])}
+    return parents
+
+
+def academy_index_of(save, team_index=None):
+    """Return the section-10 index of a team's academy team, or None if it has no academy."""
+    team = save.team(team_index)
+    an = text_or_empty(team[T_ACADEMY_NAME]) if T_ACADEMY_NAME < len(team) else ""
+    if not an:
+        return None
+    return save.team_by_tag.get(an)
+
+
+def academy_summary_list(save):
+    """Summary rows for every academy team in the save, sorted by ERS descending."""
+    parents = parent_team_map(save)
+    rows = []
+    for i, tn in enumerate(save.doc.section(TEAMS).value):
+        t = tn.value
+        if not (T_IS_ACADEMY < len(t) and t[T_IS_ACADEMY].kind == "bool" and t[T_IS_ACADEMY].value is True):
+            continue
+        t_tag, t_name = text_or_empty(t[T_TAG]), text_or_empty(t[T_NAME])
+        ers_val, _, _ = team_ers(save, i)
+        rank = t[T_PREV_RANK].value if T_PREV_RANK < len(t) and t[T_PREV_RANK].kind == "int" else 9999
+        parent = parents.get(t_name) or parents.get(t_tag)
+        total_budget = sum(t[idx].value for idx, _ in TEAM_BUDGETS.values() if idx < len(t) and t[idx].kind == "int")
+        rows.append({
+            "tag": t_tag, "name": t_name, "country": text_or_empty(t[3]),
+            "logoKey": text_or_empty(t[19]) if len(t) > 19 else "",
+            "parentTag": parent["tag"] if parent else "", "parentName": parent["name"] if parent else "",
+            "rank": rank, "ers": ers_val if ers_val is not None else 0.0,
+            "squad": len(t[T_SQUAD].value) if t[T_SQUAD].kind == "array" else 0,
+            "staff": len(t[T_STAFF].value) if t[T_STAFF].kind == "array" else 0,
+            "budget": total_budget,
+        })
+    rows.sort(key=lambda r: (-r["ers"], r["rank"], r["name"].lower()))
     return rows
 
 
@@ -2626,11 +2700,20 @@ def api_team_detail(save, tag):
     ers_val, _, _ = team_ers(save, ti)
     rank = team[T_PREV_RANK].value if T_PREV_RANK < len(team) and team[T_PREV_RANK].kind == "int" else None
     rating = round(team[T_RATING].value, 2) if team[T_RATING].kind == "float" else 0.0
+    t_tag, t_name = text_or_empty(team[T_TAG]), text_or_empty(team[T_NAME])
+    is_acad = T_IS_ACADEMY < len(team) and team[T_IS_ACADEMY].kind == "bool" and team[T_IS_ACADEMY].value is True
+    parents = parent_team_map(save) if is_acad else {}
+    parent = parents.get(t_name) or parents.get(t_tag)
+    acad_idx = academy_index_of(save, ti)
+    acad_team = save.team(acad_idx) if acad_idx is not None else None
     return {
-        "tag": text_or_empty(team[T_TAG]), "name": text_or_empty(team[T_NAME]), "country": text_or_empty(team[3]),
+        "tag": t_tag, "name": t_name, "country": text_or_empty(team[3]),
         "logoKey": text_or_empty(team[19]) if len(team) > 19 else "", "mine": ti == save.team_idx,
+        "isAcademy": is_acad, "parentTeam": parent,
+        "academyTag": text_or_empty(acad_team[T_TAG]) if acad_team else "",
+        "academyName": text_or_empty(acad_team[T_NAME]) if acad_team else "",
         "rank": rank, "rating": rating, "ers": ers_val, "fields": fields, "budgets": budgets,
-        "maps": map_training(save, ti)[1], "lineup": team_lineup(save, ti),
+        "maps": map_training(save, ti)[1], "lineup": team_lineup(save, ti), "staff": team_staff(save, ti),
     }
 
 

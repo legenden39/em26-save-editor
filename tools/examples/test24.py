@@ -69,4 +69,31 @@ print("sponsor complete-all & claim verified:", res_claim_all["claimed"], "remai
 
 assert "spCompleteAllBtn" in html and "spClaimAllBtn" in html
 
+# 3. Academy teams: listing, parent link, squad + staff + budgets + ERS editing
+club = e.api_club(save)
+acads = club["academies"]
+assert len(acads) >= 20, len(acads)
+acad_with_staff = next(a for a in acads if a["squad"] > 0 and a["staff"] > 0 and a["parentName"])
+ad = e.api_team_detail(save, acad_with_staff["tag"])
+assert ad["isAcademy"] is True
+assert ad["parentTeam"] and ad["parentTeam"]["name"] == acad_with_staff["parentName"]
+assert len(ad["lineup"]) == acad_with_staff["squad"]
+assert len(ad["staff"]) == acad_with_staff["staff"]
+# Verify parent links back to academy
+parent_d = e.api_team_detail(save, ad["parentTeam"]["tag"])
+assert parent_d["academyTag"] == ad["tag"]
+# Edit academy budgets and ERS
+e.api_save(store, save, {
+    "stamp": stamp(),
+    "teamTag": ad["tag"],
+    "teamBudgets": {"transfer": 1234567},
+    "teamFields": {"ers": 1550},
+})
+ad2 = e.api_team_detail(save, ad["tag"])
+tb = next(b["value"] for b in ad2["budgets"] if b["key"] == "transfer")
+assert tb == 1234567 and ad2["ers"] == 1550.0, (tb, ad2["ers"])
+print("academy squad/staff/budgets/ERS verified on", ad["name"], "(parent:", ad["parentTeam"]["name"] + ")")
+
+assert 'data-sub="finAcademy"' in html and 'id="teamStaffList"' in html
+
 print("ALL GODPANEL FEATURE TESTS PASSED")

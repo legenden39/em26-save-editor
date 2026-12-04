@@ -1023,6 +1023,7 @@
       <div class="tabs" id="finTabs">
         <button data-sub="finEconomy" class="on"><span data-topic="club"></span> Money &amp; wages</button>
         <button data-sub="finClub"><span data-topic="profile"></span> Club &amp; lineup</button>
+        <button data-sub="finAcademy"><span data-topic="squad"></span> Academy</button>
         <button data-sub="finMaps"><span data-topic="maps"></span> Maps</button>
         <button data-sub="finCareer"><span data-topic="settings"></span> Career &amp; resets</button>
       </div>
@@ -1069,6 +1070,24 @@
           <div class="row" style="margin:12px 0 0">
             <span class="sub" id="lineupCount" style="margin:0"></span>
             <button id="lineupSave" type="button" class="primary" disabled>Save Lineup</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="finAcademy" hidden>
+        <div id="myAcademyBox"></div>
+        <div class="panel">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="squad"></span>All Academy Teams in Save<span class="expBadge" title="Experimental: academy editing is not yet verified in game.">Experimental</span></h3>
+          <p class="hint">Inspect or edit any academy team's squad, staff, budgets, map training and ERS points.</p>
+          <div class="row">
+            <input id="acadSearch" placeholder="Search academy, parent club or country…" aria-label="Search academy teams" style="flex:1; min-width:200px">
+            <span class="sub" id="acadCount" style="margin:0 0 0 auto"></span>
+          </div>
+          <div class="tableWrap">
+            <table class="list">
+              <thead><tr><th>Academy</th><th>Parent Club</th><th>Country</th><th>Rank</th><th>ERS</th><th>Squad</th><th>Staff</th><th>Budgets ($)</th><th></th></tr></thead>
+              <tbody id="acadBody"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -1317,6 +1336,7 @@
     <div id="teamView" hidden>
       <div class="row" style="margin-bottom:12px">
         <button id="teamBack" type="button">← Back to Market</button>
+        <span id="teamRelLinks" style="display:inline-flex; gap:8px; flex-wrap:wrap"></span>
       </div>
       <p class="pageIntro">Edit any team in the game: its details and budgets, map training and lineup. Click Save Changes when you are done.</p>
       <div class="tabs" id="teamTabs">
@@ -1347,11 +1367,16 @@
       </div>
       <div id="teamSquadTab" hidden>
         <div class="panel">
+          <h3 class="section" style="margin-top:0">Starting Lineup &amp; Squad</h3>
           <div id="teamLineupList"></div>
           <div class="row" style="margin:12px 0 0">
             <span class="sub" id="teamLineupCount" style="margin:0"></span>
             <button id="teamLineupSave" type="button" class="primary" disabled>Save Lineup</button>
           </div>
+        </div>
+        <div class="panel">
+          <h3 class="section" style="margin-top:0">Staff</h3>
+          <div id="teamStaffList"></div>
         </div>
       </div>
     </div>
@@ -2368,6 +2393,59 @@ async function openFinances() {
   }));
   renderLineupEditor($("lineupList"), $("lineupCount"), $("lineupSave"), data.lineup || [], null, openFinances);
 
+  // Academy tab (your club's academy + directory of all academy teams in the save)
+  const myAcad = data.academy;
+  if (myAcad) {
+    const aTotal = (myAcad.budgets || []).reduce((n, b) => n + b.value, 0);
+    const aSquad = myAcad.lineup || [];
+    const aStaff = myAcad.staff || [];
+    $("myAcademyBox").replaceChildren(el("div", { className: "panel accent" },
+      el("div", { className: "groupHead" },
+        el("div", { style: "flex:1; display:flex; align-items:center; gap:10px; flex-wrap:wrap" },
+          avatarThumb("Teams", [myAcad.name, myAcad.logoKey, myAcad.tag], myAcad.tag || myAcad.name, { size: "lg", kind: "logo" }),
+          el("b", { style: "font-size:16px" }, myAcad.name),
+          flagNode(myAcad.country, { withText: true }),
+          el("span", { className: "tag info" }, "Your Academy")),
+        el("button", { type: "button", className: "primary small", onclick: guard(() => openTeam(myAcad.tag)) }, "Edit Academy (Budgets, ERS, Lineup & Staff)")),
+      el("div", { className: "kpiGrid", style: "margin-bottom:12px" },
+        kpiCard("Academy Funds", "$" + aTotal.toLocaleString("en-US"), `${(myAcad.budgets || []).length} budgets`),
+        kpiCard("ERS & Rank", myAcad.ers != null ? `${Math.round(myAcad.ers)} ERS` : "–", myAcad.rank ? `Rank #${myAcad.rank}` : ""),
+        kpiCard("Squad", `${aSquad.length} player${aSquad.length === 1 ? "" : "s"}`),
+        kpiCard("Staff", `${aStaff.length} staff`)),
+      aSquad.length ? el("div", { className: "chipBar", style: "margin-bottom:8px" },
+        el("span", { className: "sub", style: "align-self:center; margin-right:4px" }, "Players:"),
+        ...aSquad.map(r => el("button", { type: "button", className: "chip", disabled: !r.ref, onclick: guard(() => pick(r.ref)) },
+          avatarThumb("Players", [r.nick], r.nick, { size: "xs" }), flagNode(r.country), r.nick))) : "",
+      aStaff.length ? el("div", { className: "chipBar" },
+        el("span", { className: "sub", style: "align-self:center; margin-right:4px" }, "Staff:"),
+        ...aStaff.map(s => el("button", { type: "button", className: "chip", disabled: !s.ref, onclick: guard(() => pick(s.ref)) },
+          avatarThumb("Staffs", [s.nick, s.full], s.nick, { size: "xs" }), flagNode(s.country), s.nick, s.role ? el("small", {}, s.role) : ""))) : ""));
+  } else {
+    $("myAcademyBox").replaceChildren(el("div", { className: "panel" },
+      el("h3", { className: "cardHead" }, icon("squad"), "Your Club's Academy"),
+      el("div", { className: "emptyState" }, "Your club does not have an academy team yet in this save. Create an academy in the game first, and it will appear here — or inspect and edit any existing academy team below.")));
+  }
+  const acads = data.academies || [];
+  const renderAcads = () => {
+    const q = $("acadSearch").value.trim().toLowerCase();
+    const list = acads.filter(a => !q || `${a.name} ${a.tag} ${a.parentName} ${a.country}`.toLowerCase().includes(q));
+    $("acadCount").textContent = `Showing ${list.length} of ${acads.length}`;
+    $("acadBody").replaceChildren(...list.map(a => el("tr", { className: "clickable", onclick: guard(() => openTeam(a.tag)) },
+      el("td", {}, el("span", { className: "mediaCell" }, avatarThumb("Teams", [a.name, a.logoKey, a.tag], a.tag || a.name, { size: "sm", kind: "logo" }), el("b", {}, a.name))),
+      el("td", {}, a.parentName || "–"),
+      el("td", {}, flagNode(a.country, { withText: true })),
+      el("td", {}, a.rank < 9999 ? "#" + a.rank : "–"),
+      el("td", {}, Math.round(a.ers)),
+      el("td", {}, a.squad),
+      el("td", {}, a.staff),
+      el("td", {}, "$" + a.budget.toLocaleString("en-US")),
+      el("td", {}, el("button", { type: "button", className: "small", onclick: guard(e => { e.stopPropagation(); return openTeam(a.tag); }) }, "Edit")))));
+    if (!list.length) $("acadBody").append(el("tr", {}, el("td", { colSpan: 9, className: "hint" }, "No academy teams match your search.")));
+  };
+  $("acadSearch").value = "";
+  $("acadSearch").oninput = renderAcads;
+  renderAcads();
+
   const mapInputs = data.maps.map(m => {
     const input = el("input", { id: "m_" + m.key, type: "number", min: 0, max: 100, step: 0.1, value: m.value });
     input.oninput = () => track(input, "maps", m.key, m.value, input.value === "" ? "" : Number(input.value));
@@ -3246,9 +3324,14 @@ async function openTeam(tag) {
   show("teamView");
   setAvatar(data.tag || data.name, { type: "Teams", keys: [data.name, data.logoKey, data.tag], kind: "logo" });
   $("title").textContent = data.name;
-  const teamSub = [data.tag, data.country, data.rank && `VRS/ERS #${data.rank}`, `Rating ${data.rating.toFixed(1)}`].filter(Boolean).join(" · ");
+  const teamSub = [data.isAcademy ? "Academy" : "", data.parentTeam ? `Parent: ${data.parentTeam.name}` : "", data.tag, data.country, data.rank && `VRS/ERS #${data.rank}`, `Rating ${data.rating.toFixed(1)}`].filter(Boolean).join(" · ");
   $("subtitle").replaceChildren(...(data.country ? [flagNode(data.country), " ", teamSub] : [teamSub]),
+    data.isAcademy ? el("span", { className: "tag info", style: "margin-left:6px" }, "Academy") : "",
     el("span", { className: "expBadge", title: "Experimental: editing other teams is not yet verified in game." }, "Experimental"));
+  const relBtns = [];
+  if (data.parentTeam) relBtns.push(el("button", { type: "button", onclick: guard(() => openTeam(data.parentTeam.tag)) }, `Parent club: ${data.parentTeam.name}`));
+  if (data.academyTag) relBtns.push(el("button", { type: "button", onclick: guard(() => openTeam(data.academyTag)) }, `Open Academy: ${data.academyName || data.academyTag}`));
+  $("teamRelLinks").replaceChildren(...relBtns);
   const refreshTeamLogo = () => {
     setAvatar(data.tag || data.name, { type: "Teams", keys: [data.name, data.logoKey, data.tag], kind: "logo" });
     renderAssetBar($("teamLogoBar"), {
@@ -3281,6 +3364,25 @@ async function openTeam(tag) {
     for (const inp of mapInputs) { inp.value = v; inp.oninput(); }
   };
   renderLineupEditor($("teamLineupList"), $("teamLineupCount"), $("teamLineupSave"), data.lineup || [], data.tag, () => openTeam(data.tag));
+  const staffRows = data.staff || [];
+  $("teamStaffList").replaceChildren(...staffRows.map(s => {
+    const name = s.ref ? el("button", { type: "button", className: "link", onclick: guard(() => pick(s.ref)) }, s.nick) : s.nick;
+    const relBtn = s.ref && !s.me ? el("button", { type: "button", className: "small danger", onclick: guard(async () => {
+      if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+      if (!confirm(`Release ${s.nick} from ${data.name}?`)) return;
+      status("Releasing…");
+      await api("release", {}, { stamp, ref: s.ref, anyTeam: true });
+      await openTeam(data.tag);
+      status(`${s.nick} is now a free agent. A backup was made first.`, "ok");
+    }) }, "Release") : "";
+    return el("div", { className: "flagRow" },
+      el("div", { style: "display:flex; align-items:center; gap:7px; flex-wrap:wrap" },
+        avatarThumb("Staffs", [s.nick, s.full], s.nick, { size: "sm" }), flagNode(s.country), name, " ",
+        el("small", { className: "sub" }, [s.role, `Reputation ${s.rating}`].filter(Boolean).join(" · "))),
+      el("div", { style: "display:flex; gap:8px; align-items:center" },
+        s.role ? el("span", { className: "tag" }, s.role) : "", relBtn));
+  }));
+  if (!staffRows.length) $("teamStaffList").append(el("div", { className: "emptyState" }, "No staff on this team."));
   status("");
 }
 
@@ -3365,7 +3467,7 @@ function renderOverview() {
         el("td", {}, p.wage ? "$" + p.wage.toLocaleString("en-US") : "–"), el("td", {}, ...tags));
     }));
   } else if (ovTab === "teams") {
-    rows = ovData.teams.filter(t => !q || `${t.name} ${t.tag} ${t.country}`.toLowerCase().includes(q)).sort(cmp);
+    rows = ovData.teams.filter(t => !q || `${t.name} ${t.tag} ${t.country} ${t.isAcademy ? "academy " + t.parentName : ""}`.toLowerCase().includes(q)).sort(cmp);
     makeHead([["rank", "Rank"], ["name", "Team"], ["country", "Country"], ["rating", "Rating"],
       ["pr", "PR"], ["ers", "ERS"], ["squad", "Squad"], ["budget", "Transfer Budget ($)"], ["", ""]]);
     const shown = rows.slice(0, ovLimit);
@@ -3376,7 +3478,7 @@ function renderOverview() {
         onclick: () => { ovTab = "players"; ovTeamTag = t.tag; $("ovSearch").value = ""; $("ovPlayerFilter").value = "all"; $("ovPlayerRole").value = "all"; ovLimit = 100; renderOverview(); status(`Showing players on ${t.name}.`); }
       },
         el("td", {}, t.rank < 9999 ? "#" + t.rank : "–"),
-        el("td", {}, el("span", { className: "mediaCell" }, avatarThumb("Teams", [t.name, t.logoKey, t.tag], t.tag || t.name, { size: "sm", kind: "logo" }), el("b", {}, t.name), el("small", { className: "sub" }, t.tag))),
+        el("td", {}, el("span", { className: "mediaCell" }, avatarThumb("Teams", [t.name, t.logoKey, t.tag], t.tag || t.name, { size: "sm", kind: "logo" }), el("b", {}, t.name), el("small", { className: "sub" }, t.tag), t.isAcademy ? el("span", { className: "tag info" }, "Academy") : "")),
         el("td", {}, flagNode(t.country, { withText: true })),
         el("td", {}, el("span", { className: "ratPill " + (t.rating >= 17 ? "hi" : t.rating >= 13 ? "good" : "") }, t.rating.toFixed(1))),
         el("td", {}, t.pr),
