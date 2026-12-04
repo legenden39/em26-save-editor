@@ -264,6 +264,187 @@ def initial_save_dir():
     return SAVE_ROOT
 
 
+STEAM_APP_ID = "2749950"
+ASSET_TYPES = ("Players", "Staffs", "Teams", "Sponsors", "Tournaments")
+IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp")
+IMAGE_MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
+
+
+def discover_workshop_roots():
+    """Find Steam Workshop content folders for Esports Manager 2026 (app 2749950)."""
+    env = os.environ.get("EM26_WORKSHOP_DIR")
+    if env is not None:
+        env = env.strip()
+        if not env or env.lower() == "none":
+            return []
+        return [os.path.abspath(env)] if os.path.isdir(env) else []
+    steam_roots = []
+    if os.name == "nt":
+        for key in ("ProgramFiles(x86)", "ProgramFiles"):
+            base = os.environ.get(key)
+            if base:
+                steam_roots.append(os.path.join(base, "Steam"))
+    elif sys.platform == "darwin":
+        steam_roots.append(os.path.expanduser("~/Library/Application Support/Steam"))
+    else:
+        for p in ("~/.local/share/Steam", "~/.steam/steam",
+                  "~/.var/app/com.valvesoftware.Steam/.local/share/Steam"):
+            steam_roots.append(os.path.expanduser(p))
+    libraries = []
+    seen_libs = set()
+    for sr in steam_roots:
+        if not os.path.isdir(sr):
+            continue
+        for lib in [sr]:
+            norm = os.path.normcase(os.path.abspath(lib))
+            if norm not in seen_libs:
+                seen_libs.add(norm)
+                libraries.append(os.path.abspath(lib))
+        vdf = os.path.join(sr, "steamapps", "libraryfolders.vdf")
+        if os.path.isfile(vdf):
+            try:
+                text = open(vdf, encoding="utf-8", errors="ignore").read()
+                for raw in re.findall(r'"path"\s+"([^"]+)"', text):
+                    lib = raw.replace("\\\\", "\\")
+                    norm = os.path.normcase(os.path.abspath(lib))
+                    if os.path.isdir(lib) and norm not in seen_libs:
+                        seen_libs.add(norm)
+                        libraries.append(os.path.abspath(lib))
+            except OSError:
+                pass
+    roots = []
+    for lib in libraries:
+        ws = os.path.join(lib, "steamapps", "workshop", "content", STEAM_APP_ID)
+        if os.path.isdir(ws):
+            roots.append(ws)
+    return roots
+
+
+def workshop_image_packs(roots=None):
+    """Return Workshop image packs (workshop.json kind=='Images') sorted by ascending Workshop ID."""
+    roots = discover_workshop_roots() if roots is None else roots
+    packs = []
+    seen = set()
+    for ws in roots:
+        try:
+            entries = os.listdir(ws)
+        except OSError:
+            continue
+        for name in entries:
+            full = os.path.join(ws, name)
+            norm = os.path.normcase(os.path.abspath(full))
+            if norm in seen or not os.path.isdir(full):
+                continue
+            meta_file = os.path.join(full, "workshop.json")
+            if not os.path.isfile(meta_file):
+                continue
+            try:
+                meta = json.loads(open(meta_file, encoding="utf-8", errors="replace").read())
+            except (OSError, ValueError):
+                continue
+            if not isinstance(meta, dict) or meta.get("kind") != "Images":
+                continue
+            seen.add(norm)
+            sort_num = int(name) if name.isdigit() else 10**18
+            packs.append({"id": name, "name": str(meta.get("name") or name), "path": full, "_sort": (sort_num, name)})
+    packs.sort(key=lambda p: p["_sort"])
+    return [{"id": p["id"], "name": p["name"], "path": p["path"]} for p in packs]
+
+
+def _scan_image_folder(folder):
+    """Map lowercase stem -> full file path in folder (preferring .png over other extensions)."""
+    found = {}
+    if not os.path.isdir(folder):
+        return found
+    try:
+        entries = sorted(os.listdir(folder))
+    except OSError:
+        return found
+    for fn in entries:
+        stem, ext = os.path.splitext(fn)
+        ext_l = ext.lower()
+        if not stem or ext_l not in IMAGE_EXTS:
+            continue
+        full = os.path.join(folder, fn)
+        if not os.path.isfile(full):
+            continue
+        key = stem.lower()
+        if key not in found or (ext_l == ".png" and not found[key].lower().endswith(".png")):
+            found[key] = full
+    return found
+
+
+class AssetCatalog:
+    """Offline index of CustomAssets + Steam Workshop image packs (CustomAssets first, then ascending Workshop ID)."""
+    def __init__(self, store):
+        self.store = store
+        self.lock = threading.RLock()
+        self.version = 0
+        self.packs = []
+        self.custom_map = {t: {} for t in ASSET_TYPES}
+        self.workshop_map = {t: {} for t in ASSET_TYPES}
+        self._loaded = False
+
+    def custom_dir(self):
+        env = os.environ.get("EM26_CUSTOM_ASSETS_DIR")
+        if env and env.strip():
+            return os.path.abspath(env.strip())
+        return os.path.join(os.path.dirname(os.path.abspath(self.store.root_dir)), "CustomAssets")
+
+    def ensure(self):
+        with self.lock:
+            if not self._loaded:
+                self.refresh()
+
+    def refresh(self):
+        with self.lock:
+            cdir = self.custom_dir()
+            custom_map = {t: _scan_image_folder(os.path.join(cdir, t)) for t in ASSET_TYPES}
+            packs = workshop_image_packs()
+            workshop_map = {t: {} for t in ASSET_TYPES}
+            # Ascending Workshop ID order: first pack with an image wins (matches the game).
+            for pack in packs:
+                for t in ASSET_TYPES:
+                    for key, path in _scan_image_folder(os.path.join(pack["path"], t)).items():
+                        workshop_map[t].setdefault(key, path)
+            self.packs = packs
+            self.custom_map = custom_map
+            self.workshop_map = workshop_map
+            self.version += 1
+            self._loaded = True
+
+    def resolve(self, kind, key):
+        if kind not in ASSET_TYPES:
+            return None, None
+        k = str(key or "").strip().lower()
+        if not k or "/" in k or "\\" in k or ".." in k:
+            return None, None
+        self.ensure()
+        with self.lock:
+            p = self.custom_map[kind].get(k)
+            if p and os.path.isfile(p):
+                return p, "custom"
+            p = self.workshop_map[kind].get(k)
+            if p and os.path.isfile(p):
+                return p, "workshop"
+        return None, None
+
+    def manifest(self):
+        self.ensure()
+        with self.lock:
+            avail = {t: sorted(set(self.custom_map[t]) | set(self.workshop_map[t])) for t in ASSET_TYPES}
+            custom = {t: sorted(self.custom_map[t]) for t in ASSET_TYPES}
+            total = sum(len(v) for v in avail.values())
+            return {
+                "version": self.version,
+                "hasAssets": total > 0,
+                "total": total,
+                "packs": [{"id": p["id"], "name": p["name"]} for p in self.packs],
+                "custom": custom,
+                "available": avail,
+            }
+
+
 class Store:
     def __init__(self, root_dir, real=False):
         self.root_dir = root_dir
@@ -272,6 +453,7 @@ class Store:
         self.auto_dir = SAVE_ROOT if real else root_dir
         self.lock = threading.RLock()
         self.current = None
+        self.assets = AssetCatalog(self)
 
     def save_dir_info(self):
         return {"path": self.root_dir, "slots": count_slots(self.root_dir), "auto": self.auto_dir,
@@ -288,6 +470,7 @@ class Store:
             else:
                 folder = self.auto_dir
             self.root_dir, self.current = folder, None
+            self.assets.refresh()
             if self.real:
                 settings = read_settings()
                 if os.path.normcase(folder) == os.path.normcase(self.auto_dir):
@@ -1129,7 +1312,9 @@ def api_club(save):
                           "value": round(save.doc.node(path[0]).value)})
     ers_val, _, _ = team_ers(save)
     rank = team[T_PREV_RANK].value if T_PREV_RANK < len(team) and team[T_PREV_RANK].kind == "int" else None
-    return {"team": save.team_name, "tag": save.tag, "country": text_or_empty(team[3]), "club": club, "wages": wages, "maps": map_training(save)[1],
+    return {"team": save.team_name, "tag": save.tag, "country": text_or_empty(team[3]),
+            "logoKey": text_or_empty(team[19]) if len(team) > 19 else "",
+            "club": club, "wages": wages, "maps": map_training(save)[1],
             "mapPool": active_map_pool(save), "postings": finance_postings(save),
             "ers": ers_val, "rank": rank, "lineup": team_lineup(save), "career": career_settings(save),
             "budgets": [{"key": k, "label": label, "value": finance[i].value} for k, (i, label) in BUDGETS.items()]}
@@ -1440,6 +1625,7 @@ def tournaments(save):
         v = t.value if t.kind == "array" else []
         if len(v) > 10 and v[0].kind == "str" and v[TOUR_PRIZE].kind == "int":
             rows.append({"key": i, "name": v[0].value, "place": ", ".join(x.value for x in (v[10], v[9]) if x.kind == "str" and x.value),
+                         "logoKey": v[21].value if len(v) > 21 and v[21].kind == "str" else "",
                          "value": v[TOUR_PRIZE].value})
     return sorted(rows, key=lambda r: -r["value"])
 
@@ -1974,6 +2160,7 @@ def api_overview(save):
         teams.append({
             "tag": text_or_empty(t[T_TAG]), "name": text_or_empty(t[T_NAME]),
             "country": text_or_empty(t[3]),
+            "logoKey": text_or_empty(t[19]) if len(t) > 19 else "",
             "rating": round(t[T_RATING].value, 2) if t[T_RATING].kind == "float" else 0.0,
             "pr": t[T_PR].value if t[T_PR].kind == "int" else 0,
             "ers": ers_val,
@@ -2277,7 +2464,8 @@ def api_team_detail(save, tag):
     rank = team[T_PREV_RANK].value if T_PREV_RANK < len(team) and team[T_PREV_RANK].kind == "int" else None
     rating = round(team[T_RATING].value, 2) if team[T_RATING].kind == "float" else 0.0
     return {
-        "tag": text_or_empty(team[T_TAG]), "name": text_or_empty(team[T_NAME]), "country": text_or_empty(team[3]), "mine": ti == save.team_idx,
+        "tag": text_or_empty(team[T_TAG]), "name": text_or_empty(team[T_NAME]), "country": text_or_empty(team[3]),
+        "logoKey": text_or_empty(team[19]) if len(team) > 19 else "", "mine": ti == save.team_idx,
         "rank": rank, "rating": rating, "ers": ers_val, "fields": fields, "budgets": budgets,
         "maps": map_training(save, ti)[1], "lineup": team_lineup(save, ti),
     }
@@ -2327,13 +2515,13 @@ def make_server(store, port=0):
         def log_message(self, *args):
             pass
 
-        def reply(self, status, body, kind="application/json; charset=utf-8"):
+        def reply(self, status, body, kind="application/json; charset=utf-8", cache="no-store"):
             raw = body if isinstance(body, bytes) else json.dumps(body).encode()
             try:
                 self.send_response(status)
                 self.send_header("Content-Type", kind)
                 self.send_header("Content-Length", str(len(raw)))
-                self.send_header("Cache-Control", "no-store")
+                self.send_header("Cache-Control", cache)
                 self.end_headers()
                 self.wfile.write(raw)
             except ConnectionError:
@@ -2348,6 +2536,19 @@ def make_server(store, port=0):
             if url.path == "/" and body is None:
                 with open(os.path.join(HERE, "editor.html"), "rb") as f:
                     return self.reply(200, f.read(), "text/html; charset=utf-8")
+            if url.path == "/api/asset" and body is None:
+                if self.headers.get("X-Token") != TOKEN and q.get("token") != TOKEN:
+                    return self.reply(403, {"error": "Invalid token."})
+                path, _ = store.assets.resolve(q.get("type", ""), q.get("key", ""))
+                if not path:
+                    return self.reply(404, {"error": "Asset not found."})
+                try:
+                    with open(path, "rb") as f:
+                        raw = f.read()
+                except OSError:
+                    return self.reply(404, {"error": "Asset not found."})
+                mime = IMAGE_MIME.get(os.path.splitext(path)[1].lower(), "application/octet-stream")
+                return self.reply(200, raw, mime, cache="private, max-age=60")
             if self.headers.get("X-Token") != TOKEN:
                 return self.reply(403, {"error": "Open the editor using the link printed in the terminal."})
             if url.path == "/api/ping":
@@ -2357,6 +2558,10 @@ def make_server(store, port=0):
                 self.server.goodbye()
                 return self.reply(200, {"ok": True})
             try:
+                if url.path == "/api/assets":
+                    if q.get("refresh") == "1":
+                        store.assets.refresh()
+                    return self.reply(200, store.assets.manifest())
                 if url.path == "/api/slots":
                     return self.reply(200, store.slots())
                 if url.path == "/api/saveDir":

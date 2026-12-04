@@ -1,6 +1,6 @@
-# Visual editor tests: sponsor tier letters, offline country flags (and later assets & upload).
+# Visual editor tests: sponsor tier letters, offline country flags, Workshop + CustomAssets images.
 # Run from a temp folder: python test23.py <repo folder>
-import sys, os, re, json, shutil
+import sys, os, re, json, shutil, threading, urllib.request, urllib.error
 sys.dont_write_bytecode = True
 sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, sys.argv[1])
@@ -33,7 +33,7 @@ assert people and all("country" in p and "full" in p for p in people)
 first_p = e.describe(save, save.person(people[0]["ref"]))
 assert "country" in first_p and "full" in first_p
 club = e.api_club(save)
-assert club.get("country") and club.get("tag")
+assert club.get("country") and club.get("tag") and "logoKey" in club
 assert club["lineup"] and all("country" in r for r in club["lineup"])
 td = e.api_team_detail(save, club["tag"])
 assert td.get("country") == club["country"]
@@ -50,5 +50,86 @@ assert not missing_iso, f"countries missing from COUNTRY_ISO: {missing_iso}"
 missing_svg = sorted({iso_map[c.lower()] for c in save.countries if iso_map[c.lower()] not in flag_keys})
 assert not missing_svg, f"ISO codes missing from FLAG_SVG: {missing_svg}"
 print("offline flags verified:", len(save.countries), "countries,", len(flag_keys), "SVG flag templates")
+
+# 4. AssetCatalog priority order, pack filtering, path traversal protection, and HTTP serving
+PNG_A = b"\x89PNG\r\n\x1a\nAAAA"
+PNG_B = b"\x89PNG\r\n\x1a\nBBBB"
+PNG_C = b"\x89PNG\r\n\x1a\nCCCC"
+ws_mock = os.path.abspath("t23/mock_ws")
+custom_mock = os.path.abspath("t23/CustomAssets")
+for rel, data in [
+    ("100/workshop.json", b'{"kind":"Images","name":"Older Pack"}'),
+    ("100/Players/s1mple.png", PNG_A),
+    ("100/Teams/Vitality.png", PNG_A),
+    ("200/workshop.json", b'{"kind":"Images","name":"Newer Pack"}'),
+    ("200/Players/s1mple.png", PNG_B),
+    ("200/Players/ZywOo.png", PNG_B),
+    ("200/Sponsors/117.png", PNG_B),
+    ("300/workshop.json", b'{"kind":"Tactics","name":"Not Images"}'),
+    ("300/Players/ignored.png", PNG_B),
+]:
+    p = os.path.join(ws_mock, *rel.split("/"))
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "wb").write(data)
+os.makedirs(os.path.join(custom_mock, "Players"), exist_ok=True)
+open(os.path.join(custom_mock, "Players", "ZywOo.png"), "wb").write(PNG_C)
+
+old_ws = os.environ.get("EM26_WORKSHOP_DIR")
+try:
+    # 4a. Empty/no-Workshop mode works cleanly
+    os.environ["EM26_WORKSHOP_DIR"] = "none"
+    store.assets.refresh()
+    m_empty = store.assets.manifest()
+    assert m_empty["packs"] == []
+    assert "zywoo" in m_empty["custom"]["Players"]
+    assert "s1mple" not in m_empty["available"]["Players"]
+
+    # 4b. Mock Workshop + CustomAssets priority: CustomAssets > lower Workshop ID > higher Workshop ID
+    os.environ["EM26_WORKSHOP_DIR"] = ws_mock
+    store.assets.refresh()
+    m = store.assets.manifest()
+    assert [p["id"] for p in m["packs"]] == ["100", "200"], m["packs"]
+    p_s1mple, src_s1mple = store.assets.resolve("Players", "s1mple")
+    assert src_s1mple == "workshop" and open(p_s1mple, "rb").read() == PNG_A  # pack 100 beats pack 200
+    p_zywoo, src_zywoo = store.assets.resolve("Players", "zywoo")
+    assert src_zywoo == "custom" and open(p_zywoo, "rb").read() == PNG_C  # CustomAssets beats pack 200
+    assert store.assets.resolve("Players", "ignored") == (None, None)  # Tactics pack ignored
+    assert store.assets.resolve("Players", "../workshop") == (None, None)  # path traversal blocked
+    assert store.assets.resolve("BadType", "s1mple") == (None, None)
+
+    # 4c. HTTP endpoint auth & serving
+    srv = e.make_server(store, 0)
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        base = f"http://127.0.0.1:{srv.server_port}"
+        try:
+            urllib.request.urlopen(f"{base}/api/asset?type=Players&key=s1mple")
+            raise AssertionError("expected 403 without token")
+        except urllib.error.HTTPError as err:
+            assert err.code == 403
+        with urllib.request.urlopen(f"{base}/api/asset?type=Players&key=s1mple&token={e.TOKEN}") as r:
+            assert r.status == 200 and r.read() == PNG_A
+        with urllib.request.urlopen(f"{base}/api/asset?type=Players&key=ZywOo&token={e.TOKEN}") as r:
+            assert r.status == 200 and r.read() == PNG_C
+        req = urllib.request.Request(f"{base}/api/assets", headers={"X-Token": e.TOKEN})
+        with urllib.request.urlopen(req) as r:
+            jm = json.loads(r.read())
+            assert jm["hasAssets"] and "117" in jm["available"]["Sponsors"]
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+    # 4d. Real Workshop discovery (if installed on this machine) returns ascending ID order
+    os.environ.pop("EM26_WORKSHOP_DIR", None)
+    real_packs = e.workshop_image_packs()
+    ids = [int(p["id"]) for p in real_packs if p["id"].isdigit()]
+    assert ids == sorted(ids), ids
+    print("asset catalog verified:", len(real_packs), "real Workshop image packs detected")
+finally:
+    if old_ws is None:
+        os.environ.pop("EM26_WORKSHOP_DIR", None)
+    else:
+        os.environ["EM26_WORKSHOP_DIR"] = old_ws
 
 print("ALL VISUAL TESTS PASSED")

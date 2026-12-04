@@ -296,17 +296,86 @@
     flex-wrap: wrap;
   }
   .avatar {
-    width: 46px;
-    height: 46px;
-    border-radius: 6px;
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
     background: linear-gradient(135deg, var(--accent), var(--accent2));
     color: var(--accent-btn-text);
     display: grid;
     place-items: center;
     font-weight: 900;
-    font-size: 16px;
+    font-size: 17px;
     letter-spacing: .04em;
     flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .avatar.has-img {
+    background: var(--card-inner);
+    border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow);
+  }
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: top center;
+  }
+  .avatar.logo img {
+    object-fit: contain;
+    padding: 4px;
+  }
+  .thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    background: var(--card-inner);
+    border: 1px solid var(--line);
+    display: inline-grid;
+    place-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+  .thumb.xs { width: 18px; height: 18px; border-radius: 4px; font-size: 8px; }
+  .thumb.sm { width: 24px; height: 24px; border-radius: 5px; font-size: 9.5px; }
+  .thumb.md { width: 30px; height: 30px; border-radius: 6px; font-size: 11px; }
+  .thumb.lg { width: 36px; height: 36px; border-radius: 6px; font-size: 12px; }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: top center;
+  }
+  .thumb.logo img {
+    object-fit: contain;
+    padding: 2px;
+  }
+  .thumb.fallback {
+    background: linear-gradient(135deg, rgba(0, 212, 255, .16), rgba(163, 230, 53, .14));
+    border-color: var(--accent-ring);
+    color: var(--accent-text);
+    font-weight: 800;
+    letter-spacing: .02em;
+    user-select: none;
+  }
+  .thumb.fallback.logo {
+    background: var(--panel2);
+    border-color: var(--line-strong);
+    color: var(--muted);
+  }
+  .mediaCell {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .tourLabel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
   h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.015em; line-height: 1.2; }
   .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
@@ -1632,21 +1701,90 @@ function kpiCard(label, value, sub = "") {
     sub ? el("div", { className: "kpiSub" }, sub) : "");
 }
 
-function setAvatar(text) {
-  const box = $("pageAvatar");
-  if (!text) { box.hidden = true; return; }
-  const clean = text.trim();
+// Steam Workshop + CustomAssets image manifest (loaded once, refreshed on upload/reset)
+let assetManifest = { version: 0, hasAssets: false, packs: [], custom: {}, available: {} };
+const assetAvail = { Players: new Set(), Staffs: new Set(), Teams: new Set(), Sponsors: new Set(), Tournaments: new Set() };
+const assetCustom = { Players: new Set(), Staffs: new Set(), Teams: new Set(), Sponsors: new Set(), Tournaments: new Set() };
+async function loadAssets(refresh = false) {
+  try {
+    const data = await api("assets", refresh ? { refresh: "1" } : {});
+    assetManifest = data;
+    for (const t of Object.keys(assetAvail)) {
+      assetAvail[t] = new Set(data.available?.[t] || []);
+      assetCustom[t] = new Set(data.custom?.[t] || []);
+    }
+  } catch {}
+}
+function candidateKeys(keys) {
+  const out = [];
+  for (const raw of Array.isArray(keys) ? keys : [keys]) {
+    const s = String(raw || "").trim();
+    if (!s || s.startsWith("Generated/")) continue;
+    const low = s.toLowerCase();
+    if (!out.includes(low)) out.push(low);
+  }
+  return out;
+}
+function findAssetKey(type, keys) {
+  const set = assetAvail[type];
+  if (!set || !set.size) return null;
+  for (const k of candidateKeys(keys)) if (set.has(k)) return k;
+  return null;
+}
+function hasCustomAsset(type, keys) {
+  const set = assetCustom[type];
+  if (!set || !set.size) return false;
+  for (const k of candidateKeys(keys)) if (set.has(k)) return true;
+  return false;
+}
+function assetUrl(type, key) {
+  const p = new URLSearchParams({ type, key, token, v: String(assetManifest.version || 0) });
+  return "/api/asset?" + p.toString();
+}
+function initialsOf(text) {
+  const clean = String(text || "").trim();
+  if (!clean) return "?";
   const parts = clean.split(/\s+/);
-  const abbr = parts.length > 1 ? (parts[0][0] + parts[1][0]) : clean.slice(0, 2);
-  box.textContent = abbr.toUpperCase();
+  return (parts.length > 1 ? (parts[0][0] + parts[1][0]) : clean.slice(0, 2)).toUpperCase();
+}
+function avatarThumb(type, keys, label, { size = "sm", kind = "face" } = {}) {
+  const match = findAssetKey(type, keys);
+  const cls = `thumb ${size}${kind === "logo" ? " logo" : ""}`;
+  if (!match) return el("span", { className: cls + " fallback", ariaHidden: "true" }, initialsOf(label));
+  const wrap = el("span", { className: cls, ariaHidden: "true" });
+  const img = el("img", { src: assetUrl(type, match), alt: "", loading: "lazy" });
+  img.onerror = () => { wrap.classList.add("fallback"); wrap.textContent = initialsOf(label); };
+  wrap.append(img);
+  return wrap;
+}
+
+function setAvatar(text, assetSpec = null) {
+  const box = $("pageAvatar");
+  if (!text) {
+    box.hidden = true;
+    box.className = "avatar";
+    box.textContent = "";
+    return;
+  }
+  const abbr = initialsOf(text);
+  const match = assetSpec ? findAssetKey(assetSpec.type, assetSpec.keys) : null;
+  box.className = "avatar" + (match ? " has-img" : "") + (assetSpec?.kind === "logo" ? " logo" : "");
+  if (match) {
+    const img = el("img", { src: assetUrl(assetSpec.type, match), alt: text });
+    img.onerror = () => { box.className = "avatar"; box.textContent = abbr; };
+    box.replaceChildren(img);
+  } else {
+    box.textContent = abbr;
+  }
   box.hidden = false;
+  $("pageIcon").hidden = true;
 }
 
 function show(name) {
   view = name;
   for (const v of VIEWS) $(v).hidden = v !== name;
   $("marketView").hidden = name !== "transfersView" && name !== "overviewView";
-  if (name !== "squadView" && name !== "teamView") setAvatar("");
+  if (name !== "squadView" && name !== "teamView" && name !== "startView" && name !== "financesView") setAvatar("");
   mark();
 }
 function mark() {
@@ -1655,7 +1793,7 @@ function mark() {
   const item = Object.keys(MENU).find(id => MENU[id].includes(view));
   for (const id of Object.keys(MENU)) $(id).classList.toggle("on", id === item);
   const pageIcon = $("pageIcon");
-  pageIcon.hidden = !item || view === "squadView" || view === "teamView";
+  pageIcon.hidden = !item || !$("pageAvatar").hidden || view === "squadView" || view === "teamView";
   pageIcon.textContent = item ? TOPIC_ICONS[MENU_TOPIC[item]] : "";
 }
 
@@ -1677,7 +1815,9 @@ function squadGroups(people = squadTeam) {
   return { starters: players.filter(p => p.starter), bench: players.filter(p => !p.starter), staff: people.filter(p => p.staff) };
 }
 function squadRow(p, label) {
+  const thumb = avatarThumb(p.staff ? "Staffs" : "Players", p.staff ? [p.nick, p.full] : [p.nick], p.nick, { size: "sm" });
   const row = el("button", { type: "button", className: "squadRow", onclick: guard(() => pick(p.ref)) },
+    thumb,
     el("span", { className: "squadName" },
       el("span", { style: "display:inline-flex; align-items:center; gap:6px; max-width:100%" }, flagNode(p.country), el("span", { style: "overflow:hidden; text-overflow:ellipsis" }, p.nick + (p.me ? " (you)" : ""))),
       el("small", {}, label)),
@@ -1925,7 +2065,7 @@ async function clearFlag(what, label) {
 }
 
 function renderPerson() {
-  setAvatar(current.nick);
+  setAvatar(current.nick, { type: current.staff ? "Staffs" : "Players", keys: current.staff ? [current.nick, current.full] : [current.nick], kind: "face" });
   $("title").textContent = current.nick;
   const subParts = [current.staff ? current.role : "Player", current.free ? "Free Agent" : current.teamName, current.country].filter(Boolean).join(" · ");
   $("subtitle").replaceChildren(...(current.country ? [flagNode(current.country), " ", subParts] : [subParts]));
@@ -2000,7 +2140,7 @@ function renderLineupEditor(listEl, countEl, saveBtn, rows, teamTag, reloadFn) {
       status(`${r.nick} is now a free agent. A backup was made first.`, "ok");
     }) }, "Release") : "";
     return el("div", { className: "flagRow" },
-      el("div", { style: "display:flex; align-items:center; gap:6px; flex-wrap:wrap" }, cb, flagNode(r.country), name, " ", el("small", { className: "sub" }, [r.role, r.igl && "IGL", `Reputation ${r.rating}`].filter(Boolean).join(" · "))),
+      el("div", { style: "display:flex; align-items:center; gap:7px; flex-wrap:wrap" }, cb, avatarThumb("Players", [r.nick], r.nick, { size: "sm" }), flagNode(r.country), name, " ", el("small", { className: "sub" }, [r.role, r.igl && "IGL", `Reputation ${r.rating}`].filter(Boolean).join(" · "))),
       el("div", { style: "display:flex; gap:8px; align-items:center" }, badge, relBtn));
   }));
   if (!rows.length) listEl.append(el("div", { className: "emptyState" }, "No players in squad."));
@@ -2025,6 +2165,7 @@ async function openFinances() {
   const data = await api("finances");
   clearEdits();
   show("financesView");
+  setAvatar(data.tag || data.team, { type: "Teams", keys: [data.team, data.logoKey, data.tag], kind: "logo" });
   $("title").textContent = "Club & Money";
   const clubSub = [data.team, data.country, data.rank ? `VRS/ERS #${data.rank}` : ""].filter(Boolean).join(" · ");
   $("subtitle").replaceChildren(...(data.country ? [flagNode(data.country), " ", clubSub] : [clubSub]));
@@ -2460,7 +2601,8 @@ async function openIncome() {
   $("subtitle").textContent = `${data.team} · ${data.sponsors.length} sponsors · ${data.tournaments.length} tournaments`;
   $("sponsorList").replaceChildren(...data.sponsors.map(s => el("div", { className: "sponsorCard" },
     el("div", { className: "groupHead" },
-      el("div", { style: "flex:1; display:flex; align-items:center; gap:8px; flex-wrap:wrap" },
+      el("div", { style: "flex:1; display:flex; align-items:center; gap:10px; flex-wrap:wrap" },
+        avatarThumb("Sponsors", [s.id, s.name], s.name, { size: "lg", kind: "logo" }),
         el("b", { style: "font-size:15px" }, s.name),
         tierBadge(s.tier, s.tierLabel),
         s.type ? el("span", { className: "tag" }, s.type) : ""),
@@ -2533,7 +2675,7 @@ async function openIncome() {
           status(`${res.name} is now a sponsor for your team. A backup was made first.`, "ok");
         }) }, s.typeTaken ? "Type taken" : "Sign");
       return el("tr", {},
-        el("td", {}, el("b", {}, s.name)),
+        el("td", {}, el("span", { className: "mediaCell" }, avatarThumb("Sponsors", [s.id, s.name], s.name, { size: "sm", kind: "logo" }), el("b", {}, s.name))),
         el("td", {}, tierBadge(s.tier, s.tierLabel)),
         el("td", {}, s.type || "–"),
         el("td", {}, s.goals),
@@ -2550,7 +2692,10 @@ async function openIncome() {
 
   const rows = data.tournaments.map(t => {
     const input = moneyInput("t_" + t.key, "prizes", t.key, t.value);
-    const box = el("div", {}, el("label", { htmlFor: input.id }, t.name + " ", el("small", { className: "sub" }, t.place)), input);
+    const lbl = el("label", { htmlFor: input.id, className: "tourLabel" },
+      avatarThumb("Tournaments", [t.logoKey, t.name], t.name, { size: "sm", kind: "logo" }),
+      el("span", {}, t.name + " ", el("small", { className: "sub" }, t.place)));
+    const box = el("div", {}, lbl, input);
     box.dataset.name = (t.name + " " + t.place).toLowerCase();
     box.input = input;
     box.orig = t.value;
@@ -2780,8 +2925,8 @@ async function openTransfers() {
         status(`${r.nick} was removed from the transfer list. A backup was made first.`, "ok");
       }) }, "Remove");
       return el("tr", {},
-        el("td", {}, el("span", { style: "display:inline-flex; align-items:center; gap:6px" }, flagNode(r.country), nameCell)),
-        el("td", {}, r.teamName),
+        el("td", {}, el("span", { className: "mediaCell" }, avatarThumb("Players", [r.nick], r.nick, { size: "sm" }), flagNode(r.country), nameCell)),
+        el("td", {}, el("span", { className: "mediaCell" }, r.team ? avatarThumb("Teams", [r.teamName, r.team], r.teamName, { size: "xs", kind: "logo" }) : "", r.teamName)),
         el("td", {}, r.role || "–"),
         el("td", {}, el("span", { className: "ratPill " + (r.rating >= 80 ? "hi" : r.rating >= 60 ? "good" : "") }, r.rating)),
         el("td", {}, el("span", { className: "tag " + (r.loan ? "warn" : "info") }, r.loan ? "Loan" : "Sale")),
@@ -2917,7 +3062,7 @@ async function openTeam(tag) {
   currentTeamTag = data.tag;
   clearEdits();
   show("teamView");
-  setAvatar(data.tag || data.name);
+  setAvatar(data.tag || data.name, { type: "Teams", keys: [data.name, data.logoKey, data.tag], kind: "logo" });
   $("title").textContent = data.name;
   const teamSub = [data.tag, data.country, data.rank && `VRS/ERS #${data.rank}`, `Rating ${data.rating.toFixed(1)}`].filter(Boolean).join(" · ");
   $("subtitle").replaceChildren(...(data.country ? [flagNode(data.country), " ", teamSub] : [teamSub]),
@@ -3021,7 +3166,9 @@ function renderOverview() {
       if (p.willRetire) tags.push(el("span", { className: "tag bad" }, "Retiring"));
       if (p.retired) tags.push(el("span", { className: "tag bad" }, "Retired"));
       return el("tr", { className: "clickable" + (p.team === ovData.myTag ? " mine" : ""), onclick: guard(() => pick(p.ref)) },
-        el("td", {}, el("b", {}, p.nick)), el("td", {}, p.teamName), el("td", {}, flagNode(p.country, { withText: true })),
+        el("td", {}, el("span", { className: "mediaCell" }, avatarThumb("Players", [p.nick], p.nick, { size: "sm" }), el("b", {}, p.nick))),
+        el("td", {}, el("span", { className: "mediaCell" }, p.team ? avatarThumb("Teams", [p.teamName, p.team], p.teamName, { size: "xs", kind: "logo" }) : "", p.teamName)),
+        el("td", {}, flagNode(p.country, { withText: true })),
         el("td", {}, p.age ?? "–"), el("td", {}, p.role || "–"),
         el("td", {}, el("span", { className: "ratPill " + (p.rating >= 80 ? "hi" : p.rating >= 60 ? "good" : "") }, p.rating)),
         el("td", {}, p.title || "–"), el("td", {}, p.potential != null ? p.potential + " %" : "–"),
@@ -3038,7 +3185,8 @@ function renderOverview() {
         className: "clickable" + (t.mine ? " mine" : ""),
         onclick: () => { ovTab = "players"; ovTeamTag = t.tag; $("ovSearch").value = ""; $("ovPlayerFilter").value = "all"; $("ovPlayerRole").value = "all"; ovLimit = 100; renderOverview(); status(`Showing players on ${t.name}.`); }
       },
-        el("td", {}, t.rank < 9999 ? "#" + t.rank : "–"), el("td", {}, el("b", {}, t.name), " ", el("small", { className: "sub" }, t.tag)),
+        el("td", {}, t.rank < 9999 ? "#" + t.rank : "–"),
+        el("td", {}, el("span", { className: "mediaCell" }, avatarThumb("Teams", [t.name, t.logoKey, t.tag], t.tag || t.name, { size: "sm", kind: "logo" }), el("b", {}, t.name), el("small", { className: "sub" }, t.tag))),
         el("td", {}, flagNode(t.country, { withText: true })),
         el("td", {}, el("span", { className: "ratPill " + (t.rating >= 17 ? "hi" : t.rating >= 13 ? "good" : "") }, t.rating.toFixed(1))),
         el("td", {}, t.pr),
@@ -3060,7 +3208,9 @@ function renderOverview() {
     $("ovBody").replaceChildren(...shown.map(s => el("tr", {
       className: "clickable" + (s.team === ovData.myTag ? " mine" : ""), onclick: guard(() => pick(s.ref))
     },
-      el("td", {}, el("b", {}, s.nick)), el("td", {}, s.role || "–"), el("td", {}, s.teamName),
+      el("td", {}, el("span", { className: "mediaCell" }, avatarThumb("Staffs", [s.nick, s.full], s.nick, { size: "sm" }), el("b", {}, s.nick))),
+      el("td", {}, s.role || "–"),
+      el("td", {}, el("span", { className: "mediaCell" }, s.team ? avatarThumb("Teams", [s.teamName, s.team], s.teamName, { size: "xs", kind: "logo" }) : "", s.teamName)),
       el("td", {}, flagNode(s.country, { withText: true })), el("td", {}, s.age ?? "–"),
       el("td", {}, el("span", { className: "ratPill " + (s.rating >= 80 ? "hi" : s.rating >= 60 ? "good" : "") }, s.rating)),
       el("td", {}, s.wage ? "$" + s.wage.toLocaleString("en-US") : "–"))));
@@ -3204,6 +3354,7 @@ async function renderStart() {
   const [club, people, backups] = await Promise.all([api("finances"), api("people", { scope: "team" }), api("backups")]);
   startData = club;
   const me = people.people.find(p => p.me);
+  setAvatar(club.tag || club.team, { type: "Teams", keys: [club.team, club.logoKey, club.tag], kind: "logo" });
   $("title").textContent = club.team;
   const startSub = [club.country, me && "Manager " + me.nick, people.gameDate, club.rank && "World rank #" + club.rank].filter(Boolean).join(" · ");
   $("subtitle").replaceChildren(...(club.country ? [flagNode(club.country), " ", startSub] : [startSub]));
@@ -3217,7 +3368,7 @@ async function renderStart() {
   $("startPlayersSub").textContent = `${starters.length} starters · ${bench.length} on the bench`;
   $("startMaxSquad").disabled = !squad.length;
   const chip = r => el("button", { type: "button", className: "chip" + (r.starter ? " starter" : ""), disabled: !r.ref,
-    onclick: guard(() => pick(r.ref)) }, flagNode(r.country), r.nick, r.role ? el("small", {}, r.role) : "");
+    onclick: guard(() => pick(r.ref)) }, avatarThumb("Players", [r.nick], r.nick, { size: "xs" }), flagNode(r.country), r.nick, r.role ? el("small", {}, r.role) : "");
   const chips = [];
   if (starters.length) chips.push(el("div", { className: "chipSep" }, "Starters"), ...starters.map(chip));
   if (bench.length) chips.push(el("div", { className: "chipSep" }, "Bench"), ...bench.map(chip));
@@ -3441,6 +3592,7 @@ async function openFolder() {
 
 // Load the save list; without any saves, show the folder page instead of an error.
 async function loadSlots() {
+  await loadAssets();
   const slots = await api("slots");
   $("slot").replaceChildren(...slots.map(s => el("option", { value: s.id }, `${s.team} – ${s.nick}`)));
   if (slots.length) await openSlot();
