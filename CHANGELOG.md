@@ -4,6 +4,10 @@ All notable changes to the EM26 Save Editor. The newest version is at the top.
 
 ## Unreleased
 
+### Added
+- New Start page: club money with "+ $1M" and "Set amount", "Max whole squad", your squad at a glance and the newest backup. These buttons save at once, and the message that pops up has an Undo button.
+- Small "?" tips that explain a field and its allowed range.
+
 ### Changed
 - New short menu with icons: Start, Squad, Club & Money, Market, Sponsors, Gear and Tools. Bulk edits, training plan, new player/staff, backups, settings, guide and what's new live on the Tools page.
 - One colour style that matches the JuiceZm logo (the theme switcher is gone).

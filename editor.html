@@ -614,6 +614,39 @@
   .toast span { flex: 1; }
   .toast button { padding: 4px 10px; font-size: 12px; }
   @keyframes toastIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  /* Start page */
+  .pageIntro { color: var(--muted); margin: -6px 0 16px; font-size: 13.5px; line-height: 1.5; max-width: 820px; }
+  .startGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .startCard { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+  .startCard.wide { grid-column: 1 / -1; }
+  .cardHead { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 14px; }
+  .cardHeadNote { margin: 0 0 0 auto; font-weight: 400; font-size: 12px; }
+  .bigNumber { font-size: 30px; font-weight: 800; letter-spacing: -.01em; color: var(--accent-text); line-height: 1.1; }
+  .cardActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+  .inlineForm { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .inlineForm input { width: 200px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 5px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 600; background: var(--panel2); border: 1px solid var(--line); color: var(--text); }
+  .chip small { color: var(--muted); font-weight: 500; margin-left: 4px; }
+  .chip.starter { background: var(--accent-soft); border-color: var(--accent-ring); color: var(--accent-text); }
+  .chipSep { width: 100%; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 800; margin: 6px 0 0; }
+  .chipSep:first-child { margin-top: 0; }
+  .backupLine { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 900px) { .startGrid { grid-template-columns: 1fr; } }
+
+  /* Help next to a field: hover or focus shows the tip */
+  .helpTip {
+    position: relative; display: inline-grid; place-items: center; width: 17px; height: 17px; margin-left: 6px;
+    border-radius: 50%; font-size: 11px; font-weight: 800; cursor: help; vertical-align: middle;
+    color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--accent-ring);
+    text-transform: none; letter-spacing: 0;
+  }
+  .helpTip:hover::after, .helpTip:focus::after {
+    content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%);
+    width: max-content; max-width: 300px; padding: 9px 11px; border-radius: 7px; z-index: 50;
+    background: var(--panel2); border: 1px solid var(--line-strong); box-shadow: var(--shadow);
+    color: var(--text); font-size: 12.5px; font-weight: 500; line-height: 1.45; white-space: normal; text-align: left;
+  }
 </style>
 </head>
 <body>
@@ -684,6 +717,47 @@
       <div>
         <h1 id="title">Loading…</h1>
         <div class="sub" id="subtitle"></div>
+      </div>
+    </div>
+
+    <!-- START -->
+    <div id="startView" hidden>
+      <p class="pageIntro">Quick actions for what most people come for: club money and player stats. Each button saves right away, and you can undo it from the message that pops up.</p>
+      <div class="startGrid">
+        <section class="panel startCard">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="club"></span>Club money<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Your club money is the total of your 5 budgets. Each budget can hold 0–2,000,000,000. '+ $1M' and 'Set amount' change the Unallocated budget; split it up on Club &amp; Money.">?</span></h3>
+          <div class="bigNumber" id="startMoney">–</div>
+          <div class="sub" id="startMoneySub"></div>
+          <div class="cardActions">
+            <button type="button" class="primary" id="startAddMillion">+ $1M</button>
+            <button type="button" id="startSetAmount">Set amount</button>
+          </div>
+          <form class="inlineForm" id="startAmountForm" hidden>
+            <label for="startAmount">New total club money ($)</label>
+            <div class="cardActions">
+              <input id="startAmount" type="number" min="0" max="10000000000" step="1" inputmode="numeric">
+              <button type="submit" class="primary">Save</button>
+              <button type="button" id="startAmountCancel">Cancel</button>
+            </div>
+          </form>
+        </section>
+        <section class="panel startCard">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="stats"></span>Player stats<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Stats go from 0 to 20 in the game. 'Max whole squad' sets every stat of every player on your team to 20, including stats their role uses that they do not have yet. Staff, potential and mood are not changed.">?</span></h3>
+          <div class="bigNumber" id="startPlayers">–</div>
+          <div class="sub" id="startPlayersSub"></div>
+          <div class="cardActions">
+            <button type="button" class="primary" id="startMaxSquad">Max whole squad</button>
+            <button type="button" id="startPickPlayer">Pick a player</button>
+          </div>
+        </section>
+        <section class="panel startCard wide">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="squad"></span>Your squad<span class="sub cardHeadNote">Click a name to edit that person</span></h3>
+          <div id="startSquadChips" class="chips"></div>
+        </section>
+        <section class="panel startCard wide">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="backups"></span>Backups</h3>
+          <div class="backupLine"><span id="startBackup" class="sub">–</span><button type="button" class="small" id="startOpenBackups">Open Backups</button></div>
+        </section>
       </div>
     </div>
 
@@ -1256,6 +1330,7 @@
         <button type="button" class="toolCard" id="goTraining"><span class="topicIcon" data-topic="training"></span><span><b>Training plan</b><span class="sub">Pick the training focus for every player.</span></span></button>
         <button type="button" class="toolCard" id="goCreate"><span class="topicIcon" data-topic="newplayer"></span><span><b>New player</b><span class="sub">Create a new player and sign them to your team.</span></span></button>
         <button type="button" class="toolCard" id="goStaff"><span class="topicIcon" data-topic="newstaff"></span><span><b>New staff</b><span class="sub">Hire a new coach, physio, scout or other staff member.</span></span></button>
+        <button type="button" class="toolCard" id="goOverview"><span class="topicIcon" data-topic="market"></span><span><b>All players, teams &amp; staff</b><span class="sub">Search, sort and filter everyone in the game, and edit any team.</span></span></button>
         <button type="button" class="toolCard" id="goBackups"><span class="topicIcon" data-topic="backups"></span><span><b>Backups</b><span class="sub">See every automatic backup and restore one with a click.</span></span></button>
         <button type="button" class="toolCard" id="goFolder"><span class="topicIcon" data-topic="settings"></span><span><b>Settings</b><span class="sub">Where your saves are, and automatic updates.</span></span></button>
         <button type="button" class="toolCard" id="goGuide"><span class="topicIcon" data-topic="guide"></span><span><b>Guide</b><span class="sub">How the editor works, safety rules and known limits.</span></span></button>
@@ -1306,10 +1381,10 @@ lifeline("ping");
 setInterval(() => lifeline("ping"), 10000);
 addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lifeline("ping"); });
 addEventListener("pagehide", () => lifeline("bye"));
-const VIEWS = ["personView", "overviewView", "transfersView", "trainingView", "teamView", "createView", "staffView", "bulkView", "financesView", "incomeView", "gearView", "backupView", "folderView", "guideView", "whatsNewView", "toolsView"];
+const VIEWS = ["personView", "overviewView", "transfersView", "trainingView", "teamView", "createView", "staffView", "bulkView", "financesView", "incomeView", "gearView", "backupView", "folderView", "guideView", "whatsNewView", "toolsView", "startView"];
 // Menu item -> the views that belong to it (the item lights up for each of them).
 const MENU = {
-  goStart: ["overviewView"], goSquad: ["personView"], goClub: ["financesView"], goMarket: ["transfersView", "teamView"],
+  goStart: ["startView"], goSquad: ["personView"], goClub: ["financesView"], goMarket: ["transfersView", "teamView", "overviewView"],
   goSponsors: ["incomeView"], goGear: ["gearView"],
   goTools: ["toolsView", "bulkView", "trainingView", "createView", "staffView", "backupView", "folderView", "guideView", "whatsNewView"],
 };
@@ -1321,6 +1396,8 @@ const TOPIC_ICONS = {
   backups: "💾", settings: "⚙️", guide: "📖", whatsnew: "✨", safety: "⚠️", newplayer: "➕", newstaff: "🧑‍💼",
 };
 const icon = topic => el("span", { className: "topicIcon", ariaHidden: "true" }, TOPIC_ICONS[topic] || "");
+// "?" next to a label; the tip shows on hover and keyboard focus.
+const help = text => el("span", { className: "helpTip", tabIndex: 0, role: "note", ariaLabel: "Help", dataset: { tip: text } }, "?");
 const ROLES = { 1: "Coach", 2: "Physiotherapist", 4: "Scout", 8: "Psychologist", 16: "Analyst", 32: "PR Manager", 64: "CFO", 128: "Lawyer", 256: "Event Manager" };
 const MOODS = "Crushed Burnout Irritated Depressed Nervous Focused Calm Happy Motivated Charged".split(" ");
 const STATUSES = "Injured Sick Vacation OnEvent Active".split(" ");
@@ -1342,7 +1419,7 @@ function status(text, kind = "") {
 function toast(message, { kind = "ok", undo = null, ms = 8000 } = {}) {
   const box = el("div", { className: "toast " + kind, role: kind === "error" ? "alert" : "status" }, el("span", {}, message));
   const close = () => box.remove();
-  if (undo) box.append(el("button", { type: "button", onclick: async () => { close(); try { await undo(); } catch (e) { toast(e.message, { kind: "error" }); } } }, "Undo"));
+  if (undo) box.append(el("button", { type: "button", className: "undoBtn", onclick: async () => { close(); try { await undo(); } catch (e) { toast(e.message, { kind: "error" }); } } }, "Undo"));
   box.append(el("button", { type: "button", className: "ghost", ariaLabel: "Close", onclick: close }, "✕"));
   $("toasts").append(box);
   while ($("toasts").children.length > 4) $("toasts").firstChild.remove();
@@ -1372,7 +1449,7 @@ async function api(path, params = {}, body) {
   try {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
-    if (body && data.stamp) stamp = data.stamp;
+    if (body && data.stamp && data.stamp !== stamp) { stamp = data.stamp; dropUndo(); }
     return data;
   } finally {
     setLoading(false);
@@ -2628,6 +2705,98 @@ async function create() {
   status("Player created and signed to your team.", "ok");
 }
 
+// ---------------------------------------------------------------- Start page
+const usd = n => "$" + Math.round(n).toLocaleString("en-US");
+const BUDGET_MAX = 2_000_000_000;
+let startData = null;
+// Writes the save at once and offers Undo (restores the backup made just before the write).
+function dropUndo() { for (const b of document.querySelectorAll(".toast .undoBtn")) b.remove(); }
+async function instantSave(path, body, label) {
+  if (dirty()) throw new Error("Save or discard your changes first.");
+  const result = await api(path, {}, { stamp, ...body });
+  const stampAfter = stamp;
+  const file = $("slot").value + "/" + String(result.backup).split(/[\\/]/).pop();
+  toast(typeof label === "function" ? label(result) : label, { undo: async () => {
+    if (stamp !== stampAfter) throw new Error("The save has changed since then, so this can no longer be undone here. Use Backups instead.");
+    await api("restore", {}, { file });
+    await refreshAfterInstant();
+    toast("Undone.");
+  } });
+  await refreshAfterInstant();
+  return result;
+}
+async function refreshAfterInstant() {
+  await loadPeople();
+  if (view === "startView") await renderStart();
+}
+async function openStart() {
+  if (!mayLeave()) return;
+  clearEdits();
+  show("startView");
+  await renderStart();
+}
+async function renderStart() {
+  const [club, people, backups] = await Promise.all([api("finances"), api("people", { scope: "team" }), api("backups")]);
+  startData = club;
+  const me = people.people.find(p => p.me);
+  $("title").textContent = club.team;
+  $("subtitle").textContent = [me && "Manager " + me.nick, people.gameDate, club.rank && "World rank #" + club.rank].filter(Boolean).join(" · ");
+  const total = club.budgets.reduce((n, b) => n + b.value, 0);
+  $("startMoney").textContent = usd(total);
+  const free = club.budgets.find(b => b.key === "unallocated");
+  $("startMoneySub").textContent = `Spread over 5 budgets · Unallocated ${usd(free ? free.value : 0)}`;
+  const squad = club.lineup || [];
+  const starters = squad.filter(r => r.starter), bench = squad.filter(r => !r.starter);
+  $("startPlayers").textContent = `${squad.length} player${squad.length === 1 ? "" : "s"}`;
+  $("startPlayersSub").textContent = `${starters.length} starters · ${bench.length} on the bench`;
+  $("startMaxSquad").disabled = !squad.length;
+  const chip = r => el("button", { type: "button", className: "chip" + (r.starter ? " starter" : ""), disabled: !r.ref,
+    onclick: guard(() => pick(r.ref)) }, r.nick, r.role ? el("small", {}, r.role) : "");
+  const chips = [];
+  if (starters.length) chips.push(el("div", { className: "chipSep" }, "Starters"), ...starters.map(chip));
+  if (bench.length) chips.push(el("div", { className: "chipSep" }, "Bench"), ...bench.map(chip));
+  $("startSquadChips").replaceChildren(...(chips.length ? chips : [el("div", { className: "emptyState" }, "No players in your squad yet.")]));
+  const newest = backups[0];
+  $("startBackup").textContent = newest
+    ? `Newest backup: ${newest.time}${newest.gameDate ? " (game date " + newest.gameDate + ")" : ""} · ${backups.length} in total`
+    : "No backups yet. One is made automatically before the first change.";
+  $("startAmountForm").hidden = true;
+  status("");
+}
+function unallocatedAfter(total) {
+  const others = startData.budgets.filter(b => b.key !== "unallocated").reduce((n, b) => n + b.value, 0);
+  const value = total - others;
+  if (value < 0) throw new Error(`That is lower than your other 4 budgets together (${usd(others)}). Lower those on Club & Money first.`);
+  if (value > BUDGET_MAX) throw new Error(`That is too high: one budget can hold at most ${usd(BUDGET_MAX)}.`);
+  return value;
+}
+$("startAddMillion").onclick = guard(async () => {
+  const total = startData.budgets.reduce((n, b) => n + b.value, 0) + 1_000_000;
+  const value = unallocatedAfter(total);
+  await instantSave("save", { budgets: { unallocated: value } }, `Added $1,000,000. Club money is now ${usd(total)}.`);
+});
+$("startSetAmount").onclick = () => {
+  $("startAmountForm").hidden = false;
+  $("startAmount").value = startData.budgets.reduce((n, b) => n + b.value, 0);
+  $("startAmount").focus();
+  $("startAmount").select();
+};
+$("startAmountCancel").onclick = () => { $("startAmountForm").hidden = true; };
+$("startAmountForm").onsubmit = guard(async event => {
+  event.preventDefault();
+  const total = Number(String($("startAmount").value).replace(/[\s,$]/g, ""));
+  if (!Number.isFinite(total) || total < 0) throw new Error("Type the new total as a number, for example 5000000.");
+  const value = unallocatedAfter(Math.round(total));
+  await instantSave("save", { budgets: { unallocated: value } }, `Club money set to ${usd(total)}.`);
+});
+$("startMaxSquad").onclick = guard(async () => {
+  const n = (startData.lineup || []).length;
+  if (!confirm(`Set all stats of your ${n} players to 20?\n\nStats their role uses but they do not have yet are added too. Staff, potential and mood are not changed. A backup is made first.`)) return;
+  await instantSave("team", { scope: "players", stats: 20, addMissing: true }, r => `All stats of ${r.count} players set to 20.`);
+});
+$("startPickPlayer").onclick = guard(openSquad);
+$("startOpenBackups").onclick = guard(openBackups);
+
 function openTools() {
   clearEdits();
   show("toolsView");
@@ -2648,8 +2817,9 @@ async function openSlot() {
   $("scope").value = "team";
   status("Loading saved game…");
   const people = await loadPeople();
-  const first = people.find(p => p.me) || people[0];
-  if (first) await pick(first.ref, true); else await openFinances();
+  clearEdits();
+  show("startView");
+  await renderStart();
 }
 
 for (const button of $("tabs").children) button.onclick = () => {
@@ -2668,7 +2838,8 @@ $("search").oninput = () => { clearTimeout(timer); timer = setTimeout(guard(load
 $("scope").onchange = guard(loadPeople);
 $("slot").onchange = guard(openSlot);
 for (const tile of document.querySelectorAll("[data-topic]")) tile.textContent = TOPIC_ICONS[tile.dataset.topic] || "";
-$("goStart").onclick = guard(openOverview);
+$("goStart").onclick = guard(openStart);
+$("goOverview").onclick = guard(openOverview);
 $("goSquad").onclick = guard(openSquad);
 $("goClub").onclick = guard(openFinances);
 $("goMarket").onclick = guard(openTransfers);

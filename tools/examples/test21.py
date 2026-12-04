@@ -37,6 +37,18 @@ for keep in ('id="newsBanner"', 'id="updateBanner"', 'id="folderView"', 'id="bac
              'id="dirtyBadge"', 'lifeline("ping")', 'lifeline("bye")'):
     assert keep in html, keep
 
+# Start page (money, max squad, squad chips, newest backup, instant save with Undo)
+for i in ("startView", "startMoney", "startAddMillion", "startSetAmount", "startMaxSquad",
+          "startPickPlayer", "startSquadChips", "startBackup"):
+    assert f'id="{i}"' in html, i
+assert "function instantSave(" in html and 'api("restore"' in html
+assert re.search(r'goStart: \["startView"\]', html)
+assert re.search(r'goStart"\)\.onclick = guard\(openStart\)', html)
+start = html[html.index('<div id="startView"'):]
+start = start[:start.index("<!--")]
+assert "expBadge" not in start  # core actions carry no Experimental badge
+assert "const help = " in html and "helpTip" in html
+
 # Achievements are gone
 assert "achievementsview" not in html.lower() and "goachievements" not in html.lower()
 
