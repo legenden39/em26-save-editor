@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="JuiceZm Tactical Crosshair Logo">
+  <defs>
+    <linearGradient id="b-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141118"/>
+      <stop offset="100%" stop-color="#1f1822"/>
+    </linearGradient>
+    <linearGradient id="b-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <!-- Chamfered tactical diamond frame -->
+  <polygon points="26,8 102,8 120,26 120,102 102,120 26,120 8,102 8,26" fill="url(#b-bg)" stroke="url(#b-gold)" stroke-width="5"/>
+  <!-- Crosshair ticks -->
+  <path d="M64,14 V26 M64,102 V114 M14,64 H26 M102,64 H114" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+  <!-- Inner subtle frame -->
+  <polygon points="33,22 95,22 106,33 106,95 95,106 33,106 22,95 22,33" fill="none" stroke="rgba(251,191,36,0.22)" stroke-width="1.8"/>
+  <!-- Precision geometric JZ blade monogram -->
+  <!-- J -->
+  <path d="M36,38 H58 V75 L46,89 H32 V78 H43 L47,73 V49 H36 Z" fill="#fefce8"/>
+  <!-- Z -->
+  <path d="M65,38 H96 L96,49 L77,77 H96 V89 H62 V78 L81,49 H65 Z" fill="url(#b-gold)"/>
+  <!-- Center precision dot -->
+  <circle cx="64" cy="64" r="3.5" fill="#fef08a"/>
+</svg>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EM26 Save Editor by JuiceZm — Logo &amp; Visual Style Proposals</title>
+<style>
+  :root {
+    --bg: #090c12;
+    --panel: #111622;
+    --panel2: #171f30;
+    --line: rgba(148, 163, 184, 0.16);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #22d3ee;
+    --gold: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 20% 0%, rgba(34,211,238,0.09), transparent 40%),
+                radial-gradient(circle at 85% 15%, rgba(251,191,36,0.07), transparent 42%), var(--bg);
+    color: var(--text);
+    font: 14px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  .wrap { max-width: 1420px; margin: 0 auto; padding: 32px 26px 64px; }
+  header { margin-bottom: 34px; border-bottom: 1px solid var(--line); padding-bottom: 22px; }
+  .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  h1 { margin: 0 0 6px; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+  .lead { margin: 0; color: var(--muted); max-width: 780px; }
+
+  h2 { font-size: 20px; font-weight: 800; margin: 38px 0 8px; display: flex; align-items: center; gap: 10px; }
+  .sectionLead { margin: 0 0 18px; color: var(--muted); }
+
+  /* Logo cards */
+  .logoGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px; display: flex; flex-direction: column; gap: 16px;
+  }
+  .cardHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .cardHead h3 { margin: 0; font-size: 17px; font-weight: 800; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: rgba(34,211,238,0.14); color: var(--accent); }
+  .desc { margin: 0; color: var(--muted); font-size: 13px; }
+
+  .previewStage {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .stageBox {
+    border-radius: 10px; padding: 18px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    border: 1px solid var(--line);
+  }
+  .stageBox.dark { background: #070a10; }
+  .stageBox.light { background: #f1f5f9; color: #0f172a; }
+  .stageLabel { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }
+
+  .sizeRow {
+    display: flex; align-items: flex-end; justify-content: space-around; gap: 12px;
+    background: #0b0f18; border: 1px solid var(--line); border-radius: 10px; padding: 14px 10px;
+  }
+  .sizeItem { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+
+  .bannerWrap { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #070a10; }
+  .bannerWrap img { width: 100%; height: auto; display: block; }
+
+  /* Style comparison */
+  .mixBar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 16px; margin-bottom: 18px;
+  }
+  .mixBar strong { font-size: 13px; }
+  .mixBtn {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 12px; font: 600 12.5px/1.2 inherit; cursor: pointer;
+  }
+  .mixBtn.on { background: var(--accent); color: #05131c; border-color: var(--accent); font-weight: 800; }
+
+  .styleGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .styleCard {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .styleTop {
+    padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .styleTop h3 { margin: 0 0 3px; font-size: 17px; }
+  .styleTop p { margin: 0; color: var(--muted); font-size: 12.5px; }
+  .openLink {
+    display: inline-block; white-space: nowrap; text-decoration: none;
+    background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 12px; font-weight: 700; font-size: 12.5px;
+  }
+  .openLink:hover { border-color: var(--accent); color: var(--accent); }
+  .frameWrap { position: relative; height: 590px; background: #06080d; overflow: hidden; }
+  .frameWrap iframe {
+    width: 172.41%; height: 172.41%; border: 0;
+    transform: scale(0.58); transform-origin: top left;
+  }
+
+  @media (max-width: 1120px) {
+    .logoGrid, .styleGrid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">JuiceZm Brand &amp; UI Direction</div>
+    <h1>EM26 Save Editor — Logo &amp; Visual Style Proposals</h1>
+    <p class="lead">
+      Compare the 3 original <b>JuiceZm</b> logo marks (designed to scale from a 16–32 px favicon up to a Nexus Mods banner and future EM26 mods)
+      and the 2 full visual styles for the editor. Use the switcher below to preview any logo inside either style.
+    </p>
+  </header>
+
+  <h2>1. Logo Proposals (Pure SVG)</h2>
+  <p class="sectionLead">Each logo comes as a standalone brand mark (<code>logo-*-mark.svg</code>) and a Nexus Mods / header banner variant (<code>logo-*-banner.svg</code>).</p>
+
+  <div class="logoGrid">
+    <!-- Logo A -->
+    <section class="card">
+      <div class="cardHead">
+        <h3>Logo A · Voltage Crest</h3>
+        <span class="badge">Sharp Esports</span>
+      </div>
+      <p class="desc">Hexagonal tactical shield with a fused <b>JZ</b> lightning bolt in cyan &amp; volt-lime. High-contrast silhouette even at 16 px.</p>
+      <div class="previewStage">
+        <div class="stageBox dark">
+          <img src="logo-a-mark.svg" width="84" height="84" alt="Logo A on dark">
+          <span class="stageLabel">Dark UI</span>
+        </div>
+        <div class="stageBox light">
+          <img src="logo-a-mark.svg" width="84" height="84" alt="Logo A on light">
+          <span class="stageLabel">Light UI</span>
+        </div>
+      </div>
+      <div class="sizeRow">
+        <div class="sizeItem"><img src="logo-a-mark.svg" width="16" height="16" alt=""><span>16 px</span></div>
+        <div class="sizeItem"><img src="logo-a-mark.svg" width="32" height="32" alt=""><span>32 px favicon</span></div>
+        <div class="sizeItem"><img src="logo-a-mark.svg" width="48" height="48" alt=""><span>48 px</span></div>
+        <div class="sizeItem"><img src="logo-a-mark.svg" width="64" height="64" alt=""><span>64 px</span></div>
+      </div>
+      <div class="bannerWrap">
+        <img src="logo-a-banner.svg" alt="Logo A EM26 Save Editor Banner">
+      </div>
+    </section>
+
+    <!-- Logo B -->
+    <section class="card">
+      <div class="cardHead">
+        <h3>Logo B · Tactical Crosshair</h3>
+        <span class="badge" style="background:rgba(251,191,36,0.14); color:#fbbf24">Championship</span>
+      </div>
+      <p class="desc">Chamfered octagon reticle with precision ticks and a geometric <b>JZ</b> blade glyph in championship gold &amp; ember.</p>
+      <div class="previewStage">
+        <div class="stageBox dark">
+          <img src="logo-b-mark.svg" width="84" height="84" alt="Logo B on dark">
+          <span class="stageLabel">Dark UI</span>
+        </div>
+        <div class="stageBox light">
+          <img src="logo-b-mark.svg" width="84" height="84" alt="Logo B on light">
+          <span class="stageLabel">Light UI</span>
+        </div>
+      </div>
+      <div class="sizeRow">
+        <div class="sizeItem"><img src="logo-b-mark.svg" width="16" height="16" alt=""><span>16 px</span></div>
+        <div class="sizeItem"><img src="logo-b-mark.svg" width="32" height="32" alt=""><span>32 px favicon</span></div>
+        <div class="sizeItem"><img src="logo-b-mark.svg" width="48" height="48" alt=""><span>48 px</span></div>
+        <div class="sizeItem"><img src="logo-b-mark.svg" width="64" height="64" alt=""><span>64 px</span></div>
+      </div>
+      <div class="bannerWrap">
+        <img src="logo-b-banner.svg" alt="Logo B EM26 Save Editor Banner">
+      </div>
+    </section>
+
+    <!-- Logo C -->
+    <section class="card">
+      <div class="cardHead">
+        <h3>Logo C · Citrus Pulse</h3>
+        <span class="badge" style="background:rgba(74,222,128,0.14); color:#4ade80">Distinctive</span>
+      </div>
+      <p class="desc">Modern rounded studio badge with a kinetic <b>JZ</b> ribbon and citrus-volt orbit arc. Stands out immediately on Nexus Mods.</p>
+      <div class="previewStage">
+        <div class="stageBox dark">
+          <img src="logo-c-mark.svg" width="84" height="84" alt="Logo C on dark">
+          <span class="stageLabel">Dark UI</span>
+        </div>
+        <div class="stageBox light">
+          <img src="logo-c-mark.svg" width="84" height="84" alt="Logo C on light">
+          <span class="stageLabel">Light UI</span>
+        </div>
+      </div>
+      <div class="sizeRow">
+        <div class="sizeItem"><img src="logo-c-mark.svg" width="16" height="16" alt=""><span>16 px</span></div>
+        <div class="sizeItem"><img src="logo-c-mark.svg" width="32" height="32" alt=""><span>32 px favicon</span></div>
+        <div class="sizeItem"><img src="logo-c-mark.svg" width="48" height="48" alt=""><span>48 px</span></div>
+        <div class="sizeItem"><img src="logo-c-mark.svg" width="64" height="64" alt=""><span>64 px</span></div>
+      </div>
+      <div class="bannerWrap">
+        <img src="logo-c-banner.svg" alt="Logo C EM26 Save Editor Banner">
+      </div>
+    </section>
+  </div>
+
+  <h2>2. Editor Visual Style Proposals</h2>
+  <p class="sectionLead">Compare both full-editor directions side by side, or open either mockup in its own tab for 100% scale.</p>
+
+  <div class="mixBar">
+    <strong>Preview logo inside both styles:</strong>
+    <button class="mixBtn on" data-logo="default">Each style's default</button>
+    <button class="mixBtn" data-logo="a">Logo A (Voltage Crest)</button>
+    <button class="mixBtn" data-logo="b">Logo B (Tactical Crosshair)</button>
+    <button class="mixBtn" data-logo="c">Logo C (Citrus Pulse)</button>
+  </div>
+
+  <div class="styleGrid">
+    <section class="styleCard">
+      <div class="styleTop">
+        <div>
+          <h3>Style 1 · Tactical Broadcast</h3>
+          <p>Top command bar, crisp architectural borders, esports cyan + volt-lime accents, broadcast-density tables.</p>
+        </div>
+        <a id="open1" class="openLink" href="style-1.html" target="_blank">Open full screen ↗</a>
+      </div>
+      <div class="frameWrap">
+        <iframe id="frame1" src="style-1.html" title="Style 1 Tactical Broadcast"></iframe>
+      </div>
+    </section>
+
+    <section class="styleCard">
+      <div class="styleTop">
+        <div>
+          <h3>Style 2 · Championship Command</h3>
+          <p>Executive warm-slate sidebar, championship gold accents, spacious 14 px rounded cards, integrated stat bars.</p>
+        </div>
+        <a id="open2" class="openLink" href="style-2.html" target="_blank">Open full screen ↗</a>
+      </div>
+      <div class="frameWrap">
+        <iframe id="frame2" src="style-2.html" title="Style 2 Championship Command"></iframe>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const buttons = document.querySelectorAll(".mixBtn");
+const f1 = document.getElementById("frame1");
+const f2 = document.getElementById("frame2");
+const o1 = document.getElementById("open1");
+const o2 = document.getElementById("open2");
+for (const btn of buttons) {
+  btn.onclick = () => {
+    for (const b of buttons) b.classList.toggle("on", b === btn);
+    const l = btn.dataset.logo;
+    const q1 = l === "default" ? "" : `?logo=${l}`;
+    const q2 = l === "default" ? "" : `?logo=${l}`;
+    f1.src = "style-1.html" + q1;
+    f2.src = "style-2.html" + q2;
+    o1.href = "style-1.html" + q1;
+    o2.href = "style-2.html" + q2;
+  };
+}
+</script>
+</body>
+</html>

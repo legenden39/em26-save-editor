@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="JuiceZm Voltage Crest Logo">
+  <defs>
+    <linearGradient id="a-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1322"/>
+      <stop offset="100%" stop-color="#132238"/>
+    </linearGradient>
+    <linearGradient id="a-volt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="55%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#a3e635"/>
+    </linearGradient>
+    <linearGradient id="a-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="100%" stop-color="#84cc16"/>
+    </linearGradient>
+  </defs>
+  <!-- Angular hexagonal esports crest -->
+  <polygon points="64,6 114,28 114,82 64,122 14,82 14,28" fill="url(#a-bg)" stroke="url(#a-rim)" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="64,15 105,33 105,77 64,111 23,77 23,33" fill="none" stroke="rgba(103,232,249,0.22)" stroke-width="2"/>
+  <!-- Bold J + Z monogram fused with a central voltage bolt -->
+  <!-- J left bar & hook -->
+  <path d="M35,38 H58 V74 C58,86 50,92 39,92 C31,92 26,88 26,81 H38 C38,83 39,84 42,84 C45,84 47,82 47,76 V48 H35 Z" fill="#f8fafc"/>
+  <!-- Electric bolt slash / Z fusion -->
+  <polygon points="64,32 97,32 77,60 95,60 61,98 72,68 55,68" fill="url(#a-volt)"/>
+  <!-- Bottom bar accent of Z -->
+  <polygon points="68,85 97,85 93,95 62,95" fill="#f8fafc"/>
+</svg>

@@ -6,6 +6,7 @@ All notable changes to the EM26 Save Editor. The newest version is at the top.
 
 ### Changed
 - Translated the entire editor UI, error messages, and console output to English.
+- Redesigned the editor in the Tactical Broadcast style with the JuiceZm Voltage Crest logo, inline SVG favicon, multi-size Windows icon (`branding/icon.ico`), and refined spacing, tables, loading indicator, and empty states.
 
 ## 0.9.0 – first public preview
 

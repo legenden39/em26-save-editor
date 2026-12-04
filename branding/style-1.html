@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Style 1: Tactical Broadcast — EM26 Save Editor by JuiceZm</title>
+<style>
+  :root {
+    --bg: #080b10;
+    --surface: #0e131b;
+    --panel: #121822;
+    --panel-2: #17202d;
+    --input: #0a0e15;
+    --line: rgba(148, 163, 184, 0.14);
+    --line-strong: rgba(148, 163, 184, 0.25);
+    --text: #f1f5f9;
+    --muted: #8494ab;
+    --accent: #00d4ff;
+    --accent-2: #0ea5e9;
+    --accent-soft: rgba(0, 212, 255, 0.12);
+    --accent-border: rgba(0, 212, 255, 0.36);
+    --lime: #a3e635;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --bad: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font: 13.5px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; }
+
+  /* Top broadcast command bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; gap: 16px;
+    height: 58px; padding: 0 22px;
+    background: rgba(10, 14, 21, 0.94);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+  }
+  .topbar::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--lime) 40%, transparent 85%);
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand img { width: 34px; height: 34px; display: block; }
+  .brandText { display: flex; flex-direction: column; line-height: 1.1; }
+  .brandName { font-size: 14.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+  .brandBy { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 0.04em; }
+  .brandBy b { color: var(--accent); }
+  .divider { width: 1px; height: 26px; background: var(--line); }
+  .slotPicker {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--panel); border: 1px solid var(--line-strong); border-radius: 6px; padding: 5px 10px;
+  }
+  .slotPicker span { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 700; }
+  .slotPicker strong { font-size: 13px; color: var(--text); }
+  .statusPill {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 10px; border-radius: 4px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em;
+    background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); color: #4ade80;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
+
+  .shell { display: grid; grid-template-columns: 248px 1fr; min-height: calc(100vh - 58px); }
+
+  /* Architectural left rail */
+  aside {
+    background: var(--surface); border-right: 1px solid var(--line);
+    padding: 14px 10px 80px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .cat { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding: 0 10px; margin-bottom: 4px; }
+  .navList { display: flex; flex-direction: column; gap: 2px; }
+  .navItem {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px;
+    color: #cbd5e1; font-weight: 600; font-size: 13px; border-left: 2px solid transparent; cursor: pointer;
+  }
+  .navItem:hover { background: rgba(255,255,255,0.03); color: #fff; }
+  .navItem.on {
+    background: var(--accent-soft); color: var(--accent);
+    border-left-color: var(--accent);
+  }
+  .navItem svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .navBadge { margin-left: auto; font-size: 10px; padding: 1px 6px; border-radius: 3px; background: rgba(245,158,11,0.16); color: #fbbf24; font-weight: 700; text-transform: uppercase; }
+  .asideFoot {
+    margin-top: auto; padding: 12px 10px 0; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted);
+  }
+  .asideFoot a { color: var(--accent); text-decoration: none; font-weight: 700; }
+
+  /* Main tactical workspace */
+  main { padding: 22px 28px 92px; max-width: 1180px; }
+  .hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+  .heroLeft { display: flex; align-items: center; gap: 14px; }
+  .tagAvatar {
+    width: 46px; height: 46px; border-radius: 6px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #04131c; font-weight: 900; font-size: 16px; display: grid; place-items: center;
+    letter-spacing: 0.04em;
+  }
+  h1 { margin: 0; font-size: 23px; font-weight: 800; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+  .tab {
+    padding: 9px 16px; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); border-bottom: 2px solid transparent; cursor: pointer;
+  }
+  .tab.on { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* KPI Strip */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--line-strong);
+    border-radius: 6px; padding: 12px 14px;
+  }
+  .kpi.hl { border-top-color: var(--accent); }
+  .kpiLabel { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .kpiVal { font-size: 20px; font-weight: 800; margin-top: 4px; }
+  .kpiSub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Action bar & panels */
+  .toolbar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+    padding: 10px 14px; margin-bottom: 16px;
+  }
+  .btn {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--line-strong);
+    border-radius: 5px; padding: 6px 12px; font: 600 12.5px/1.2 inherit; cursor: pointer;
+  }
+  .btn.primary { background: var(--accent); color: #04131c; border-color: var(--accent); font-weight: 800; }
+  .numIn {
+    width: 70px; background: var(--input); color: var(--text); border: 1px solid var(--line-strong);
+    border-radius: 5px; padding: 5px 8px; text-align: right; font-weight: 700;
+  }
+
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px;
+  }
+  .cardHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .cardHead h3 { margin: 0; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.11em; color: var(--muted); }
+  .avg { font-size: 11px; font-weight: 800; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 3px; }
+
+  .statRow { display: grid; grid-template-columns: 1fr 78px 46px; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .statRow:last-child { margin-bottom: 0; }
+  .statName { font-size: 12.5px; font-weight: 600; }
+  .track { height: 5px; background: #1e293b; border-radius: 2px; overflow: hidden; }
+  .fill { height: 100%; background: var(--accent); }
+  .fill.hi { background: var(--lime); }
+  .val { text-align: right; font-weight: 800; font-size: 12.5px; padding: 2px 6px; border-radius: 4px; background: var(--input); border: 1px solid var(--line); }
+  .val.hi { color: var(--lime); border-color: rgba(163,230,53,0.35); }
+  .val.good { color: var(--accent); }
+
+  /* Compact broadcast table */
+  .tableCard { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 9px 14px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); background: var(--surface); border-bottom: 1px solid var(--line); }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  tr:last-child td { border-bottom: 0; }
+  .pill { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+  .pill.exp { background: rgba(245,158,11,0.14); color: #fbbf24; }
+
+  /* Footer save bar */
+  footer {
+    position: fixed; bottom: 0; left: 248px; right: 0; height: 56px;
+    background: rgba(10, 14, 21, 0.96); border-top: 1px solid var(--line);
+    display: flex; align-items: center; gap: 12px; padding: 0 28px;
+  }
+  .dirty { font-size: 12px; font-weight: 700; color: #fbbf24; background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.35); padding: 4px 10px; border-radius: 4px; }
+  @media (max-width: 900px) { .shell { grid-template-columns: 1fr; } aside { display: none; } footer { left: 0; } .kpis, .cols { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img id="logoImg" src="logo-a-mark.svg" alt="JuiceZm Logo">
+    <div class="brandText">
+      <div class="brandName">EM26 Save Editor</div>
+      <div class="brandBy">by <b>JuiceZm</b> · v0.9.0</div>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="slotPicker">
+    <span>Save</span>
+    <strong>Stand No Chance · 2026-02-16</strong>
+  </div>
+  <div class="statusPill"><span class="dot"></span>Game Closed · Safe to Edit</div>
+</header>
+
+<div class="shell">
+  <aside>
+    <div>
+      <div class="cat">Club &amp; Squad</div>
+      <div class="navList">
+        <div class="navItem on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>Player Editor</div>
+        <div class="navItem"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/></svg>Overview</div>
+        <div class="navItem"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8M19 10v8M2 18h20"/></svg>Club &amp; Finances</div>
+        <div class="navItem"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h6"/></svg>Training Plan</div>
+        <div class="navItem"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Bulk Team Edit</div>
+      </div>
+    </div>
+    <div>
+      <div class="cat">Market &amp; Income</div>
+      <div class="navList">
+        <div class="navItem"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>Transfer List <span class="navBadge">Exp</span></div>
+        <div class="navItem"><svg viewBox="0 0 24 24"><path d="M6 4h12v5a6 6 0 0 1-12 0z"/></svg>Sponsors &amp; Prizes</div>
+        <div class="navItem"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/></svg>Gear &amp; Shop</div>
+      </div>
+    </div>
+    <div>
+      <div class="cat">System &amp; Help</div>
+      <div class="navList">
+        <div class="navItem"><svg viewBox="0 0 24 24"><path d="M4 7a8 8 0 1 1-1 7"/><path d="M12 8v5l3 2"/></svg>Backups</div>
+        <div class="navItem"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>Guide &amp; What's New</div>
+      </div>
+    </div>
+    <div class="asideFoot">
+      <span>v0.9.0</span>
+      <a href="#">by JuiceZm · Nexus</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <div class="heroLeft">
+        <div class="tagAvatar">AD</div>
+        <div>
+          <h1>ADK</h1>
+          <div class="sub">Rifler · Stand No Chance · Born 2004-06-12</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px">
+        <button class="btn">Copy All Stats</button>
+        <button class="btn primary">Max All (20)</button>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi hl"><div class="kpiLabel">Reputation</div><div class="kpiVal">84</div><div class="kpiSub">WorldStar</div></div>
+      <div class="kpi"><div class="kpiLabel">Potential / Ceiling</div><div class="kpiVal">96%</div><div class="kpiSub">Peak development</div></div>
+      <div class="kpi"><div class="kpiLabel">Monthly Wage</div><div class="kpiVal">$12,500</div><div class="kpiSub">Contract until 2028-06-30</div></div>
+      <div class="kpi"><div class="kpiLabel">Mood &amp; Status</div><div class="kpiVal" style="color:#4ade80">Charged</div><div class="kpiSub">Active · Healthy</div></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab on">Attributes</div>
+      <div class="tab">Contract &amp; Transfer</div>
+      <div class="tab">Profile</div>
+      <div class="tab">Training</div>
+    </div>
+
+    <div class="toolbar">
+      <span style="font-size:12px; color:var(--muted); font-weight:700; text-transform:uppercase">Set all stats</span>
+      <input class="numIn" value="18.5" readonly>
+      <button class="btn">Apply</button>
+      <span style="flex:1"></span>
+      <span class="pill exp">Style 1 · Tactical Broadcast</span>
+    </div>
+
+    <div class="cols">
+      <div class="card">
+        <div class="cardHead"><h3>Technical</h3><span class="avg">AVG 18.2</span></div>
+        <div class="statRow"><span class="statName">Skill</span><div class="track"><div class="fill hi" style="width:95%"></div></div><span class="val hi">19.0</span></div>
+        <div class="statRow"><span class="statName">Rifle</span><div class="track"><div class="fill hi" style="width:92%"></div></div><span class="val hi">18.4</span></div>
+        <div class="statRow"><span class="statName">Pistol</span><div class="track"><div class="fill" style="width:86%"></div></div><span class="val good">17.2</span></div>
+        <div class="statRow"><span class="statName">Clutch</span><div class="track"><div class="fill hi" style="width:90%"></div></div><span class="val hi">18.1</span></div>
+      </div>
+      <div class="card">
+        <div class="cardHead"><h3>Mental</h3><span class="avg">AVG 16.8</span></div>
+        <div class="statRow"><span class="statName">Teamwork</span><div class="track"><div class="fill hi" style="width:88%"></div></div><span class="val hi">17.6</span></div>
+        <div class="statRow"><span class="statName">Morale</span><div class="track"><div class="fill hi" style="width:94%"></div></div><span class="val hi">18.8</span></div>
+        <div class="statRow"><span class="statName">Conflictiveness</span><div class="track"><div class="fill" style="width:76%"></div></div><span class="val good">15.2</span></div>
+        <div class="statRow"><span class="statName">Loyalty</span><div class="track"><div class="fill" style="width:78%"></div></div><span class="val good">15.6</span></div>
+      </div>
+      <div class="card">
+        <div class="cardHead"><h3>Physical</h3><span class="avg">AVG 17.5</span></div>
+        <div class="statRow"><span class="statName">Reaction</span><div class="track"><div class="fill hi" style="width:94%"></div></div><span class="val hi">18.8</span></div>
+        <div class="statRow"><span class="statName">Perception</span><div class="track"><div class="fill" style="width:84%"></div></div><span class="val good">16.9</span></div>
+        <div class="statRow"><span class="statName">Endurance</span><div class="track"><div class="fill" style="width:85%"></div></div><span class="val good">17.0</span></div>
+        <div class="statRow"><span class="statName">Immunity</span><div class="track"><div class="fill" style="width:86%"></div></div><span class="val good">17.2</span></div>
+      </div>
+    </div>
+
+    <div class="tableCard">
+      <table>
+        <thead><tr><th>Squad Member</th><th>Role</th><th>Reputation</th><th>Potential</th><th>Wage</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><b>ADK</b></td><td>Rifler</td><td><span class="pill">84</span></td><td>96%</td><td>$12,500</td><td>Starter</td></tr>
+          <tr><td><b>IZR</b></td><td>AWPer</td><td><span class="pill">81</span></td><td>92%</td><td>$11,200</td><td>Starter</td></tr>
+          <tr><td><b>MagnumZ</b></td><td>Rifler · IGL</td><td><span class="pill">79</span></td><td>89%</td><td>$9,800</td><td>Starter</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <span style="color:var(--muted); font-size:12.5px; flex:1">Automatic backup created before every save.</span>
+  <span class="dirty">3 unsaved changes</span>
+  <button class="btn">Discard</button>
+  <button class="btn primary">Save Changes</button>
+</footer>
+<script>
+const p = new URLSearchParams(location.search).get("logo");
+if (p && ["a","b","c"].includes(p)) document.getElementById("logoImg").src = `logo-${p}-mark.svg`;
+</script>
+</body>
+</html>
