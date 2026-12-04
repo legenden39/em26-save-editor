@@ -1,0 +1,2 @@
+# Plain-text notes for Windows players keep Windows line endings everywhere
+*.txt text eol=crlf

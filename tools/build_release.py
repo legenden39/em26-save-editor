@@ -18,7 +18,7 @@ import updater
 
 VERSION = updater.VERSION
 TOP = "EM26-Save-Editor"
-PROGRAM = ["editor.py", "editor.html", "savefile.py", "updater.py", "CHANGELOG.md", "README.md", "LICENSE"]
+PROGRAM = ["editor.py", "editor.html", "savefile.py", "updater.py", "CHANGELOG.md", "README.md", "READ ME FIRST.txt", "LICENSE"]
 OPTIONAL = ["branding"]  # included when present (logo, icon)
 PY = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
 PY_URL = f"https://www.python.org/ftp/python/{PY}/python-{PY}-embed-amd64.zip"

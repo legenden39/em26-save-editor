@@ -1,15 +1,19 @@
-name: Feature request
-description: Something you would like to edit that the editor cannot do yet
+name: Idea for the editor
+description: Something you would like to change in your save that the editor cannot do yet.
 labels: [enhancement]
 body:
   - type: textarea
     id: idea
     attributes:
-      label: What would you like to change in your save?
-      description: Where do you see it in the game? A screenshot helps.
+      label: What would you like to change?
+      description: Where do you see it in the game? A screenshot helps (press Ctrl+V in this box to paste one).
+      placeholder: "Example: I would like to change ... In the game it is shown on the ... screen."
     validations:
       required: true
   - type: textarea
     id: why
     attributes:
       label: Why would it help you?
+      placeholder: "Example: It would make it easier to ..."
+    validations:
+      required: false

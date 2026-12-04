@@ -1310,11 +1310,11 @@
 
     <!-- GUIDE -->
     <div id="guideView" hidden>
-      <p class="pageIntro">Everything you need to edit your career safely: how saving works, where your backups are, and what each page in the menu does.</p>
+      <p class="pageIntro">How to change your saved game safely, how to get an old version back, and what each menu item does.</p>
       <div class="panel accent guideHero">
         <div>
           <b style="font-size:15px">New here?</b>
-          <div class="sub">The welcome tour shows the menu in four short steps.</div>
+          <div class="sub">The welcome tour shows you around in four short steps.</div>
         </div>
         <div class="cardActions">
           <button id="replayTourBtn" type="button" class="primary">Show the welcome tour again</button>
@@ -1326,22 +1326,34 @@
       <div class="guideGrid">
         <section class="panel guideCard">
           <h3 class="cardHead"><span class="topicIcon" data-topic="guide"></span>Getting started</h3>
-          <p>Always <b>close the game</b> completely before you save. If Esports Manager 2026 is still running, it can overwrite your changes the next time it saves.</p>
-          <p>The editor makes a <b>backup before every save</b>, and only writes the values you changed. Pick your saved game in the <b>Save</b> list at the top, make your changes, then click <b>Save Changes</b> (or press Ctrl+S).</p>
+          <ol class="guideList">
+            <li><b>Close the game</b> completely. Quitting to the game's menu is not enough.</li>
+            <li>Pick your saved game in the <b>Save</b> list at the top.</li>
+            <li>Change what you want.</li>
+            <li>Click <b>Save Changes</b> at the bottom, or press Ctrl+S.</li>
+            <li>Start the game and load your save.</li>
+          </ol>
+          <p>The editor will not save while the game is running. The game could overwrite your changes.</p>
         </section>
 
         <section class="panel guideCard">
           <h3 class="cardHead"><span class="topicIcon" data-topic="backups"></span>Backups and restore</h3>
-          <p>Open <b>Tools → Backups</b> to see every automatic backup of the saved game and restore one with a click.</p>
+          <p>A backup is a copy of your save from before a change. The editor makes one <b>before every save</b>.</p>
+          <ol class="guideList">
+            <li>Open <b>Tools → Backups</b>.</li>
+            <li>Find the backup with the date and time you want.</li>
+            <li>Click <b>Restore</b>.</li>
+          </ol>
           <ul class="guideList">
-            <li>Restoring also backs up the file from just before, so you can always go back.</li>
-            <li>Your original save from before your very first edit is always kept, plus the 10 newest backups.</li>
+            <li>Your current save is backed up first, so you can always go back again.</li>
+            <li>The editor keeps your very first original, plus the 10 newest backups.</li>
+            <li>Backups are stored in the <b>backup</b> folder next to the editor.</li>
           </ul>
         </section>
 
         <section class="panel guideCard">
           <h3 class="cardHead"><span class="topicIcon" data-topic="settings"></span>Where your saves are</h3>
-          <p>The editor finds your saves by itself. If it does not, open <b>Tools → Settings</b> and pick the folder:</p>
+          <p>The editor finds your saves by itself. If the <b>Save</b> list is empty, open <b>Tools → Settings</b>. Click <b>Find automatically</b>, or paste the folder:</p>
           <ul class="guideList">
             <li><b>Windows:</b> <code>%USERPROFILE%\AppData\LocalLow\NeuronaGames\EsportsManager\Save</code></li>
             <li><b>Linux / Steam Deck:</b> <code>~/.local/share/Steam/steamapps/compatdata/&lt;id&gt;/pfx/drive_c/users/steamuser/AppData/LocalLow/NeuronaGames/EsportsManager/Save</code></li>
@@ -1351,21 +1363,21 @@
 
         <section class="panel guideCard">
           <h3 class="cardHead"><span class="topicIcon" data-topic="safety"></span>What "Experimental" means</h3>
-          <p>Parts marked <span class="expBadge" style="margin-left:0">Experimental</span> work on save copies but are <b>not yet verified in game</b>.</p>
-          <p>A backup is always made before you save, so try the change in game and restore it from Backups if something looks wrong.</p>
+          <p>Parts marked <span class="expBadge" style="margin-left:0">Experimental</span> work in the save file, but they are <b>not yet checked in the game</b>.</p>
+          <p>Try the change in the game. If something looks wrong, restore a backup.</p>
         </section>
       </div>
 
       <section class="panel guideCard">
         <h3 class="cardHead"><span class="topicIcon" data-topic="tools"></span>What each menu item does</h3>
         <div class="menuMap">
-          <div class="menuItem"><b><span class="topicIcon" data-topic="start"></span>Start</b><span>Club money with "+ $1M" and "Set amount", "Max whole squad", your squad at a glance and your newest backup. These buttons save at once, and you can Undo from the message that pops up.</span></div>
-          <div class="menuItem"><b><span class="topicIcon" data-topic="squad"></span>Squad</b><span>Your starters, bench and staff, with a search of the whole game. Add people with "+ New player" or "+ New staff", click anyone to edit them, and use Make starter / Move to bench to swap. The Training plan tab has Starters and Bench groups.</span></div>
-          <div class="menuItem"><b><span class="topicIcon" data-topic="club"></span>Club &amp; Money</b><span>Budgets, wages, club profile (PR, ERS, colours, veto maps), lineup, map training and map pool, career settings and safety resets, and the ledger of money in and out.</span></div>
-          <div class="menuItem"><b><span class="topicIcon" data-topic="market"></span>Market</b><span>Four tabs: Transfers, Players, Teams and Staff. From Teams you can edit any team in the game.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="start"></span>Start</b><span>Change club money and max out your whole squad. These buttons save at once. Click Undo in the message that pops up to take it back.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="squad"></span>Squad</b><span>Click a player or staff member to edit them. Add people, swap starters and bench, and set the training plan.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="club"></span>Club &amp; Money</b><span>Budgets, wages, club profile, lineup, maps, career settings, and a list of money in and out.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="market"></span>Market</b><span>The transfer list, and every player, team and staff member in the game. You can edit any team.</span></div>
           <div class="menuItem"><b><span class="topicIcon" data-topic="sponsors"></span>Sponsors</b><span>Your sponsors, signing a new sponsor, and tournament prizes.</span></div>
-          <div class="menuItem"><b><span class="topicIcon" data-topic="gear"></span>Gear</b><span>The gear your team has equipped, a boost for it, and shop prices.</span></div>
-          <div class="menuItem"><b><span class="topicIcon" data-topic="tools"></span>Tools</b><span>Whole squad bulk edit, Backups, Settings, this Guide and What's new.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="gear"></span>Gear</b><span>The gear your team uses, a boost for it, and shop prices.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="tools"></span>Tools</b><span>Change the whole squad at once, Backups, Settings, this Guide and What's new.</span></div>
         </div>
       </section>
 
@@ -1373,9 +1385,9 @@
         <section class="panel guideCard">
           <h3 class="cardHead"><span class="topicIcon" data-topic="stats"></span>Known limits</h3>
           <ul class="guideList">
-            <li><b>Values the game works out itself:</b> market value, the health bar and potential stars are calculated by the game, so they are not stored in the save and cannot be edited.</li>
-            <li><b>Values the game may reset:</b> shop prices, ERS points and boosted gear can be recalculated by the game when it loads the save or moves to a new day.</li>
-            <li><b>Conflictiveness:</b> a <b>high</b> number is good (at 10 or more the player keeps troubles to themselves). Do not lower it to "improve" a player.</li>
+            <li><b>The game works these out itself:</b> market value, the health bar and potential stars. They are not in the save, so they cannot be edited.</li>
+            <li><b>The game may change these back:</b> shop prices, ERS points and boosted gear. This can happen when the game loads the save or moves to a new day.</li>
+            <li><b>Conflictiveness:</b> a <b>high</b> number is good. At 10 or more, the player keeps troubles to themselves. Do not lower it.</li>
           </ul>
         </section>
 
@@ -1383,7 +1395,8 @@
           <h3 class="cardHead"><span class="topicIcon" data-topic="reputation"></span>About</h3>
           <ul class="guideList">
             <li><b>EM26 Save Editor</b> by <a href="https://www.nexusmods.com/profile/JuiceZm" target="_blank" rel="noopener noreferrer">JuiceZm</a></li>
-            <li>Version <b id="guideVersion">…</b>, also shown at the bottom of the sidebar. Click it there to see What's new.</li>
+            <li>Version <b id="guideVersion">…</b>. You also see it at the bottom-left of the menu. Click it there to see what's new.</li>
+            <li>Found a bug? Report it on the Bugs tab of the Nexus Mods page, or on <a href="https://github.com/legenden39/em26-save-editor/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>. Include the version number.</li>
             <li>Free and open source under the MIT licence.</li>
             <li>A fan-made tool, not affiliated with or endorsed by the game's makers.</li>
           </ul>
@@ -3305,38 +3318,38 @@ async function openWhatsNew() {
 const TOUR_STEPS = [
   {
     title: "Welcome to EM26 Save Editor",
-    lead: "A quick look around. Everything lives in the menu on the left.",
+    lead: "A quick look around. The menu is on the left.",
     points: [
-      "Start, Squad, Club & Money, Market, Sponsors and Gear are for editing. Tools has backups, settings and the guide.",
       "Always close the game completely before you save.",
       "The editor makes a backup before every save, so you can always go back.",
+      "Pick your saved game in the Save list at the top.",
     ],
   },
   {
     title: "Start: money and stats in one click",
-    lead: "The things most people come for, right on the first page.",
+    lead: "The things most people want are on the first page.",
     points: [
       "\u201c+ $1M\u201d or \u201cSet amount\u201d changes your club money.",
-      "\u201cMax whole squad\u201d sets every player stat on your team to the top.",
+      "\u201cMax whole squad\u201d sets every stat of your players to the top.",
       "These buttons save at once. Changed your mind? Click Undo in the message that pops up.",
     ],
   },
   {
-    title: "Squad: your players and staff",
-    lead: "Click anyone to edit stats, contract, mood and more.",
+    title: "Other pages: change, then save",
+    lead: "Squad, Club & Money, Market, Sponsors and Gear work the same way.",
     points: [
-      "Starters, bench and staff are grouped, and the search finds anyone in the whole game.",
-      "Make starter / Move to bench swaps players, and \u201c+ New player\u201d or \u201c+ New staff\u201d adds someone.",
-      "On other pages, change what you want and click Save Changes (or press Ctrl+S).",
+      "Click a player or staff member in Squad to edit them.",
+      "Change what you want.",
+      "Click Save Changes at the bottom, or press Ctrl+S.",
     ],
   },
   {
     title: "Need help? Tools \u2192 Guide",
     lead: "The guide explains every page, backups and known limits.",
     points: [
-      "Open Tools and pick Guide whenever you want to read more or see this tour again.",
-      "Tools \u2192 Backups restores an older version of your save with a click.",
-      "Click the version number at the bottom of the sidebar to see what's new.",
+      "Tools \u2192 Backups gets an older version of your save back with one click.",
+      "Tools \u2192 Guide lets you read more or see this tour again.",
+      "The version number is at the bottom-left of the menu. Click it to see what's new.",
     ],
   },
 ];

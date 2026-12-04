@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Nexus Mods page
+  - name: Help with installing and common problems
+    url: https://github.com/legenden39/em26-save-editor#something-went-wrong
+    about: Read this first. It fixes the most common problems.
+  - name: Nexus Mods
     url: https://www.nexusmods.com/games/esportsmanager2026
-    about: Comments and questions are also welcome on Nexus Mods.
+    about: Comments, questions and bug reports are also welcome on Nexus Mods.

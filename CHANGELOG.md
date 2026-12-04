@@ -1,53 +1,35 @@
 # Changelog
 
-All notable changes to the EM26 Save Editor. The newest version is at the top.
-
-## Unreleased
-
-### Added
-- New Start page: club money with "+ $1M" and "Set amount", "Max whole squad", your squad at a glance and the newest backup. These buttons save at once, and the message that pops up has an Undo button.
-- Small "?" tips that explain a field and its allowed range. Number fields now stop values outside the range the game allows (stats 0–20, PR 0–100, budgets up to 2,000,000,000, wages up to 10,000,000, potential 10–100 %, ERS 0–3,000).
-- A short intro at the top of every page, and a moving bar while a page loads.
-- Guide and welcome tour rewritten for the new menu: getting started, backups, where your saves are, what each menu item does, known limits and About.
-- Clear messages when a list is empty (no wages, no ledger entries, no tournaments, no shop items).
-- New Squad page: your starters, bench and staff in one list (with role and average stat), search the whole game, "+ New player" / "+ New staff", and the person editor beside it. "Make starter" and "Move to bench" ask who to swap with and save at once, with Undo.
-- Training plan split into Starters and Bench, each with a "Same focus for whole group" row.
-- New Market page: the transfer list and every player, team and staff member in the game, on four tabs.
-
-### Fixed
-- Picking an attribute a player already trains with that trainer now swaps the two, so the plan can always be saved.
-- Only the stats a role really has in the game can be added. For example, an Analyst can no longer be given AWP. The CEO's stats now match the game.
-
-### Changed
-- New short menu with icons: Start, Squad, Club & Money, Market, Sponsors, Gear and Tools. Bulk edits, backups, settings, guide and what's new live on the Tools page; the training plan and new player/staff are in Squad.
-- One colour style that matches the JuiceZm logo (the theme switcher is gone).
-- Club & Money, Sponsors and Gear have a short intro, icons on their tabs and cards, and "?" tips with the allowed ranges.
-- Messages now also pop up in the bottom-right corner.
-- Club money, stats, Max whole squad and the lineup no longer carry an "Experimental" badge.
-- Shorter save messages: "Saved. A backup was made first." instead of the full backup path.
-
-### Added
-- **What's New** page displaying the formatted changelog, accessible from the sidebar and by clicking the version badge at the bottom of the menu.
-- **Guide** page covering safety rules, automatic backups and restore, save folder locations, menu overview, Experimental badges, and known limitations.
-- First-start 4-step **Welcome Tour** (skippable, stored in `localStorage`, and replayable anytime from Guide).
-- **Experimental** badges on features not yet verified in game.
-
-### Changed
-- Translated the entire editor UI, error messages, and console output to English.
-- Redesigned the editor in the Tactical Broadcast style with the JuiceZm Voltage Crest logo, inline SVG favicon, multi-size Windows icon (`branding/icon.ico`), and refined spacing, tables, loading indicator, and empty states.
+What is new in each version of the EM26 Save Editor. The newest version is at the top.
 
 ## 0.9.0 – first public preview
 
-### Added
-- Opens in its own app window (Chrome, Edge or Brave) and closes by itself when you close the window.
-- Finds your saved games automatically on Windows, Linux and Steam Deck. If it cannot, pick the folder on the
-  Settings page; the editor remembers it.
-- Checks for new versions and can update itself with one click. Your backups and settings are kept.
-- Players and staff: all attributes, add missing stats, copy/paste stats, contracts, wages, potential, mood,
-  status, reputation, transfer requests, wage demands and retirement plans.
-- Club: money and budgets, PR rating, ERS points, lineup and bench, map training and map pool, trophies,
-  career settings, and resets for bankruptcy, inactivity and lawsuit warnings.
-- Market: transfer list prices, add or remove listed players, move or release any player.
-- Sponsors and prizes, gear and shop (including gear bonus boost), training plan, overview of all
-  players, teams and staff, new players and staff.
-- Automatic backup before every save, with one-click restore.
+The first public version. This is what you get:
+
+- **Easy to start:** opens in its own window and stops when you close it. Python is included on Windows, so there
+  is nothing else to install.
+- **Finds your saves by itself** on Windows, Linux and Steam Deck. If it cannot, pick the folder in
+  Tools → Settings; the editor remembers it.
+- **Safe saving:** a backup is made before every save, and the editor will not save while the game is running.
+- **Backups:** restore an older version of your save with one click in Tools → Backups. Your very first original
+  is always kept, plus the 10 newest backups.
+- **A short menu:** Start, Squad, Club & Money, Market, Sponsors, Gear and Tools.
+- **Start page:** change club money with "+ $1M" or "Set amount", max out your whole squad, and see your squad and
+  newest backup. These buttons save at once, and the message that pops up has an Undo button.
+- **Squad page:** your starters, bench and staff in one list, a search for anyone in the game, and "+ New player"
+  and "+ New staff". "Make starter" and "Move to bench" swap two people for you.
+- **Players and staff:** all stats, contracts, wages, potential, mood, status, reputation, transfer requests,
+  wage demands and retirement plans. Copy stats from one person to another. Only stats the role really has in
+  the game can be added. Move or release anyone.
+- **Training plan** for starters and bench, with one focus for the whole group if you want.
+- **Club & Money:** money and budgets, PR rating, ERS points, lineup and bench, map training and map pool,
+  trophies, career settings, resets for bankruptcy, inactivity and lawsuit warnings, and a list of money in and
+  out.
+- **Market:** the transfer list with prices, and every player, team and staff member in the game. Edit any team.
+- **Sponsors and prizes:** sign or drop sponsors, sponsor goals and rewards, and tournament prize money.
+- **Gear and shop:** the gear your team uses, a boost for it, and shop prices.
+- **Whole squad:** change stats, mood, wages or contracts for everyone at once.
+- **Help built in:** a welcome tour, a guide, small "?" tips with the allowed range of each value, and number
+  fields that stop values the game does not allow.
+- **Updates:** the editor tells you when a new version is out and updates itself with one click. Your backups and
+  settings are kept.
