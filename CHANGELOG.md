@@ -5,6 +5,13 @@ All notable changes to the EM26 Save Editor. The newest version is at the top.
 ## Unreleased
 
 ### Added
+- Player & staff photos and team, sponsor, and tournament logos loaded offline from the game's `CustomAssets` folder (highest priority) and Steam Workshop image packs (ascending Workshop ID order), with clean monogram fallbacks when no packs are installed.
+- Built-in offline SVG country flags next to players, staff, and teams across Start, Squad, Club & Money, Market, and Tournaments (covering all 128+ countries in the game with zero internet calls).
+- Custom image upload (`Upload photo` / `Upload logo`) for players, staff, teams, sponsors, and tournaments — converted to PNG in-browser and saved to `CustomAssets` so custom images also appear in the game, with non-destructive `Reset to default` (moves replaced files to backup, never deletes).
+- Player quick actions: "Reset to game values" restores stats to their earliest recorded value in the save, and quick contract date shift buttons (`-1y`, `-30d`, `+30d`, `+1y`, `+2y`) adjust contract start/end dates in one click.
+- Sponsor quest quick actions: "Complete all" and "Claim" per objective, per sponsor, or across all active sponsors (money rewards go to Unallocated funds; gear rewards are added to owned inventory).
+- Academy management: new **Academy** tab in Club & Money showing your club's academy and a searchable directory of all academy teams in the save, plus staff management and parent/academy shortcuts on Team Detail.
+- Extra tournament fields: edit tournament name, city, country, format (LAN/Online), tier (`Major`, `T1`–`T4`), and ERS fund directly under Sponsors → Tournaments.
 - New Start page: club money with "+ $1M" and "Set amount", "Max whole squad", your squad at a glance and the newest backup. These buttons save at once, and the message that pops up has an Undo button.
 - Small "?" tips that explain a field and its allowed range. Number fields now stop values outside the range the game allows (stats 0–20, PR 0–100, budgets up to 2,000,000,000, wages up to 10,000,000, potential 10–100 %, ERS 0–3,000).
 - A short intro at the top of every page, and a moving bar while a page loads.
@@ -19,6 +26,7 @@ All notable changes to the EM26 Save Editor. The newest version is at the top.
 - Only the stats a role really has in the game can be added. For example, an Analyst can no longer be given AWP. The CEO's stats now match the game.
 
 ### Changed
+- Sponsor tiers now display as color-coded letter badges (`S`, `A`, `B`, `C`, `D`) matching the game, instead of `Tier 4`–`Tier 0`.
 - New short menu with icons: Start, Squad, Club & Money, Market, Sponsors, Gear and Tools. Bulk edits, backups, settings, guide and what's new live on the Tools page; the training plan and new player/staff are in Squad.
 - One colour style that matches the JuiceZm logo (the theme switcher is gone).
 - Club & Money, Sponsors and Gear have a short intro, icons on their tabs and cards, and "?" tips with the allowed ranges.

@@ -322,9 +322,13 @@
     object-fit: cover;
     object-position: top center;
   }
+  .avatar.logo.has-img {
+    background: rgba(255, 255, 255, .07);
+  }
   .avatar.logo img {
     object-fit: contain;
     padding: 4px;
+    filter: drop-shadow(0 0 1px rgba(255, 255, 255, .35));
   }
   .thumb {
     width: 24px;
@@ -349,9 +353,14 @@
     object-fit: cover;
     object-position: top center;
   }
+  .thumb.logo:not(.fallback) {
+    background: rgba(255, 255, 255, .08);
+    border-color: rgba(255, 255, 255, .14);
+  }
   .thumb.logo img {
     object-fit: contain;
     padding: 2px;
+    filter: drop-shadow(0 0 1px rgba(255, 255, 255, .32));
   }
   .thumb.fallback {
     background: linear-gradient(135deg, rgba(0, 212, 255, .16), rgba(163, 230, 53, .14));
@@ -2435,7 +2444,7 @@ async function openFinances() {
           el("b", { style: "font-size:16px" }, myAcad.name),
           flagNode(myAcad.country, { withText: true }),
           el("span", { className: "tag info" }, "Your Academy")),
-        el("button", { type: "button", className: "primary small", onclick: guard(() => openTeam(myAcad.tag)) }, "Edit Academy (Budgets, ERS, Lineup & Staff)")),
+        el("button", { type: "button", className: "primary small", onclick: guard(() => openTeam(myAcad.tag, "academy")) }, "Edit Academy (Budgets, ERS, Lineup & Staff)")),
       el("div", { className: "kpiGrid", style: "margin-bottom:12px" },
         kpiCard("Academy Funds", "$" + aTotal.toLocaleString("en-US"), `${(myAcad.budgets || []).length} budgets`),
         kpiCard("ERS & Rank", myAcad.ers != null ? `${Math.round(myAcad.ers)} ERS` : "–", myAcad.rank ? `Rank #${myAcad.rank}` : ""),
@@ -2459,7 +2468,7 @@ async function openFinances() {
     const q = $("acadSearch").value.trim().toLowerCase();
     const list = acads.filter(a => !q || `${a.name} ${a.tag} ${a.parentName} ${a.country}`.toLowerCase().includes(q));
     $("acadCount").textContent = `Showing ${list.length} of ${acads.length}`;
-    $("acadBody").replaceChildren(...list.map(a => el("tr", { className: "clickable", onclick: guard(() => openTeam(a.tag)) },
+    $("acadBody").replaceChildren(...list.map(a => el("tr", { className: "clickable", onclick: guard(() => openTeam(a.tag, "academy")) },
       el("td", {}, el("span", { className: "mediaCell" }, avatarThumb("Teams", [a.name, a.logoKey, a.tag], a.tag || a.name, { size: "sm", kind: "logo" }), el("b", {}, a.name))),
       el("td", {}, a.parentName || "–"),
       el("td", {}, flagNode(a.country, { withText: true })),
@@ -2468,7 +2477,7 @@ async function openFinances() {
       el("td", {}, a.squad),
       el("td", {}, a.staff),
       el("td", {}, "$" + a.budget.toLocaleString("en-US")),
-      el("td", {}, el("button", { type: "button", className: "small", onclick: guard(e => { e.stopPropagation(); return openTeam(a.tag); }) }, "Edit")))));
+      el("td", {}, el("button", { type: "button", className: "small", onclick: guard(e => { e.stopPropagation(); return openTeam(a.tag, "academy"); }) }, "Edit")))));
     if (!list.length) $("acadBody").append(el("tr", {}, el("td", { colSpan: 9, className: "hint" }, "No academy teams match your search.")));
   };
   $("acadSearch").value = "";
@@ -2939,7 +2948,7 @@ async function openIncome() {
         progParts.push(el("div", { style: "display:flex; gap:6px; align-items:center; margin-top:6px; flex-wrap:wrap" }, claimBtn, resetBtn));
       }
       return el("div", {}, label, rewardEl, ...progParts);
-    }))));
+    })));
   }));
   if (!data.sponsors.length) $("sponsorList").append(el("div", { className: "emptyState" }, "Your team has no sponsors yet. Open the 'Sign a new sponsor' tab to add one."));
 
@@ -3411,8 +3420,11 @@ async function openTraining() {
   status("");
 }
 
-async function openTeam(tag) {
+let teamBackTarget = "market";
+async function openTeam(tag, from = "market") {
   if (!mayLeave()) return;
+  teamBackTarget = from;
+  $("teamBack").textContent = from === "academy" ? "← Back to Academy" : "← Back to Market";
   const data = await api("teamDetail", { tag });
   currentTeamTag = data.tag;
   clearEdits();
@@ -3952,7 +3964,15 @@ for (const b of $("marketTabs").children) b.onclick = guard(async () => {
 });
 $("goSponsors").onclick = guard(openIncome);
 $("goTools").onclick = () => mayLeave() && openTools();
-$("teamBack").onclick = guard(openOverview);
+$("teamBack").onclick = guard(async () => {
+  if (teamBackTarget === "academy") {
+    await openFinances();
+    const btn = $("finTabs").querySelector('[data-sub="finAcademy"]');
+    if (btn) btn.click();
+  } else {
+    await openOverview();
+  }
+});
 $("goBackups").onclick = guard(openBackups);
 $("goFolder").onclick = guard(() => mayLeave() && openFolder());
 $("goGuide").onclick = () => mayLeave() && openGuide();
