@@ -81,4 +81,12 @@ for v, nxt in (("financesView", "incomeView"), ("incomeView", "gearView"), ("gea
 # Achievements are gone
 assert "achievementsview" not in html.lower() and "goachievements" not in html.lower()
 
+# Guide, What's new and the welcome tour describe the new menu
+for i in ('id="guideView"', 'id="whatsNewView"', 'id="replayTourBtn"', '"em26_tour_done"'):
+    assert i in html, i
+assert "close the game" in html.lower()
+guide = html[html.index('<div id="guideView"'):html.index("<!-- TOOLS -->")]
+assert "Overview" not in guide
+assert "achievement" not in guide.lower()
+
 print("ALL UI CONTRACT TESTS PASSED")
