@@ -225,7 +225,6 @@
     background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, .42); color: var(--warn);
     margin-left: 6px; line-height: 1.4;
   }
-  aside button.nav .expBadge { margin-left: auto; font-size: 9px; padding: 1px 5px; }
 
   /* Guide & What's New formatting */
   .guideGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
@@ -281,6 +280,12 @@
     transition: opacity .15s;
   }
   main.is-loading { opacity: .65; pointer-events: none; }
+  main.is-loading::before {
+    content: ""; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 100;
+    background: linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%);
+    background-size: 40% 100%; background-repeat: no-repeat; animation: loadSlide 1s linear infinite;
+  }
+  @keyframes loadSlide { from { background-position: -40% 0; } to { background-position: 140% 0; } }
   .pageHead {
     display: flex;
     align-items: center;
@@ -779,6 +784,7 @@
         <button type="button" data-tab="players" class="on">Players</button>
         <button type="button" data-tab="training">Training plan</button>
       </div>
+      <p class="pageIntro">Your starters, bench and staff. Click a person to edit them, or tick "Search the whole game" to find anyone else.</p>
       <div class="squadLayout">
         <div class="panel squadList" id="squadList">
           <input id="squadSearch" type="search" placeholder="Search by name…" aria-label="Search by name">
@@ -802,8 +808,8 @@
             <div class="row" id="signForm" style="margin-bottom:0">
               <label for="signEnd" style="margin:0">Contract until</label>
               <input id="signEnd" type="date">
-              <label for="signWage" style="margin:0">Monthly wage ($)</label>
-              <input id="signWage" type="number" min="0" step="100" value="3000" style="width:120px">
+              <label for="signWage" style="margin:0">Monthly wage ($)<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Allowed: 0–10,000,000 per month.">?</span></label>
+              <input id="signWage" type="number" min="0" max="10000000" step="100" value="3000" style="width:120px">
               <button class="primary" id="signButton">Sign to my team</button>
             </div>
           </div>
@@ -822,7 +828,7 @@
                 <button id="copyAllStats" type="button" title="Experimental: stat copy/paste is not yet verified in game.">Copy all</button>
                 <button id="pasteAllStats" type="button" disabled title="Experimental: stat copy/paste is not yet verified in game.">Paste all</button>
                 <span style="flex:1"></span>
-                <span class="sub">Only the stats this role has in the game are shown. Stats marked "missing" can be filled in.</span>
+                <span class="sub">Only the stats this role has in the game are shown. Stats marked "missing" can be filled in.<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Stats go from 0–20 in the game. 'Set all stats to' accepts 1–20.">?</span></span>
               </div>
             </div>
             <div class="columns" id="statColumns"></div>
@@ -880,7 +886,7 @@
         <div class="panel accent">
           <h3 class="cardHead"><span class="topicIcon" data-topic="club"></span>Money &amp; budgets<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Club money is the total of your 5 budgets. Each budget can hold 0–2,000,000,000.">?</span></h3>
           <div class="row" style="margin:0; align-items:end">
-            <div><label for="total">Total club funds ($)<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></label><input id="total" class="total" type="number" min="0" step="1000"></div>
+            <div><label for="total">Total club funds ($)<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="The total of your 5 budgets. Each budget can hold 0–2,000,000,000.">?</span></label><input id="total" class="total" type="number" min="0" step="1000"></div>
             <div><label for="pot">Add/subtract difference in</label><select id="pot"></select></div>
           </div>
           <p class="hint" style="margin:10px 0 0">Club funds are the sum of the 5 budgets below. Editing the total automatically adjusts the selected budget.</p>
@@ -911,7 +917,7 @@
           <p class="hint" style="margin:12px 0 0">PR Rating (0–100) is your club's reputation. ERS points are used for the world ranking (the game may recalculate them after the next match/update).</p>
         </div>
         <div class="panel">
-          <h3 class="cardHead"><span class="topicIcon" data-topic="squad"></span>Starting lineup &amp; bench<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></h3>
+          <h3 class="cardHead"><span class="topicIcon" data-topic="squad"></span>Starting lineup &amp; bench</h3>
           <p class="hint">Choose which 5 players start. Players moved to the starting lineup have their bench time cleared.</p>
           <div id="lineupList"></div>
           <div class="row" style="margin:12px 0 0">
@@ -1064,7 +1070,7 @@
             <option value="0">For sale</option>
             <option value="1">For loan</option>
           </select>
-          <input id="trAddPrice" type="number" min="0" step="1000" value="10000" style="width:130px" aria-label="Price ($)">
+          <input id="trAddPrice" type="number" min="0" max="2000000000" step="1000" value="10000" style="width:130px" aria-label="Price ($)">
           <button id="trAddBtn" type="button" class="primary">Add to list</button>
         </div>
       </div>
@@ -1162,6 +1168,7 @@
       <div class="row" style="margin-bottom:12px">
         <button id="teamBack" type="button">← Back to Market</button>
       </div>
+      <p class="pageIntro">Edit any team in the game: its details and budgets, map training and lineup. Click Save Changes when you are done.</p>
       <div class="tabs" id="teamTabs">
         <button data-sub="teamInfo" class="on">Team &amp; Budgets</button>
         <button data-sub="teamMapsTab">Map Training</button>
@@ -1201,18 +1208,18 @@
 
     <!-- BULK TEAM EDIT -->
     <div id="bulkView" hidden>
-      <p class="hint">Edit everyone on your team at once. Fields left as "unchanged" will not be touched.</p>
+      <p class="pageIntro">Edit everyone on your team at once. Fields left empty or "unchanged" are not touched. A backup is made before the change.</p>
       <div class="panel">
         <div class="grid">
           <div><label for="bScope">Apply to</label><select id="bScope">
             <option value="players">All players</option><option value="staff">All staff</option><option value="all">Everyone</option></select></div>
-          <div><label for="bStats">Set all stats to (1–20)</label><input id="bStats" type="number" min="1" max="20" step="0.1" placeholder="unchanged"></div>
+          <div><label for="bStats">Set all stats to<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Allowed: 1–20. Leave empty to keep each person's stats.">?</span></label><input id="bStats" type="number" min="1" max="20" step="0.1" placeholder="unchanged"></div>
           <div><label for="bMood">Mood</label><select id="bMood"></select></div>
           <div><label for="bStatus">Status</label><select id="bStatus"></select></div>
           <div><label for="bTitle">Reputation Title (players only)<span class="expBadge" title="Experimental: not yet verified in game.">Exp</span></label><select id="bTitle"></select></div>
           <div><label for="bEnd">Extend contracts until</label><input id="bEnd" type="date"></div>
-          <div><label for="bWage">Monthly wage ($)<span class="expBadge" title="Experimental: not yet verified in game.">Exp</span></label><input id="bWage" type="number" min="0" step="100" placeholder="unchanged"></div>
-          <div><label for="bPotential">Potential / Ceiling (%) (players only)<span class="expBadge" title="Experimental: not yet verified in game.">Exp</span></label><input id="bPotential" type="number" min="10" max="100" step="1" placeholder="unchanged"></div>
+          <div><label for="bWage">Monthly wage ($)<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Allowed: 0–10,000,000 per month.">?</span><span class="expBadge" title="Experimental: not yet verified in game.">Exp</span></label><input id="bWage" type="number" min="0" max="10000000" step="100" placeholder="unchanged"></div>
+          <div><label for="bPotential">Potential / Ceiling (%) (players only)<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="How good a player can become. Allowed: 10–100 %.">?</span><span class="expBadge" title="Experimental: not yet verified in game.">Exp</span></label><input id="bPotential" type="number" min="10" max="100" step="1" placeholder="unchanged"></div>
         </div>
         <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px">
           <label style="color:var(--text); margin:0"><input type="checkbox" id="bMissing" style="width:auto; margin-right:8px">
@@ -1226,7 +1233,7 @@
 
     <!-- NEW PLAYER -->
     <div id="createView" hidden>
-      <p class="hint">Takes an unnamed blank free-agent player, applies your details and signs them directly to your team.</p>
+      <p class="pageIntro">Makes a brand-new player from an unused blank free agent in the game and signs them straight to your team. Only the nickname is required.</p>
       <div class="panel">
         <div class="grid">
           <div><label for="cNick">Nickname *</label><input id="cNick" maxlength="30"></div>
@@ -1236,8 +1243,8 @@
           <div><label for="cRole">Role</label><select id="cRole"><option value="2">Rifler</option><option value="1">AWPer</option></select></div>
           <div><label for="cRole2">Secondary Role</label><select id="cRole2"><option value="0">None</option><option value="1">Support</option><option value="2">Lurker</option><option value="8">Sniper</option></select></div>
           <div><label for="cEnd">Contract until</label><input id="cEnd" type="date"></div>
-          <div><label for="cWage">Monthly wage ($)</label><input id="cWage" type="number" min="0" step="100" value="3000"></div>
-          <div><label for="cStats">All stats (1–20)</label><input id="cStats" type="number" min="1" max="20" step="0.1" placeholder="keep existing"></div>
+          <div><label for="cWage">Monthly wage ($)<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Allowed: 0–10,000,000 per month.">?</span></label><input id="cWage" type="number" min="0" max="10000000" step="100" value="3000"></div>
+          <div><label for="cStats">All stats<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Allowed: 1–20. Leave empty to keep the stats they already have.">?</span></label><input id="cStats" type="number" min="1" max="20" step="0.1" placeholder="keep existing"></div>
         </div>
         <div style="margin-top:16px"><button class="primary" id="createButton">Create Player</button></div>
       </div>
@@ -1245,7 +1252,7 @@
 
     <!-- NEW STAFF -->
     <div id="staffView" hidden>
-      <p class="hint">Takes a free agent in the selected role and signs them directly to your team. Roles you already have cannot be selected.</p>
+      <p class="pageIntro">Signs a free agent in the role you pick straight to your team, with the name you give them. Roles you already have cannot be picked.</p>
       <div class="panel">
         <div class="grid">
           <div><label for="sRole">Role *</label><select id="sRole"></select></div>
@@ -1254,8 +1261,8 @@
           <div><label for="sNick">In-Game Name (optional)</label><input id="sNick" maxlength="30" placeholder="First and last name"></div>
           <div><label for="sBirth">Birth Date</label><input id="sBirth" type="date"></div>
           <div><label for="sEnd">Contract until</label><input id="sEnd" type="date"></div>
-          <div><label for="sWage">Monthly wage ($)</label><input id="sWage" type="number" min="0" step="100" value="3000"></div>
-          <div><label for="sStats">All stats (1–20)</label><input id="sStats" type="number" min="1" max="20" step="0.1" placeholder="keep existing"></div>
+          <div><label for="sWage">Monthly wage ($)<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Allowed: 0–10,000,000 per month.">?</span></label><input id="sWage" type="number" min="0" max="10000000" step="100" value="3000"></div>
+          <div><label for="sStats">All stats<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Allowed: 1–20. Leave empty to keep the stats they already have.">?</span></label><input id="sStats" type="number" min="1" max="20" step="0.1" placeholder="keep existing"></div>
         </div>
         <div style="margin-top:16px"><button class="primary" id="staffButton">Create Staff</button></div>
       </div>
@@ -1263,12 +1270,13 @@
 
     <!-- BACKUPS -->
     <div id="backupView" hidden>
-      <p class="hint">Every time you save, the editor automatically creates a backup first. Restoring a backup also backs up your current file first.</p>
+      <p class="pageIntro">Every save makes a backup first. Restore one with a click; your file from just before is backed up too, so nothing is ever lost.</p>
       <div class="panel" id="backupList"></div>
     </div>
 
     <!-- SAVE FOLDER -->
     <div id="folderView" hidden>
+      <p class="pageIntro">Where the editor looks for your saved games. It finds them by itself on Windows, Linux and Steam Deck; only change this if it cannot.</p>
       <div class="panel">
         <p id="folderState" style="margin-top:0"></p>
         <label for="folderPath">Folder with your saved games</label>
@@ -1375,6 +1383,7 @@
 
     <!-- TOOLS -->
     <div id="toolsView" hidden>
+      <p class="pageIntro">Everything that is not about one part of the game: edits for the whole squad, backups, the save folder, the guide and what's new.</p>
       <div class="toolsGrid">
         <button type="button" class="toolCard" id="goBulk"><span class="topicIcon" data-topic="squad"></span><span><b>Whole squad</b><span class="sub">Change stats, mood, wages or contracts for everyone at once.</span></span></button>
         <button type="button" class="toolCard" id="goBackups"><span class="topicIcon" data-topic="backups"></span><span><b>Backups</b><span class="sub">See every automatic backup and restore one with a click.</span></span></button>
@@ -1485,10 +1494,14 @@ function toast(message, { kind = "ok", undo = null, ms = 8000 } = {}) {
   setTimeout(close, kind === "error" ? Math.max(ms, 12000) : ms);
   return box;
 }
-let inflight = 0;
+let inflight = 0, loadTimer = 0;
 function setLoading(on) {
   inflight = Math.max(0, inflight + (on ? 1 : -1));
   const busy = inflight > 0;
+  // Dim the page and show a moving bar only when a request takes longer than a moment (no flicker on quick ones).
+  clearTimeout(loadTimer);
+  if (busy) loadTimer = setTimeout(() => document.querySelector("main").classList.add("is-loading"), 200);
+  else document.querySelector("main").classList.remove("is-loading");
   const pill = $("topState");
   if (pill) {
     pill.classList.toggle("loading", busy);
@@ -1643,6 +1656,17 @@ async function pick(ref, force = false) {
   status("");
 }
 
+// Allowed values per field type, the same limits editor.py enforces: [min, max, text].
+const FIELD_RANGE = {
+  number: [0, 2000000000, "0–2,000,000,000"], money: [0, 10000000, "0–10,000,000 per month"],
+  percent: [10, 100, "10–100 %"], int100: [0, 100, "0–100"], int10k: [0, 10000, "0–10,000"], ers: [0, 3000, "0–3,000"],
+};
+const FIELD_HELP = {
+  pr: "Your club's reputation in the game. Allowed: 0–100.",
+  ers: "World ranking points. The game may recalculate them after the next match. Allowed: 0–3,000.",
+  potential: "How good this player can become. Allowed: 10–100 %.",
+  wage: "Monthly wage. Allowed: 0–10,000,000.",
+};
 function fieldBox(f, group = "fields") {
   const numeric = f.kind === "number" || f.kind === "select" || f.kind === "money" || f.kind === "percent" || f.kind === "int100" || f.kind === "int10k";
   const id = group + "_" + f.key;
@@ -1650,9 +1674,8 @@ function fieldBox(f, group = "fields") {
   const input = f.options
     ? el("select", { id }, ...f.options.map(([value, text]) => el("option", { value }, text)))
     : f.kind === "longtext" ? el("textarea", { id }) : el("input", { id, type });
-  if (f.kind === "percent") { input.min = 10; input.max = 100; input.step = 1; }
-  if (f.kind === "int100") { input.min = 0; input.max = 100; input.step = 1; }
-  if (f.kind === "int10k") { input.min = 0; input.max = 10000; input.step = 1; }
+  const range = !f.options && FIELD_RANGE[f.key === "ers" ? "ers" : f.kind];
+  if (range) { input.min = range[0]; input.max = range[1]; input.step = 1; }
   input.value = f.kind === "color" ? String(f.value).toLowerCase() : f.value ?? "";
   input.oninput = () => {
     const value = numeric && input.value !== "" ? Number(input.value) : f.kind === "color" ? input.value.toUpperCase() : input.value;
@@ -1660,6 +1683,8 @@ function fieldBox(f, group = "fields") {
   };
   const EXP_FIELDS = new Set(["title", "potential", "color", "color2", "pr", "ers", "firstPick", "firstBan"]);
   const lbl = el("label", { htmlFor: id }, f.label);
+  const tip = FIELD_HELP[f.key] || (range && `Allowed: ${range[2]}.`);
+  if (tip) lbl.append(help(tip));
   if (EXP_FIELDS.has(f.key)) {
     lbl.append(el("span", { className: "expBadge", title: "Experimental: not yet verified in game. Automatic backup is always created before saving." }, "Exp"));
   }
@@ -1925,7 +1950,7 @@ function renderLineupEditor(listEl, countEl, saveBtn, rows, teamTag, reloadFn) {
 }
 
 function moneyInput(id, group, key, original) {
-  const input = el("input", { id, type: "number", min: 0, step: 1000, value: original });
+  const input = el("input", { id, type: "number", min: 0, max: 2000000000, step: 1000, value: original });
   input.oninput = () => track(input, group, key, original, input.value === "" ? "" : Number(input.value));
   return input;
 }
@@ -1955,7 +1980,7 @@ async function openFinances() {
   const showTotal = () => { if (document.activeElement !== $("total")) $("total").value = sum(); refreshClubKpis(); };
   const setters = {};
   $("budgets").replaceChildren(...data.budgets.map(b => {
-    const number = el("input", { id: "b_" + b.key, type: "number", min: 0, step: 1000, value: b.value });
+    const number = el("input", { id: "b_" + b.key, type: "number", min: 0, max: 2000000000, step: 1000, value: b.value });
     const range = el("input", { type: "range", min: 0, max: Math.max(5000000, b.value), step: 1000, value: b.value, ariaLabel: b.label });
     const set = (value, from) => {
       if (from !== number) number.value = value;
@@ -1988,7 +2013,7 @@ async function openFinances() {
     refreshClubKpis();
   };
   $("wageGrid").replaceChildren(...data.wages.map(w => {
-    const input = el("input", { id: "w_" + w.ref, type: "number", min: 0, step: 100, value: w.value });
+    const input = el("input", { id: "w_" + w.ref, type: "number", min: 0, max: 10000000, step: 100, value: w.value });
     input.oninput = () => {
       wages[w.ref] = Number(input.value) || 0;
       wageTotal();
@@ -1996,24 +2021,24 @@ async function openFinances() {
     };
     return el("div", {}, el("label", { htmlFor: input.id }, w.nick + " ", el("small", { className: "sub" }, w.role)), input);
   }));
+  if (!data.wages.length) $("wageGrid").append(el("div", { className: "emptyState wide" }, "Nobody on your team gets a wage yet."));
   wageTotal();
 
   const postings = data.postings || [];
-  $("postingsPanel").hidden = !postings.length;
   $("postingsBody").replaceChildren(...postings.map(p => el("tr", {},
     el("td", {}, p.date || "–"),
     el("td", {}, el("span", { className: "tag" }, p.type || "Other")),
     el("td", { style: "white-space:normal" }, p.text || "–"),
     el("td", { style: p.amount > 0 ? "color:var(--ok); font-weight:600" : p.amount < 0 ? "color:var(--bad); font-weight:600" : "" },
       (p.amount > 0 ? "+" : "") + "$" + p.amount.toLocaleString("en-US")))));
+  if (!postings.length) $("postingsBody").append(el("tr", {}, el("td", { colSpan: 4, className: "hint" }, "No money in or out recorded yet.")));
 
   const clubFields = [...data.club];
   if (data.ers !== null && data.ers !== undefined) {
-    clubFields.push({ key: "ers", label: "ERS Points (0–3000)", kind: "number", value: data.ers });
+    clubFields.push({ key: "ers", label: "ERS Points", kind: "number", value: data.ers });
   }
   $("clubGrid").replaceChildren(...clubFields.map(f => {
     const box = fieldBox(f, "club");
-    if (f.key === "ers") { const inp = box.querySelector("input"); inp.min = 0; inp.max = 3000; inp.step = 1; }
     return box;
   }));
   renderLineupEditor($("lineupList"), $("lineupCount"), $("lineupSave"), data.lineup || [], null, openFinances);
@@ -2161,7 +2186,7 @@ async function openIncome() {
       }
       const progParts = [];
       if (g.current !== null && g.target !== null) {
-        const pIn = el("input", { type: "number", min: 0, step: 1, value: g.current, disabled: g.paid, style: "width:92px", ariaLabel: `Objective ${i + 1} progress` });
+        const pIn = el("input", { type: "number", min: 0, max: 2000000000, step: 1, value: g.current, disabled: g.paid, style: "width:92px", ariaLabel: `Objective ${i + 1} progress` });
         pIn.oninput = () => track(pIn, "goalProgress", g.key, g.current, pIn.value === "" ? "" : Number(pIn.value));
         const setP = v => { pIn.value = v; pIn.oninput(); };
         const nearBtn = !g.paid && g.target > 1 ? el("button", { type: "button", className: "small", onclick: () => setP(g.target - 1) }, "Target − 1") : "";
@@ -2179,7 +2204,7 @@ async function openIncome() {
       }
       return el("div", {}, label, rewardEl, ...progParts);
     })))));
-  if (!data.sponsors.length) $("sponsorList").append(el("div", { className: "emptyState" }, "Your team has no sponsors yet. Switch to the 'Sign New Sponsor' tab to add one."));
+  if (!data.sponsors.length) $("sponsorList").append(el("div", { className: "emptyState" }, "Your team has no sponsors yet. Open the 'Sign a new sponsor' tab to add one."));
 
   const avail = data.availableSponsors || [];
   const renderAvail = () => {
@@ -2225,7 +2250,7 @@ async function openIncome() {
     box.orig = t.value;
     return box;
   });
-  $("tourGrid").replaceChildren(...rows);
+  $("tourGrid").replaceChildren(...(rows.length ? rows : [el("div", { className: "emptyState wide" }, "No tournaments with prize money found in this save.")]));
   $("tourSearch").value = "";
   $("tourSearch").oninput = () => {
     const q = $("tourSearch").value.toLowerCase();
@@ -2316,7 +2341,7 @@ async function openGear() {
     box.price = g.price;
     return box;
   });
-  $("shopGrid").replaceChildren(...rows);
+  $("shopGrid").replaceChildren(...(rows.length ? rows : [el("div", { className: "emptyState wide" }, "The shop has no items in this save.")]));
   $("shopSearch").value = "";
   $("shopSearch").oninput = () => {
     const q = $("shopSearch").value.toLowerCase();
@@ -2432,7 +2457,7 @@ async function openTransfers() {
     $("trBody").replaceChildren(...list.map(r => {
       let input = inputs.get(r.nick);
       if (!input) {
-        input = el("input", { type: "number", min: 0, step: 1000, value: r.price, ariaLabel: `Price for ${r.nick}` });
+        input = el("input", { type: "number", min: 0, max: 2000000000, step: 1000, value: r.price, ariaLabel: `Price for ${r.nick}` });
         input.oninput = () => track(input, "transferPrices", r.nick, r.price, input.value === "" ? "" : Number(input.value));
         inputs.set(r.nick, input);
       }
@@ -2592,16 +2617,15 @@ async function openTeam(tag) {
     el("span", { className: "expBadge", title: "Experimental: editing other teams is not yet verified in game." }, "Experimental"));
   const fields = [...data.fields];
   if (data.ers !== null && data.ers !== undefined) {
-    fields.push({ key: "ers", label: "ERS Points (0–3000)", kind: "number", value: data.ers });
+    fields.push({ key: "ers", label: "ERS Points", kind: "number", value: data.ers });
   }
   $("teamFieldsGrid").replaceChildren(...fields.map(f => {
     const box = fieldBox(f, "teamFields");
-    if (f.key === "ers") { const inp = box.querySelector("input"); inp.min = 0; inp.max = 3000; inp.step = 1; }
     return box;
   }));
   $("teamBudgetsGrid").replaceChildren(...data.budgets.map(b => {
     const inp = moneyInput("tb_" + b.key, "teamBudgets", b.key, b.value);
-    return el("div", {}, el("label", { htmlFor: inp.id }, b.label), inp);
+    return el("div", {}, el("label", { htmlFor: inp.id }, b.label, help("Allowed: 0–2,000,000,000.")), inp);
   }));
   const mapInputs = data.maps.map(m => {
     const inp = el("input", { id: "tm_" + m.key, type: "number", min: 0, max: 100, step: 0.1, value: m.value });

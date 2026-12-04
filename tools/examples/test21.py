@@ -78,6 +78,25 @@ for v, nxt in (("financesView", "incomeView"), ("incomeView", "gearView"), ("gea
     part = html[html.index(f'id="{v}"'):html.index(f'id="{nxt}"')]
     assert 'class="pageIntro"' in part and 'class="cardHead"' in part, v
 
+# Loading, empty states and Experimental badges: core features carry no badge, menu items never do
+assert html.count('class="expBadge"') >= 5
+assert "is-loading" in html and "loadTimer" in html
+for core in ('<label for="total">', "Starting lineup &amp; bench"):
+    i = html.index(core)
+    assert "expBadge" not in html[i:i + 300], core
+assert not re.search(r'<button class="nav[^>]*>(?:(?!</button>).)*expBadge', html, re.S)
+for empty in ("No money in or out recorded yet.", "Nobody on your team gets a wage yet.", "No backups yet."):
+    assert empty in html, empty
+
+# Icons, page intros and help with the real allowed ranges; inputs carry the same min/max
+assert "const TOPIC_ICONS" in html and "const icon = " in html and "const FIELD_RANGE" in html
+assert html.count('class="pageIntro"') >= 12, html.count('class="pageIntro"')
+for rng in ("0–100", "0–20", "1–20", "2,000,000,000", "10–100", "0–3,000", "0–10,000,000", "0–10,000"):
+    assert rng in html, rng
+for wid in ("signWage", "cWage", "sWage", "bWage"):
+    assert re.search(rf'id="{wid}"[^>]*max="10000000"', html), wid
+assert 'id="trAddPrice" type="number" min="0" max="2000000000"' in html
+
 # Achievements are gone
 assert "achievementsview" not in html.lower() and "goachievements" not in html.lower()
 
