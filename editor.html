@@ -617,7 +617,7 @@
       <button class="nav" id="goStaff"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5"/></svg>Ny staff</button>
       <button class="nav" id="goAchievements"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>Achievements</button>
       <button class="nav" id="goBackups"><svg viewBox="0 0 24 24"><path d="M4 7a8 8 0 1 1-1 7"/><path d="M4 3v4h4M12 8v5l3 2"/></svg>Backups</button>
-      <button class="nav" id="goFolder"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Save folder</button>
+      <button class="nav" id="goFolder"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Settings</button>
     </div>
 
     <div class="rosterBox">
@@ -634,6 +634,8 @@
   </aside>
 
   <main>
+    <div id="newsBanner" class="panel accent" hidden></div>
+    <div id="updateBanner" class="panel accent" hidden></div>
     <div class="pageHead">
       <div class="avatar" id="pageAvatar" hidden></div>
       <div>
@@ -1117,6 +1119,15 @@
         <div class="row" style="margin-top:10px">
           <button id="folderUse" type="button" class="primary">Use this folder</button>
           <button id="folderAuto" type="button">Find automatically</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">Updates</h3>
+        <p id="updState" style="margin-top:0"></p>
+        <label style="color:var(--text)"><input id="updEnabled" type="checkbox" style="width:auto; margin-right:8px">Check for new versions when the editor starts (only contacts GitHub, sends no personal data)</label>
+        <div class="row" style="margin-top:10px">
+          <button id="updCheck" type="button">Check now</button>
+          <button id="updInstallNow" type="button" class="primary" hidden>Update now</button>
         </div>
       </div>
       <div class="panel">
@@ -2543,8 +2554,9 @@ async function openFolder() {
   const info = await api("saveDir");
   clearEdits();
   show("folderView");
-  $("title").textContent = "Save folder";
-  $("subtitle").textContent = info.custom ? "Chosen by you" : "Found automatically";
+  $("title").textContent = "Settings";
+  $("subtitle").textContent = "Save folder: " + (info.custom ? "chosen by you" : "found automatically");
+  showUpdateState(lastUpdate);
   $("folderPath").value = info.path;
   $("folderState").textContent = info.slots
     ? `Using ${info.slots} saved game${info.slots === 1 ? "" : "s"} from this folder.`
@@ -2571,8 +2583,76 @@ $("folderUse").onclick = guard(() => chooseFolder($("folderPath").value));
 $("folderAuto").onclick = guard(() => chooseFolder(""));
 $("folderPath").onkeydown = e => { if (e.key === "Enter") $("folderUse").click(); };
 
+// ---- Updates and news (from the project's GitHub page)
+let lastUpdate = null;
+const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function showUpdateState(u) {
+  if (!u) { $("updState").textContent = "Checking…"; return; }
+  $("updEnabled").checked = u.enabled;
+  $("updState").textContent = !u.enabled ? `You have version ${u.current}. Update checks are off.`
+    : u.newer ? `Version ${u.latest} is available (you have ${u.current}).`
+    : u.latest ? `You have the newest version (${u.current}).`
+    : `You have version ${u.current}. Could not reach GitHub right now.`;
+  $("updInstallNow").hidden = !(u.newer && u.canInstall && u.asset);
+}
+function showUpdateBanner(u) {
+  const b = $("updateBanner");
+  if (!u.enabled || !u.newer || sessionStorage.getItem("updateLater") === u.latest) { b.hidden = true; return; }
+  const notes = el("pre", { style: "white-space:pre-wrap; max-height:220px; overflow:auto; margin:8px 0 0" }, u.notes || "");
+  notes.hidden = true;
+  const buttons = [
+    el("button", { type: "button", onclick: () => { notes.hidden = !notes.hidden; } }, "What's new"),
+    u.canInstall && u.asset ? el("button", { type: "button", className: "primary", onclick: guard(installUpdate) }, "Update now")
+      : el("a", { href: u.url, target: "_blank", rel: "noopener" }, "Download page"),
+    el("button", { type: "button", onclick: () => { sessionStorage.setItem("updateLater", u.latest); b.hidden = true; } }, "Later"),
+  ];
+  b.replaceChildren(el("b", {}, `Version ${u.latest} is available`), ` (you have ${u.current}). `,
+    el("div", { className: "row", style: "margin-top:8px" }, ...buttons), notes);
+  b.hidden = false;
+}
+function showNews(u) {
+  const seen = JSON.parse(localStorage.getItem("seenNews") || "[]");
+  const fresh = (u.news || []).filter(n => !seen.includes(n.id));
+  const b = $("newsBanner");
+  if (!fresh.length) { b.hidden = true; return; }
+  const n = fresh[0];
+  b.replaceChildren(el("b", {}, n.title || "News"), n.date ? el("small", { className: "sub" }, " · " + n.date) : "",
+    el("p", { style: "margin:6px 0 8px; white-space:pre-wrap" }, n.text || ""),
+    el("button", { type: "button", onclick: () => { localStorage.setItem("seenNews", JSON.stringify([...seen, n.id])); showNews(u); } }, "Got it"));
+  b.hidden = false;
+}
+async function checkUpdates(force = false) {
+  lastUpdate = await api("update", force ? { force: "1" } : {});
+  showUpdateState(lastUpdate);
+  showUpdateBanner(lastUpdate);
+  showNews(lastUpdate);
+}
+async function installUpdate() {
+  if (dirty() && !confirm("Changes that are not saved will be lost. Continue?")) return;
+  if (!confirm(`Install version ${lastUpdate.latest} now? The editor restarts by itself. Your backups and settings are kept.`)) return;
+  status("Downloading and installing the update…");
+  await api("update", {}, { action: "install" });
+  status("Update installed. Restarting…", "ok");
+  for (let i = 0; i < 40; i++) {  // wait for the new version to answer, then reload
+    await new Promise(r => setTimeout(r, 750));
+    try {
+      const r = await fetch("/api/update", { headers: { "X-Token": token } });
+      if (r.ok && (await r.json()).current !== lastUpdate.current) { location.reload(); return; }
+    } catch { /* still restarting */ }
+  }
+  status("The update is installed. Close this window and start the editor again.", "ok");
+}
+$("updCheck").onclick = guard(() => checkUpdates(true));
+$("updInstallNow").onclick = guard(installUpdate);
+$("updEnabled").onchange = guard(async () => {
+  lastUpdate = await api("update", {}, { checkUpdates: $("updEnabled").checked });
+  showUpdateState(lastUpdate);
+  showUpdateBanner(lastUpdate);
+});
+
 clearEdits();
 guard(loadSlots)();
+checkUpdates().catch(() => {});
 </script>
 </body>
 </html>

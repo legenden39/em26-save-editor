@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 sys.dont_write_bytecode = True
+import updater
 from savefile import EMPTY_DATE, Doc, FormatError, Raw, container_header, pack, pack_date, parse, raw_of, read_date, skip
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -2389,6 +2390,14 @@ def make_server(store, port=0):
                     if body is not None:
                         return self.reply(200, store.set_save_dir(body.get("path", "")))
                     return self.reply(200, store.save_dir_info())
+                if url.path == "/api/update":
+                    return self.reply(200, self.update(body, q))
+                if url.path == "/api/changelog":
+                    try:
+                        with open(os.path.join(HERE, "CHANGELOG.md"), encoding="utf-8") as f:
+                            return self.reply(200, {"version": updater.VERSION, "text": f.read()})
+                    except OSError:
+                        return self.reply(200, {"version": updater.VERSION, "text": ""})
                 save = store.load(q.get("slot", ""))
                 with store.lock:
                     if url.path == "/api/people":
@@ -2422,10 +2431,31 @@ def make_server(store, port=0):
                     else:
                         return self.reply(404, {"error": "Findes ikke."})
                 self.reply(200, result)
-            except UserError as e:
+            except (UserError, updater.UpdateError) as e:
                 self.reply(400, {"error": str(e)})
             except Exception as e:
                 self.reply(500, {"error": f"Uventet fejl: {type(e).__name__}: {e}. Intet er gemt."})
+
+        def update(self, body, q):
+            """GET: version info, release notes and news. POST {action: "install"} or {checkUpdates: bool}."""
+            settings = read_settings()
+            if body is not None and "checkUpdates" in body:
+                settings["checkUpdates"] = bool(body["checkUpdates"])
+                if store.real:
+                    write_settings(settings)
+            enabled = settings.get("checkUpdates", True)
+            base = {"current": updater.VERSION, "enabled": enabled, "canInstall": updater.can_install(HERE)}
+            if body is not None and body.get("action") == "install":
+                if not base["canInstall"]:
+                    raise UserError("This is a developer copy (git). Update it with git instead.")
+                with store.lock:  # no save can run while files are replaced
+                    previous = updater.install(HERE, updater.check(force=True))
+                self.server.restart = True
+                threading.Timer(0.8, self.server.shutdown).start()
+                return dict(base, installed=True, previous=previous)
+            if not enabled:
+                return base
+            return dict(base, **updater.check(force=q.get("force") == "1"))
 
         def do_GET(self):
             self.handle_api(None)
@@ -2443,6 +2473,7 @@ def make_server(store, port=0):
         daemon_threads = False
         block_on_close = True
         auto_close = False  # stop when the last editor window closes (not in test mode)
+        restart = False  # set after an update: start the new version when this one stops
         last_ping = 0.0
 
         def alive(self):
@@ -2525,7 +2556,9 @@ def already_running():
 
 
 if __name__ == "__main__":
-    test_root = sys.argv[1] if len(sys.argv) > 1 else None
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    test_root = args[0] if args else None
+    no_browser = "--no-browser" in sys.argv  # used when restarting after an update: the window is already open
     if not test_root and already_running():
         address = f"http://127.0.0.1:{PORT}/#{TOKEN}"
         if sys.stdout:
@@ -2544,9 +2577,12 @@ if __name__ == "__main__":
         print("Luk den igen med Ctrl+C.", flush=True)
     if not test_root:
         server.auto_close = True
-        threading.Timer(0.25, open_browser, args=(address,)).start()
+        if not no_browser:
+            threading.Timer(0.25, open_browser, args=(address,)).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     server.server_close()  # waits for a save in progress
+    if server.restart and not test_root:  # an update was installed: start the new version
+        subprocess.Popen([sys.executable, os.path.join(HERE, "editor.py"), "--no-browser"], cwd=HERE)
