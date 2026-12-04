@@ -43,6 +43,27 @@ Status: idea agreed, NOT designed or built yet. Nothing in this file is code.
   Lifestyle, Betting, Culture, Onboarding, Automotive, Hygiene, Logistic, …) if the editor needs type labels.
 - The game has multiplayer (folder `EM2026-MULTIPLAYER-CrashLogs`). Keep the editor single-player only.
 
+## Which image wins when several sources have one (researched 4 Dec 2026)
+Not fully confirmed: the game code is IL2CPP and the order is not visible without decompiling. What is known:
+- **Between Workshop packs: the first one read wins, probably in ascending Workshop id order (oldest item first).**
+  Evidence: the iamgri mod's install guide (`iamgri mod - Installation Guide.md` in the game folder, section 4) says the
+  game reads "Custom Images" and "Real images" before the "EM26 Face Megapack", so their older photos cover the newer
+  ones. Their ids (3788254489, 3789999343) are lower than the Face Megapack's (3790789526). It could also be
+  subscription order; both give the same result on Kasper's PC.
+  Image packs installed here, lowest id first: 3787082475 tournament icons, 3788254489 Custom Images,
+  3789995397 World Updated images, 3789999343 Real images, 3790789526 EM26 Face Megapack,
+  3790790555 EM26 Logo Megapack, 3842401654 ASSETS UPDATE - NOVEMBER 2026, 3845742917 Laterano team logos.
+  A pack is an image pack when its `workshop.json` has `"kind": "Images"`; other kinds (Database, Tactics, mods) have no pictures.
+- **CustomAssets:** the game knows it as its own source (metadata has `CustomAssets`, `OnCustomAssetsChanged`,
+  `isCustom`, `TryLoadStaffOverrideByName`), so it is meant for user overrides. Whether it beats the Workshop packs is
+  not proven. Proposed rule for the editor: CustomAssets first, then Workshop packs by ascending id. Check once in game:
+  put a test PNG for a player who also has a Workshop photo into `CustomAssets\Players\<nick>.png` and see which one shows.
+- **The iamgri mod (BepInEx) has its own pictures** in the game folder: `BepInEx\emskin\photos`, `teamlogos`, `logos`,
+  `staff`, `images`, `badges`, `trophies`. They only apply when that mod is installed and it may swap photos at runtime
+  (kit follows club). Treat them as optional and lowest priority, or ignore them in the first version.
+- Default files the game uses when nothing is found are inside Unity bundles, not loose files: the editor needs its
+  own placeholder (initials or a silhouette).
+
 ## Project rules (must follow)
 - `editor.py` is a Python stdlib server; `editor.html` is one plain-JS page with helpers `el()`, `api()`,
   `guard()`, `status()`, `toast()`, `help()`, `icon()`. No external libraries, no internet at runtime.
