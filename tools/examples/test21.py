@@ -66,6 +66,18 @@ assert 'id="trainBody"' not in html
 # Only the role's own stats can be added: no free "Add stat" list
 assert 'id="addSelect"' not in html and 'id="addButton"' not in html
 
+# Market: transfer list and everyone in the game behind one page with four tabs
+market = html[html.index('id="marketView"'):html.index("<!-- /marketView -->")]
+for t in ("transfers", "players", "teams", "staff"):
+    assert f'data-tab="{t}"' in market, t
+assert 'id="transfersView"' in market and 'id="overviewView"' in market
+assert 'id="ovTabs"' not in html and 'id="goOverview"' not in html and 'id="goTransfers"' not in html
+
+# Club & Money, Sponsors and Gear open with a short intro
+for v, nxt in (("financesView", "incomeView"), ("incomeView", "gearView"), ("gearView", "marketView")):
+    part = html[html.index(f'id="{v}"'):html.index(f'id="{nxt}"')]
+    assert 'class="pageIntro"' in part and 'class="cardHead"' in part, v
+
 # Achievements are gone
 assert "achievementsview" not in html.lower() and "goachievements" not in html.lower()
 

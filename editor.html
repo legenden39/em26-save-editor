@@ -867,16 +867,18 @@
 
     <!-- CLUB & FINANCES -->
     <div id="financesView" hidden>
+      <p class="pageIntro">Your club's money, wages, profile, maps and career rules. Change what you want on any tab, then click Save Changes. A backup is made before every save.</p>
       <div class="kpiGrid" id="clubKpis"></div>
       <div class="tabs" id="finTabs">
-        <button data-sub="finEconomy" class="on">Finances &amp; Wages</button>
-        <button data-sub="finClub">Club &amp; Lineup</button>
-        <button data-sub="finMaps">Maps &amp; Map Pool</button>
-        <button data-sub="finCareer">Career Settings</button>
+        <button data-sub="finEconomy" class="on"><span data-topic="club"></span> Money &amp; wages</button>
+        <button data-sub="finClub"><span data-topic="profile"></span> Club &amp; lineup</button>
+        <button data-sub="finMaps"><span data-topic="maps"></span> Maps</button>
+        <button data-sub="finCareer"><span data-topic="settings"></span> Career &amp; resets</button>
       </div>
 
       <div id="finEconomy">
         <div class="panel accent">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="club"></span>Money &amp; budgets<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Club money is the total of your 5 budgets. Each budget can hold 0–2,000,000,000.">?</span></h3>
           <div class="row" style="margin:0; align-items:end">
             <div><label for="total">Total club funds ($)<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></label><input id="total" class="total" type="number" min="0" step="1000"></div>
             <div><label for="pot">Add/subtract difference in</label><select id="pot"></select></div>
@@ -886,13 +888,13 @@
         <div class="panel" id="budgets"></div>
         <div class="panel">
           <div class="groupHead">
-            <h3 class="section" style="margin:0">Monthly Wages</h3>
+            <h3 class="cardHead"><span class="topicIcon" data-topic="contract"></span>Monthly wages<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="What each person on your team earns per month. Allowed: 0–10,000,000.">?</span></h3>
             <span class="tag info" id="wageTotal"></span>
           </div>
           <div class="grid" id="wageGrid"></div>
         </div>
         <div class="panel" id="postingsPanel">
-          <h3 class="section" style="margin-top:0">Recent Financial Ledger</h3>
+          <h3 class="cardHead"><span class="topicIcon" data-topic="club"></span>Recent money in and out<span class="sub cardHeadNote">Read only</span></h3>
           <div class="tableWrap">
             <table class="list">
               <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount ($)</th></tr></thead>
@@ -904,12 +906,12 @@
 
       <div id="finClub" hidden>
         <div class="panel">
-          <h3 class="section" style="margin-top:0">Club Details, PR, ERS &amp; Veto Maps<span class="expBadge" title="Experimental: PR, ERS, colors and veto maps are not yet verified in game.">Experimental</span></h3>
+          <h3 class="cardHead"><span class="topicIcon" data-topic="profile"></span>Club profile: PR, ERS, colours &amp; veto maps<span class="expBadge" title="Experimental: PR, ERS, colors and veto maps are not yet verified in game.">Experimental</span></h3>
           <div class="grid" id="clubGrid"></div>
           <p class="hint" style="margin:12px 0 0">PR Rating (0–100) is your club's reputation. ERS points are used for the world ranking (the game may recalculate them after the next match/update).</p>
         </div>
         <div class="panel">
-          <h3 class="section" style="margin-top:0">Starting Lineup &amp; Bench<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></h3>
+          <h3 class="cardHead"><span class="topicIcon" data-topic="squad"></span>Starting lineup &amp; bench<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></h3>
           <p class="hint">Choose which 5 players start. Players moved to the starting lineup have their bench time cleared.</p>
           <div id="lineupList"></div>
           <div class="row" style="margin:12px 0 0">
@@ -921,7 +923,7 @@
 
       <div id="finMaps" hidden>
         <div class="panel">
-          <h3 class="section" style="margin-top:0">Team Map Training (0–100)<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></h3>
+          <h3 class="cardHead"><span class="topicIcon" data-topic="training"></span>Map training<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="How well your team knows each map. Allowed: 0–100.">?</span><span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></h3>
           <div class="row">
             <label for="mapAll" style="margin:0">Set all maps to</label>
             <input id="mapAll" type="number" min="0" max="100" value="100" style="width:90px">
@@ -930,7 +932,7 @@
           <div class="grid" id="mapGrid"></div>
         </div>
         <div class="panel" id="mapPoolPanel">
-          <h3 class="section" style="margin-top:0">Active Map Pool (7 Maps)<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></h3>
+          <h3 class="cardHead"><span class="topicIcon" data-topic="maps"></span>Active map pool (7 maps)<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></h3>
           <p class="hint">Choose which 7 maps are in the game's active tournament map pool (e.g. bring Overpass or Train back).</p>
           <div class="mapPoolGrid" id="mapPoolGrid"></div>
           <div class="row" style="margin:14px 0 0">
@@ -942,7 +944,7 @@
 
       <div id="finCareer" hidden>
         <div class="panel">
-          <h3 class="section" style="margin-top:0">Career Settings<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></h3>
+          <h3 class="cardHead"><span class="topicIcon" data-topic="safety"></span>Career settings &amp; safety resets<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></h3>
           <p class="hint">Modify career rules, cooldowns and safety resets directly in the save file.</p>
           <div class="grid" id="careerGrid"></div>
         </div>
@@ -951,10 +953,11 @@
 
     <!-- SPONSORS & PRIZES -->
     <div id="incomeView" hidden>
+      <p class="pageIntro">Your sponsor deals and the prize money in tournaments. Edit rewards, sign a new sponsor or drop one, then click Save Changes.</p>
       <div class="tabs" id="incTabs">
-        <button data-sub="incMine" class="on">My Sponsors</button>
-        <button data-sub="incShop">Sign New Sponsor</button>
-        <button data-sub="incTours">Tournament Prizes</button>
+        <button data-sub="incMine" class="on"><span data-topic="sponsors"></span> My sponsors</button>
+        <button data-sub="incShop"><span data-topic="newplayer"></span> Sign a new sponsor</button>
+        <button data-sub="incTours"><span data-topic="trophies"></span> Tournament prizes</button>
       </div>
 
       <div id="incMine">
@@ -964,6 +967,7 @@
 
       <div id="incShop" hidden>
         <div class="panel">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="sponsors"></span>Sponsors you can sign<span class="sub cardHeadNote">Tier 4 pays the most</span></h3>
           <div class="row">
             <input id="spSearch" placeholder="Search sponsor or type…" aria-label="Search sponsors" style="flex:1; min-width:180px">
             <select id="spTier" aria-label="Tier">
@@ -987,6 +991,7 @@
 
       <div id="incTours" hidden>
         <div class="panel">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="trophies"></span>Tournament prize pools<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="200 % doubles the prize pools you can see, 50 % halves them. Allowed: 0–10,000 %.">?</span></h3>
           <div class="row">
             <input id="tourSearch" placeholder="Search tournament or country…" aria-label="Search tournaments" style="flex:1; min-width:200px">
             <label for="tourPercent" style="margin:0">Set visible prize pools to</label>
@@ -1000,31 +1005,35 @@
 
     <!-- GEAR & SHOP -->
     <div id="gearView" hidden>
+      <p class="pageIntro">The gear your team uses and what it costs in the shop. Better gear gives your players a small stat bonus in matches.</p>
       <div class="tabs" id="gearTabs">
-        <button data-sub="gearEquip" class="on">Equipped Gear &amp; Bonuses</button>
-        <button data-sub="gearShop">Shop Prices</button>
+        <button data-sub="gearEquip" class="on"><span data-topic="gear"></span> Equipped gear</button>
+        <button data-sub="gearShop"><span data-topic="club"></span> Shop prices</button>
       </div>
 
       <div id="gearEquip">
         <div class="panel accent">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="gear"></span>Quick gear</h3>
           <div class="row" style="margin-bottom:10px">
             <button id="gearBest" type="button" class="primary">Equip best in all slots</button>
             <button id="gearStockBest" type="button">Add top gear to inventory for free</button>
           </div>
           <div id="gearTotals" class="chipBar"></div>
           <div class="row" style="margin-top:10px; align-items:flex-end">
-            <div><label for="gearBoost">Boost equipped gear bonuses (×1–5)</label>
+            <div><label for="gearBoost">Boost equipped gear bonuses (×1–5)<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="×2 doubles the stat bonus of the gear you have on. Allowed: ×1–×5.">?</span></label>
               <input id="gearBoost" type="number" min="1" max="5" step="0.1" value="1" style="width:110px"></div>
             <small class="sub">Multiplies stat bonuses on your currently equipped gear (and its copy in owned inventory). The shop catalogue is untouched. Select and save gear first.</small>
           </div>
         </div>
         <div class="panel">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="gear"></span>Gear per slot</h3>
           <div class="grid" id="gearGrid"></div>
         </div>
       </div>
 
       <div id="gearShop" hidden>
         <div class="panel">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="club"></span>Shop prices<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="0 % makes everything you can see free, 100 % keeps today's price. Allowed: 0–1,000 %.">?</span></h3>
           <div class="row">
             <input id="shopSearch" placeholder="Search item, brand or slot…" aria-label="Search shop" style="flex:1; min-width:200px">
             <label for="shopPercent" style="margin:0">Set visible prices to</label>
@@ -1036,10 +1045,18 @@
       </div>
     </div>
 
-    <!-- TRANSFER LIST -->
+    <!-- MARKET: transfer list + everyone in the game -->
+    <div id="marketView" hidden>
+    <div class="tabs squadTabs" id="marketTabs">
+      <button type="button" data-tab="transfers" class="on"><span data-topic="market"></span> Transfers</button>
+      <button type="button" data-tab="players"><span data-topic="squad"></span> Players</button>
+      <button type="button" data-tab="teams"><span data-topic="trophies"></span> Teams</button>
+      <button type="button" data-tab="staff"><span data-topic="newstaff"></span> Staff</button>
+    </div>
+    <p class="pageIntro" id="marketIntro"></p>
     <div id="transfersView" hidden>
       <div class="panel accent">
-        <h3 class="section" style="margin-top:0">Add a Player to the Transfer List</h3>
+        <h3 class="cardHead"><span class="topicIcon" data-topic="newplayer"></span>Put a player on the transfer list</h3>
         <div class="row" style="margin:0">
           <input id="trAddSearch" placeholder="Search for player…" aria-label="Search player to list" style="width:190px">
           <select id="trAddSelect" aria-label="Select player" style="min-width:220px"></select>
@@ -1081,72 +1098,8 @@
       </div>
     </div>
 
-    <!-- TRAINING PLAN -->
-    <div id="trainingView" hidden>
-      <div class="tabs squadTabs" id="trainTabs">
-        <button type="button" data-tab="players">Players</button>
-        <button type="button" data-tab="training" class="on">Training plan</button>
-      </div>
-      <p class="pageIntro">Pick what each trainer works on with each player. Starters and bench are split, and the first row of each group sets the same focus for everyone in it. Click Save Changes when you are done.</p>
-      <div class="panel">
-        <div class="tableWrap">
-          <table class="list trainTable">
-            <thead id="trainHead"></thead>
-            <tbody id="trainGroupStarters"></tbody>
-            <tbody id="trainGroupBench"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- EDIT TEAM -->
-    <div id="teamView" hidden>
-      <div class="row" style="margin-bottom:12px">
-        <button id="teamBack" type="button">← Back to Overview</button>
-      </div>
-      <div class="tabs" id="teamTabs">
-        <button data-sub="teamInfo" class="on">Team &amp; Budgets</button>
-        <button data-sub="teamMapsTab">Map Training</button>
-        <button data-sub="teamSquadTab">Lineup &amp; Squad</button>
-      </div>
-      <div id="teamInfo">
-        <div class="panel">
-          <h3 class="section" style="margin-top:0">Team Details</h3>
-          <div class="grid" id="teamFieldsGrid"></div>
-        </div>
-        <div class="panel">
-          <h3 class="section" style="margin-top:0">Team Budgets</h3>
-          <div class="grid" id="teamBudgetsGrid"></div>
-        </div>
-      </div>
-      <div id="teamMapsTab" hidden>
-        <div class="panel">
-          <div class="row">
-            <label for="teamMapAll" style="margin:0">Set all maps to</label>
-            <input id="teamMapAll" type="number" min="0" max="100" value="100" style="width:90px">
-            <button id="teamMapApply" type="button">Apply</button>
-          </div>
-          <div class="grid" id="teamMapsGrid"></div>
-        </div>
-      </div>
-      <div id="teamSquadTab" hidden>
-        <div class="panel">
-          <div id="teamLineupList"></div>
-          <div class="row" style="margin:12px 0 0">
-            <span class="sub" id="teamLineupCount" style="margin:0"></span>
-            <button id="teamLineupSave" type="button" class="primary" disabled>Save Lineup</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- OVERVIEW -->
     <div id="overviewView" hidden>
-      <div class="tabs" id="ovTabs">
-        <button data-ov="players" class="on">Players</button>
-        <button data-ov="teams">Teams</button>
-        <button data-ov="staff">Staff</button>
-      </div>
       <div class="panel">
         <div class="row" id="ovFilters">
           <input id="ovSearch" placeholder="Search name, team or country…" aria-label="Search overview" style="flex:1; min-width:200px">
@@ -1184,6 +1137,67 @@
         <div style="margin-top:12px"><button id="ovMore" type="button" hidden>Show 100 more</button></div>
       </div>
     </div>
+    </div><!-- /marketView -->
+
+    <!-- TRAINING PLAN -->
+    <div id="trainingView" hidden>
+      <div class="tabs squadTabs" id="trainTabs">
+        <button type="button" data-tab="players">Players</button>
+        <button type="button" data-tab="training" class="on">Training plan</button>
+      </div>
+      <p class="pageIntro">Pick what each trainer works on with each player. Starters and bench are split, and the first row of each group sets the same focus for everyone in it. Click Save Changes when you are done.</p>
+      <div class="panel">
+        <div class="tableWrap">
+          <table class="list trainTable">
+            <thead id="trainHead"></thead>
+            <tbody id="trainGroupStarters"></tbody>
+            <tbody id="trainGroupBench"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT TEAM -->
+    <div id="teamView" hidden>
+      <div class="row" style="margin-bottom:12px">
+        <button id="teamBack" type="button">← Back to Market</button>
+      </div>
+      <div class="tabs" id="teamTabs">
+        <button data-sub="teamInfo" class="on">Team &amp; Budgets</button>
+        <button data-sub="teamMapsTab">Map Training</button>
+        <button data-sub="teamSquadTab">Lineup &amp; Squad</button>
+      </div>
+      <div id="teamInfo">
+        <div class="panel">
+          <h3 class="section" style="margin-top:0">Team Details</h3>
+          <div class="grid" id="teamFieldsGrid"></div>
+        </div>
+        <div class="panel">
+          <h3 class="section" style="margin-top:0">Team Budgets</h3>
+          <div class="grid" id="teamBudgetsGrid"></div>
+        </div>
+      </div>
+      <div id="teamMapsTab" hidden>
+        <div class="panel">
+          <div class="row">
+            <label for="teamMapAll" style="margin:0">Set all maps to</label>
+            <input id="teamMapAll" type="number" min="0" max="100" value="100" style="width:90px">
+            <button id="teamMapApply" type="button">Apply</button>
+          </div>
+          <div class="grid" id="teamMapsGrid"></div>
+        </div>
+      </div>
+      <div id="teamSquadTab" hidden>
+        <div class="panel">
+          <div id="teamLineupList"></div>
+          <div class="row" style="margin:12px 0 0">
+            <span class="sub" id="teamLineupCount" style="margin:0"></span>
+            <button id="teamLineupSave" type="button" class="primary" disabled>Save Lineup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
 
     <!-- BULK TEAM EDIT -->
     <div id="bulkView" hidden>
@@ -1363,7 +1377,6 @@
     <div id="toolsView" hidden>
       <div class="toolsGrid">
         <button type="button" class="toolCard" id="goBulk"><span class="topicIcon" data-topic="squad"></span><span><b>Whole squad</b><span class="sub">Change stats, mood, wages or contracts for everyone at once.</span></span></button>
-        <button type="button" class="toolCard" id="goOverview"><span class="topicIcon" data-topic="market"></span><span><b>All players, teams &amp; staff</b><span class="sub">Search, sort and filter everyone in the game, and edit any team.</span></span></button>
         <button type="button" class="toolCard" id="goBackups"><span class="topicIcon" data-topic="backups"></span><span><b>Backups</b><span class="sub">See every automatic backup and restore one with a click.</span></span></button>
         <button type="button" class="toolCard" id="goFolder"><span class="topicIcon" data-topic="settings"></span><span><b>Settings</b><span class="sub">Where your saves are, and automatic updates.</span></span></button>
         <button type="button" class="toolCard" id="goGuide"><span class="topicIcon" data-topic="guide"></span><span><b>Guide</b><span class="sub">How the editor works, safety rules and known limits.</span></span></button>
@@ -1557,6 +1570,7 @@ function setAvatar(text) {
 function show(name) {
   view = name;
   for (const v of VIEWS) $(v).hidden = v !== name;
+  $("marketView").hidden = name !== "transfersView" && name !== "overviewView";
   if (name !== "squadView" && name !== "teamView") setAvatar("");
   mark();
 }
@@ -2378,12 +2392,23 @@ async function bulk() {
   status(`Updated ${result.count} people. A backup was made first.`, "ok");
 }
 
+const MARKET_INTRO = {
+  transfers: "The game's transfer list. Change asking prices, take players off the list or put your own players on it, then click Save Changes.",
+  players: "Every player in the game. Search, filter and sort, and click a name to edit that player.",
+  teams: "Every team in the game. Click a team to edit its money, map training and lineup.",
+  staff: "Every staff member in the game. Search, filter by role and click a name to edit them.",
+};
+function marketTab(tab) {
+  for (const b of $("marketTabs").children) b.classList.toggle("on", b.dataset.tab === tab);
+  $("marketIntro").textContent = MARKET_INTRO[tab];
+}
 async function openTransfers() {
   if (!mayLeave()) return;
   const data = await api("transfers");
   clearEdits();
   show("transfersView");
-  $("title").textContent = "Transfer List";
+  marketTab("transfers");
+  $("title").textContent = "Market";
   $("subtitle").textContent = `${data.count} listed players (${data.count - data.loans} for sale · ${data.loans} for loan)`;
   const inputs = new Map();
   const render = () => {
@@ -2601,7 +2626,7 @@ async function openOverview() {
   ovData = await api("overview");
   clearEdits();
   show("overviewView");
-  $("title").textContent = "Overview";
+  $("title").textContent = "Market";
   $("subtitle").textContent = `${ovData.players.length.toLocaleString("en-US")} players · ${ovData.teams.length} teams · ${ovData.staff.length.toLocaleString("en-US")} staff`;
   if (!$("ovStaffRole").options.length) {
     $("ovStaffRole").replaceChildren(
@@ -2615,7 +2640,7 @@ async function openOverview() {
 }
 function renderOverview() {
   if (!ovData) return;
-  for (const b of $("ovTabs").children) b.classList.toggle("on", b.dataset.ov === ovTab);
+  marketTab(ovTab);
   $("ovPlayerFilter").hidden = ovTab !== "players";
   $("ovPlayerRole").hidden = ovTab !== "players";
   $("ovStaffFilter").hidden = ovTab !== "staff";
@@ -3008,10 +3033,14 @@ wireSubTabs("teamTabs");
 $("slot").onchange = guard(openSlot);
 for (const tile of document.querySelectorAll("[data-topic]")) tile.textContent = TOPIC_ICONS[tile.dataset.topic] || "";
 $("goStart").onclick = guard(openStart);
-$("goOverview").onclick = guard(openOverview);
 $("goSquad").onclick = guard(openSquad);
 $("goClub").onclick = guard(openFinances);
 $("goMarket").onclick = guard(openTransfers);
+for (const b of $("marketTabs").children) b.onclick = guard(async () => {
+  if (b.dataset.tab === "transfers") return openTransfers();
+  ovTab = b.dataset.tab; ovTeamTag = ""; ovLimit = 100;
+  if (view === "overviewView" && ovData) renderOverview(); else await openOverview();
+});
 $("goSponsors").onclick = guard(openIncome);
 $("goTools").onclick = () => mayLeave() && openTools();
 $("teamBack").onclick = guard(openOverview);
@@ -3027,7 +3056,6 @@ $("goGear").onclick = guard(openGear);
 $("goBulk").onclick = openBulk;
 $("copyAllStats").onclick = copyAllStats;
 $("pasteAllStats").onclick = pasteAllStats;
-for (const b of $("ovTabs").children) b.onclick = () => { ovTab = b.dataset.ov; ovTeamTag = ""; ovLimit = 100; renderOverview(); };
 $("ovSearch").oninput = () => { ovTeamTag = ""; ovLimit = 100; renderOverview(); };
 $("ovPlayerFilter").onchange = () => { ovTeamTag = ""; ovLimit = 100; renderOverview(); };
 $("ovPlayerRole").onchange = () => { ovLimit = 100; renderOverview(); };

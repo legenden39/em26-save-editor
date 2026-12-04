@@ -9,6 +9,7 @@ All notable changes to the EM26 Save Editor. The newest version is at the top.
 - Small "?" tips that explain a field and its allowed range.
 - New Squad page: your starters, bench and staff in one list (with role and average stat), search the whole game, "+ New player" / "+ New staff", and the person editor beside it. "Make starter" and "Move to bench" ask who to swap with and save at once, with Undo.
 - Training plan split into Starters and Bench, each with a "Same focus for whole group" row.
+- New Market page: the transfer list and every player, team and staff member in the game, on four tabs.
 
 ### Fixed
 - Picking an attribute a player already trains with that trainer now swaps the two, so the plan can always be saved.
@@ -17,6 +18,7 @@ All notable changes to the EM26 Save Editor. The newest version is at the top.
 ### Changed
 - New short menu with icons: Start, Squad, Club & Money, Market, Sponsors, Gear and Tools. Bulk edits, backups, settings, guide and what's new live on the Tools page; the training plan and new player/staff are in Squad.
 - One colour style that matches the JuiceZm logo (the theme switcher is gone).
+- Club & Money, Sponsors and Gear have a short intro, icons on their tabs and cards, and "?" tips with the allowed ranges.
 - Messages now also pop up in the bottom-right corner.
 - Shorter save messages: "Saved. A backup was made first." instead of the full backup path.
 
