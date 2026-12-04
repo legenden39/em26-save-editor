@@ -46,11 +46,6 @@ e.api_save(store, save, {"stamp": stamp(), "club": {"pr": 85, "ers": 1500}})
 club = e.api_club(save)
 assert [f["value"] for f in club["club"] if f["key"] == "pr"] == [85] and club["ers"] == 1500.0
 
-# 6. Achievements
-e.api_save(store, save, {"stamp": stamp(), "achievements": {"Scout of the Year": 49, "Podium Newbie": 1}})
-ach = {r["name"]: r for r in e.api_achievements(save)["rows"]}
-assert ach["Scout of the Year"]["current"] == 49 and ach["Podium Newbie"]["done"]
-
 # 7. Overblik
 t0 = time.perf_counter()
 ov = e.api_overview(save)
@@ -63,7 +58,6 @@ for fn in (
     lambda: e.api_save(store, save, {"stamp": stamp(), "ref": adk["ref"], "fields": {"potential": 105}}),
     lambda: e.api_save(store, save, {"stamp": stamp(), "club": {"pr": 101}}),
     lambda: e.api_save(store, save, {"stamp": stamp(), "club": {"ers": 5000}}),
-    lambda: e.api_save(store, save, {"stamp": stamp(), "achievements": {"Ukendt": 1}}),
 ):
     try:
         fn()
@@ -77,4 +71,10 @@ print("fuld kontrol", full.end == len(data))
 a = sf.parse(orig)
 secs = [i for i, (x, y) in enumerate(zip(a.value, full.value)) if sf.raw_of(orig, x) != sf.raw_of(data, y)]
 print("ændrede sektioner", secs)
-assert full.end == len(data) and secs == [9, 10, 21, 38, 41, 45, 69]
+assert full.end == len(data) and secs == [9, 10, 21, 38, 45, 69]
+
+# Achievements are gone (Steam does not unlock them)
+assert not hasattr(e, "api_achievements") and not hasattr(e, "achievement_edits")
+assert "/api/achievements" not in open(os.path.join(sys.argv[1], "editor.py"), encoding="utf-8").read()
+html = open(os.path.join(sys.argv[1], "editor.html"), encoding="utf-8").read().lower()
+assert "achievementsview" not in html and "goachievements" not in html

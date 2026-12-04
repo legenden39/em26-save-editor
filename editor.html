@@ -747,7 +747,6 @@
       <div class="navCat">Create &amp; System</div>
       <button class="nav" id="goCreate"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>New Player</button>
       <button class="nav" id="goStaff"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5"/></svg>New Staff<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
-      <button class="nav" id="goAchievements"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>Achievements<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
       <button class="nav" id="goBackups"><svg viewBox="0 0 24 24"><path d="M4 7a8 8 0 1 1-1 7"/><path d="M4 3v4h4M12 8v5l3 2"/></svg>Backups</button>
       <button class="nav" id="goFolder"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Settings</button>
       <button class="nav" id="goGuide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>Guide</button>
@@ -1126,19 +1125,6 @@
       </div>
     </div>
 
-    <!-- ACHIEVEMENTS -->
-    <div id="achievementsView" hidden>
-      <p class="hint">Progress for Steam achievements in this save. Some (such as Financial Cushion) update automatically from club funds. Use "Target − 1" if Steam unlocks on the next in-game action.</p>
-      <div class="panel">
-        <div class="tableWrap">
-          <table class="list">
-            <thead><tr><th>Achievement</th><th>Status</th><th>Progress</th><th>Target</th><th>Quick Set</th></tr></thead>
-            <tbody id="achBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
     <!-- OVERVIEW -->
     <div id="overviewView" hidden>
       <div class="tabs" id="ovTabs">
@@ -1345,7 +1331,6 @@
           <div class="menuItem"><b>Sponsors &amp; Prizes</b><span>Edit sponsor rewards and objective progress, upgrade item rewards, sign/drop sponsors, and adjust tournament prize pools.</span></div>
           <div class="menuItem"><b>Gear &amp; Shop</b><span>Equip any item per slot, stock top gear for free, view combined stat bonuses, boost equipped gear bonuses, and edit shop prices.</span></div>
           <div class="menuItem"><b>New Player / New Staff</b><span>Create a custom player or hire a custom staff member directly onto your team.</span></div>
-          <div class="menuItem"><b>Achievements</b><span>View and edit progress for all 15 Steam achievements (use "Target − 1" if Steam triggers on the next in-game action).</span></div>
         </div>
       </div>
 
@@ -1355,6 +1340,7 @@
           <li><b>Computed game values:</b> Market value, health bar, and potential star ratings are calculated by the game dynamically and are not stored as editable numbers in the save file.</li>
           <li><b>Values the game may recalculate:</b> Shop prices, ERS points, and boosted gear bonuses may be refreshed by the game when loading a save or advancing a day.</li>
           <li><b>Conflictiveness stat:</b> In Esports Manager 2026, a <b>high</b> Conflictiveness number is good (at 10+, the player keeps troubles to themselves). Never lower it to "improve" a player.</li>
+          <li><b>Steam achievements are not supported.</b> Steam only unlocks an achievement when the game itself counts it, so editing a save cannot unlock one.</li>
         </ul>
       </div>
     </div>
@@ -1402,8 +1388,8 @@ lifeline("ping");
 setInterval(() => lifeline("ping"), 10000);
 addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lifeline("ping"); });
 addEventListener("pagehide", () => lifeline("bye"));
-const VIEWS = ["personView", "overviewView", "transfersView", "trainingView", "teamView", "achievementsView", "createView", "staffView", "bulkView", "financesView", "incomeView", "gearView", "backupView", "folderView", "guideView", "whatsNewView"];
-const NAV = { goOverview: "overviewView", goTransfers: "transfersView", goFinances: "financesView", goTraining: "trainingView", goIncome: "incomeView", goAchievements: "achievementsView", goGear: "gearView", goCreate: "createView", goStaff: "staffView", goBulk: "bulkView", goBackups: "backupView", goFolder: "folderView", goGuide: "guideView", goWhatsNew: "whatsNewView" };
+const VIEWS = ["personView", "overviewView", "transfersView", "trainingView", "teamView", "createView", "staffView", "bulkView", "financesView", "incomeView", "gearView", "backupView", "folderView", "guideView", "whatsNewView"];
+const NAV = { goOverview: "overviewView", goTransfers: "transfersView", goFinances: "financesView", goTraining: "trainingView", goIncome: "incomeView", goGear: "gearView", goCreate: "createView", goStaff: "staffView", goBulk: "bulkView", goBackups: "backupView", goFolder: "folderView", goGuide: "guideView", goWhatsNew: "whatsNewView" };
 const ROLES = { 1: "Coach", 2: "Physiotherapist", 4: "Scout", 8: "Psychologist", 16: "Analyst", 32: "PR Manager", 64: "CFO", 128: "Lawyer", 256: "Event Manager" };
 const MOODS = "Crushed Burnout Irritated Depressed Nervous Focused Calm Happy Motivated Charged".split(" ");
 const STATUSES = "Injured Sick Vacation OnEvent Active".split(" ");
@@ -1469,7 +1455,7 @@ function refreshSave() {
   if (n) $("dirtyBadge").textContent = n === 1 ? "1 unsaved change" : `${n} unsaved changes`;
 }
 function clearEdits() {
-  edits = { fields: {}, stats: {}, addStats: {}, budgets: {}, club: {}, wages: {}, training: {}, rewards: {}, goalProgress: {}, rewardItems: {}, prizes: {}, gear: {}, gearBoost: {}, shopPrices: {}, maps: {}, transferPrices: {}, achievements: {}, career: {}, teamTraining: {}, teamFields: {}, teamBudgets: {}, teamMaps: {} };
+  edits = { fields: {}, stats: {}, addStats: {}, budgets: {}, club: {}, wages: {}, training: {}, rewards: {}, goalProgress: {}, rewardItems: {}, prizes: {}, gear: {}, gearBoost: {}, shopPrices: {}, maps: {}, transferPrices: {}, career: {}, teamTraining: {}, teamFields: {}, teamBudgets: {}, teamMaps: {} };
   refreshSave();
 }
 const mayLeave = () => !dirty() || confirm("You have unsaved changes. Discard them?");
@@ -2485,30 +2471,6 @@ async function openTeam(tag) {
   status("");
 }
 
-async function openAchievements() {
-  if (!mayLeave()) return;
-  const data = await api("achievements");
-  clearEdits();
-  show("achievementsView");
-  $("title").textContent = "Achievements";
-  const doneCount = data.rows.filter(r => r.done).length;
-  $("subtitle").textContent = `${doneCount} of ${data.rows.length} completed`;
-  $("achBody").replaceChildren(...data.rows.map(r => {
-    const input = el("input", { type: "number", min: 0, step: 1, value: r.current, ariaLabel: `Progress for ${r.name}` });
-    input.oninput = () => track(input, "achievements", r.name, r.current, input.value === "" ? "" : Number(input.value));
-    const setVal = v => { input.value = v; input.oninput(); };
-    const btns = [el("button", { type: "button", className: "small", onclick: () => setVal(r.target) }, "Set to target")];
-    if (r.target > 1) btns.push(" ", el("button", { type: "button", className: "small", onclick: () => setVal(r.target - 1) }, "Target − 1"));
-    return el("tr", {},
-      el("td", { style: "white-space:normal" }, el("b", {}, r.name), r.hint ? el("div", { className: "sub", style: "font-size:12px" }, r.hint) : ""),
-      el("td", {}, el("span", { className: "tag " + (r.done ? "ok" : "") }, r.done ? "Completed" : "In progress")),
-      el("td", {}, input),
-      el("td", {}, r.target.toLocaleString("en-US")),
-      el("td", {}, ...btns));
-  }));
-  status("");
-}
-
 let ovData = null, ovTab = "players", ovLimit = 100, ovTeamTag = "";
 const ovSort = { players: { key: "rating", dir: -1 }, teams: { key: "ers", dir: -1 }, staff: { key: "rating", dir: -1 } };
 async function openOverview() {
@@ -2699,7 +2661,7 @@ async function save() {
     const result = await api("save", {}, { stamp, ref: view === "personView" ? current.ref : null, teamTag: view === "teamView" ? currentTeamTag : null, ...edits });
     if (view === "personView") await afterWrite(result, current.ref);
     else if (view === "teamView") { clearEdits(); await openTeam(currentTeamTag); status("Saved. Backup: " + result.backup, "ok"); }
-    else { clearEdits(); await ({ incomeView: openIncome, gearView: openGear, transfersView: openTransfers, achievementsView: openAchievements, trainingView: openTraining }[view] || openFinances)(); status("Saved. Backup: " + result.backup, "ok"); }
+    else { clearEdits(); await ({ incomeView: openIncome, gearView: openGear, transfersView: openTransfers, trainingView: openTraining }[view] || openFinances)(); status("Saved. Backup: " + result.backup, "ok"); }
   } finally { refreshSave(); }
 }
 
@@ -2770,7 +2732,6 @@ $("guideToWhatsNew").onclick = guard(openWhatsNew);
 $("guideToBackups").onclick = guard(openBackups);
 $("goStaff").onclick = openStaff;
 $("goIncome").onclick = guard(openIncome);
-$("goAchievements").onclick = guard(openAchievements);
 $("goGear").onclick = guard(openGear);
 $("goBulk").onclick = openBulk;
 $("copyAllStats").onclick = copyAllStats;
@@ -2808,7 +2769,6 @@ $("cancel").onclick = guard(async () => {
   else if (view === "incomeView") await openIncome();
   else if (view === "gearView") await openGear();
   else if (view === "transfersView") await openTransfers();
-  else if (view === "achievementsView") await openAchievements();
   else if (view === "trainingView") await openTraining();
   else if (view === "teamView" && currentTeamTag) await openTeam(currentTeamTag);
   status("Changes discarded.");

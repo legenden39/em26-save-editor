@@ -26,6 +26,6 @@ All notable changes to the EM26 Save Editor. The newest version is at the top.
 - Club: money and budgets, PR rating, ERS points, lineup and bench, map training and map pool, trophies,
   career settings, and resets for bankruptcy, inactivity and lawsuit warnings.
 - Market: transfer list prices, add or remove listed players, move or release any player.
-- Sponsors and prizes, gear and shop (including gear bonus boost), achievements, training plan, overview of all
+- Sponsors and prizes, gear and shop (including gear bonus boost), training plan, overview of all
   players, teams and staff, new players and staff.
 - Automatic backup before every save, with one-click restore.

@@ -41,7 +41,7 @@ UNDISMISSABLE, FREEZE_AI_MONTHS, RELEASED_BANS, NEXT_LOAN_DATE, COMPATRIOTS_ONLY
 # LawsuitSaveData [daysSince, interval, thisYear, year, templates, verdicts], BankruptcySaveData og
 # InactivitySaveData [stage, dato, karriere slut] (navne fra EsportsManager.dll).
 LAWSUIT, BANKRUPTCY, INACTIVITY = 33, 40, 43
-ACHIEVEMENTS, STANDINGS = 41, 69
+STANDINGS = 69
 T_SPONSORS, TOUR_PRIZE = 17, 6
 T_RATING, T_PR, T_ERS, T_PREV_RANK = 7, 8, 13, 30
 TEAM_BUDGETS = {"transfer": (9, "Transfer budget ($)"), "operational": (10, "Operational budget ($)"),
@@ -74,23 +74,6 @@ P_TITLE, P_POTENTIAL, P_WAGE_QUOTE, P_TRANSFER_LOCK, P_FIXED_POTENTIAL, P_CEILIN
 EMPTY_DATE_RAW = Raw(b"\xc7\x0c\xff" + EMPTY_DATE)
 TRANSFER_REASONS = {0: "None", 1: "Bad streak", 2: "Prestige decline", 3: "Low morale",
                     4: "Ambition mismatch", 5: "Low loyalty"}
-ACHIEVEMENT_HINTS = {
-    "Rising Star": "Sign a young talent with high potential",
-    "Scout of the Year": "Sign 50 players in total",
-    "Dream Team": "Have 5 players on your roster with at least 4 stars",
-    "New Face": "Sign a player for over $1,000,000",
-    "Coaching Hire": "Hire a strong coach (rating 16+)",
-    "Risky Investor": "Sign a player with high potential/risk",
-    "Financial Cushion": "Total club budget (updated from club funds in game)",
-    "Podium Newbie": "Finish in the top 4 of a tournament",
-    "Consistency": "Finish in the top 4 in 5 consecutive tournaments",
-    "Academy Star": "Develop an academy player to rating 16+",
-    "Global Scout": "Sign players from 5 different countries",
-    "CasualMajor": "Win a Major on Casual difficulty",
-    "EasyMajor": "Win a Major on Easy difficulty",
-    "NormalMajor": "Win a Major on Normal difficulty",
-    "HardMajor": "Win a Major on Hard difficulty",
-}
 META_GAME_DATE = 10
 
 CLUB_FIELDS = {  # key: (team field, label, type)
@@ -1004,7 +987,6 @@ def api_save(store, save, body):
     edits.update(map_edits(save, body))
     edits.update(transfer_edits(save, body))
     edits.update(ers_edits(save, body))
-    edits.update(achievement_edits(save, body))
     edits.update(career_edits(save, body))
     edits.update(team_training_edits(save, body))
     edits.update(any_team_edits(save, body))
@@ -1642,7 +1624,7 @@ def gear_edits(save, body):
     return edits
 
 
-# ---------------------------------------------------------------- potential, flags, transfers, ERS, achievements, overview
+# ---------------------------------------------------------------- potential, flags, transfers, ERS, overview
 def potential_edits(save, p, value):
     """Edit player potential / ceiling (10-100 % -> 0.1-1.0 in fields 62, 65 and 58)."""
     if p["staff"]:
@@ -1860,49 +1842,6 @@ def ers_edits(save, body, team_index=None):
     edits = {team_path: Raw(pack(v))}
     if standings_path is not None:
         edits[standings_path] = Raw(pack(int(round(v))))
-    return edits
-
-
-def achievements_info(save):
-    """({name: path to current}, list for UI) for Steam achievements in section 41."""
-    if ACHIEVEMENTS >= len(save.doc.top) - 1:
-        raise UserError("Achievements were not found in this save file.")
-    node = save.doc.section(ACHIEVEMENTS)
-    if node.kind != "map":
-        raise UserError("Achievements have an unexpected format.")
-    kv = node.value
-    paths, rows = {}, []
-    for j in range(0, len(kv), 2):
-        if kv[j].kind != "str" or kv[j + 1].kind != "array" or len(kv[j + 1].value) < 2:
-            continue
-        inner = kv[j + 1].value[1]
-        if inner.kind != "array" or len(inner.value) < 2 or inner.value[0].kind != "int" or inner.value[1].kind != "int":
-            continue
-        name = kv[j].value
-        cur, target = inner.value[0].value, inner.value[1].value
-        paths[name] = (ACHIEVEMENTS, j + 1, 1, 0)
-        rows.append({
-            "name": name, "hint": ACHIEVEMENT_HINTS.get(name, ""), "current": cur, "target": target,
-            "done": target > 0 and cur >= target,
-        })
-    rows.sort(key=lambda r: (r["done"], r["name"].lower()))
-    return paths, rows
-
-
-def api_achievements(save):
-    _, rows = achievements_info(save)
-    return {"team": save.team_name, "rows": rows}
-
-
-def achievement_edits(save, body):
-    if not body.get("achievements"):
-        return {}
-    paths, _ = achievements_info(save)
-    edits = {}
-    for name, value in body["achievements"].items():
-        if name not in paths:
-            raise UserError(f"Unknown achievement: {name}")
-        edits[paths[name]] = Raw(pack(int(check_number(value, 0, 2_000_000_000, name))))
     return edits
 
 
@@ -2419,8 +2358,6 @@ def make_server(store, port=0):
                         result = api_gear(save)
                     elif url.path == "/api/transfers":
                         result = api_transfers(save)
-                    elif url.path == "/api/achievements":
-                        result = api_achievements(save)
                     elif url.path == "/api/overview":
                         result = api_overview(save)
                     elif url.path == "/api/training":
