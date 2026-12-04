@@ -1,5 +1,5 @@
 """Local save editor for Esports Manager 2026. Start: python editor.py"""
-import datetime, glob, json, os, re, secrets, shutil, subprocess, sys, threading, time, webbrowser
+import base64, datetime, glob, json, os, re, secrets, shutil, subprocess, sys, threading, time, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -268,6 +268,8 @@ STEAM_APP_ID = "2749950"
 ASSET_TYPES = ("Players", "Staffs", "Teams", "Sponsors", "Tournaments")
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp")
 IMAGE_MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
+INVALID_ASSET_KEY = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+MAX_ASSET_BYTES = 5 * 1024 * 1024
 
 
 def discover_workshop_roots():
@@ -443,6 +445,72 @@ class AssetCatalog:
                 "custom": custom,
                 "available": avail,
             }
+
+    def _validate_key(self, kind, key):
+        if kind not in ASSET_TYPES:
+            raise UserError("Unknown image category.")
+        clean = str(key or "").strip()
+        if not clean or len(clean) > 120 or clean in (".", "..") or ".." in clean \
+                or INVALID_ASSET_KEY.search(clean) or clean.endswith("."):
+            raise UserError("This name contains characters that cannot be used as an image filename.")
+        return clean
+
+    def _backup_existing(self, kind, keys):
+        """Move any existing custom image files matching keys (case-insensitive) to backup. Never deletes."""
+        folder = os.path.join(self.custom_dir(), kind)
+        if not os.path.isdir(folder):
+            return []
+        wanted = {str(k).strip().lower() for k in keys if str(k or "").strip()}
+        if not wanted:
+            return []
+        moved = []
+        bdir = os.path.join(self.store.backup_root(), "custom-assets", kind)
+        for fn in sorted(os.listdir(folder)):
+            stem, ext = os.path.splitext(fn)
+            if ext.lower() not in IMAGE_EXTS or stem.lower() not in wanted:
+                continue
+            src = os.path.join(folder, fn)
+            if not os.path.isfile(src):
+                continue
+            os.makedirs(bdir, exist_ok=True)
+            dst = os.path.join(bdir, f"{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}-{fn}")
+            shutil.move(src, dst)
+            moved.append(dst)
+        return moved
+
+    def save_custom(self, kind, key, data_b64, alt_keys=()):
+        clean = self._validate_key(kind, key)
+        text = str(data_b64 or "").strip()
+        if "," in text and text.lower().startswith("data:"):
+            text = text.split(",", 1)[1]
+        try:
+            raw = base64.b64decode(text, validate=True)
+        except Exception:
+            raise UserError("The image could not be decoded. Please pick a PNG, JPG or WebP image.")
+        if len(raw) < 16 or not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise UserError("Only valid PNG images can be saved.")
+        if len(raw) > MAX_ASSET_BYTES:
+            raise UserError("The image is too large (maximum 5 MB).")
+        with self.lock:
+            folder = os.path.join(self.custom_dir(), kind)
+            os.makedirs(folder, exist_ok=True)
+            moved = self._backup_existing(kind, [clean, *alt_keys])
+            target = os.path.join(folder, clean + ".png")
+            if os.path.commonpath([os.path.abspath(folder), os.path.abspath(target)]) != os.path.abspath(folder):
+                raise UserError("Invalid image path.")
+            replace_file(target, raw)
+            self.refresh()
+            return {"ok": True, "type": kind, "key": clean, "path": target,
+                    "backup": moved[-1] if moved else None, "manifest": self.manifest()}
+
+    def reset_custom(self, kind, key, alt_keys=()):
+        clean = self._validate_key(kind, key)
+        with self.lock:
+            moved = self._backup_existing(kind, [clean, *alt_keys])
+            if not moved:
+                raise UserError("There is no custom image to reset.")
+            self.refresh()
+            return {"ok": True, "type": kind, "key": clean, "backup": moved[-1], "manifest": self.manifest()}
 
 
 class Store:
@@ -2562,6 +2630,12 @@ def make_server(store, port=0):
                     if q.get("refresh") == "1":
                         store.assets.refresh()
                     return self.reply(200, store.assets.manifest())
+                if url.path == "/api/assetUpload" and body is not None:
+                    return self.reply(200, store.assets.save_custom(
+                        body.get("type", ""), body.get("key", ""), body.get("data", ""), body.get("altKeys") or ()))
+                if url.path == "/api/assetReset" and body is not None:
+                    return self.reply(200, store.assets.reset_custom(
+                        body.get("type", ""), body.get("key", ""), body.get("altKeys") or ()))
                 if url.path == "/api/slots":
                     return self.reply(200, store.slots())
                 if url.path == "/api/saveDir":
@@ -2638,7 +2712,10 @@ def make_server(store, port=0):
 
         def do_POST(self):
             try:
-                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+                length = int(self.headers.get("Content-Length", 0))
+                if length < 0 or length > 8 * 1024 * 1024:
+                    return self.reply(400, {"error": "Request is too large."})
+                body = json.loads(self.rfile.read(length))
             except (ValueError, json.JSONDecodeError):
                 return self.reply(400, {"error": "Invalid request."})
             self.handle_api(body if isinstance(body, dict) else {})

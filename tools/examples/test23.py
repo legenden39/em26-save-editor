@@ -1,6 +1,6 @@
 # Visual editor tests: sponsor tier letters, offline country flags, Workshop + CustomAssets images.
 # Run from a temp folder: python test23.py <repo folder>
-import sys, os, re, json, shutil, threading, urllib.request, urllib.error
+import sys, os, re, json, base64, shutil, threading, urllib.request, urllib.error
 sys.dont_write_bytecode = True
 sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, sys.argv[1])
@@ -116,6 +116,56 @@ try:
         with urllib.request.urlopen(req) as r:
             jm = json.loads(r.read())
             assert jm["hasAssets"] and "117" in jm["available"]["Sponsors"]
+
+        # 4d. Upload custom PNG, replace it (backs up old), then reset to default (backs up replaced)
+        def post_json(path, payload):
+            req = urllib.request.Request(
+                f"{base}{path}",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"X-Token": e.TOKEN, "Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(req) as r:
+                return r.status, json.loads(r.read())
+
+        PNG_1 = b"\x89PNG\r\n\x1a\n1111111111111111"
+        PNG_2 = b"\x89PNG\r\n\x1a\n2222222222222222"
+        st, res1 = post_json("/api/assetUpload", {
+            "type": "Players", "key": "s1mple",
+            "data": "data:image/png;base64," + base64.b64encode(PNG_1).decode(),
+        })
+        assert st == 200 and res1["ok"] and "s1mple" in res1["manifest"]["custom"]["Players"]
+        with urllib.request.urlopen(f"{base}/api/asset?type=Players&key=s1mple&token={e.TOKEN}") as r:
+            assert r.read() == PNG_1  # custom overrides Workshop PNG_A
+
+        st, res2 = post_json("/api/assetUpload", {
+            "type": "Players", "key": "s1mple",
+            "data": base64.b64encode(PNG_2).decode(),
+        })
+        assert st == 200 and res2["backup"] and os.path.isfile(res2["backup"])
+        assert open(res2["backup"], "rb").read() == PNG_1  # previous custom backed up, never deleted
+        with urllib.request.urlopen(f"{base}/api/asset?type=Players&key=s1mple&token={e.TOKEN}") as r:
+            assert r.read() == PNG_2
+
+        st, res3 = post_json("/api/assetReset", {"type": "Players", "key": "s1mple"})
+        assert st == 200 and res3["backup"] and os.path.isfile(res3["backup"])
+        assert open(res3["backup"], "rb").read() == PNG_2  # reset moved custom to backup
+        assert "s1mple" not in res3["manifest"]["custom"]["Players"]
+        with urllib.request.urlopen(f"{base}/api/asset?type=Players&key=s1mple&token={e.TOKEN}") as r:
+            assert r.read() == PNG_A  # reverted cleanly to Workshop pack 100
+
+        # Invalid uploads & resets rejected
+        for bad in [
+            ("/api/assetUpload", {"type": "Players", "key": "s1mple", "data": base64.b64encode(b"not-a-png-at-all!!").decode()}),
+            ("/api/assetUpload", {"type": "Players", "key": "../evil", "data": base64.b64encode(PNG_1).decode()}),
+            ("/api/assetUpload", {"type": "BadType", "key": "s1mple", "data": base64.b64encode(PNG_1).decode()}),
+            ("/api/assetReset", {"type": "Players", "key": "s1mple"}),
+        ]:
+            try:
+                post_json(*bad)
+                raise AssertionError(f"expected 400 for {bad}")
+            except urllib.error.HTTPError as err:
+                assert err.code == 400
+        print("custom image upload & non-destructive reset verified")
     finally:
         srv.shutdown()
         srv.server_close()
