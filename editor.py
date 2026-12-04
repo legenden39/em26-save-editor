@@ -43,6 +43,8 @@ UNDISMISSABLE, FREEZE_AI_MONTHS, RELEASED_BANS, NEXT_LOAN_DATE, COMPATRIOTS_ONLY
 LAWSUIT, BANKRUPTCY, INACTIVITY = 33, 40, 43
 STANDINGS = 69
 T_SPONSORS, TOUR_PRIZE = 17, 6
+TOUR_NAME, TOUR_LAN, TOUR_TIER, TOUR_COUNTRY, TOUR_CITY, TOUR_LOGO, TOUR_ERS = 1, 3, 4, 9, 10, 21, 25
+TOURNAMENT_TIERS = {0: "T1", 1: "T2", 2: "Major", 3: "T3", 4: "T4"}  # game enum TournamentType
 T_RATING, T_PR, T_ERS, T_PREV_RANK = 7, 8, 13, 30
 TEAM_BUDGETS = {"transfer": (9, "Transfer budget ($)"), "operational": (10, "Operational budget ($)"),
                 "wage": (11, "Wage budget ($)"), "marketing": (12, "Marketing budget ($)")}
@@ -1791,9 +1793,21 @@ def tournaments(save):
     for i, t in enumerate(section.value):
         v = t.value if t.kind == "array" else []
         if len(v) > 10 and v[0].kind == "str" and v[TOUR_PRIZE].kind == "int":
-            rows.append({"key": i, "name": v[0].value, "place": ", ".join(x.value for x in (v[10], v[9]) if x.kind == "str" and x.value),
-                         "logoKey": v[21].value if len(v) > 21 and v[21].kind == "str" else "",
-                         "value": v[TOUR_PRIZE].value})
+            name = v[TOUR_NAME].value if v[TOUR_NAME].kind == "str" and v[TOUR_NAME].value else v[0].value
+            country = v[TOUR_COUNTRY].value if v[TOUR_COUNTRY].kind == "str" else ""
+            city = v[TOUR_CITY].value if v[TOUR_CITY].kind == "str" else ""
+            tier = v[TOUR_TIER].value if v[TOUR_TIER].kind == "int" else 0
+            is_lan = v[TOUR_LAN].kind == "bool" and v[TOUR_LAN].value is True
+            ers_fund = v[TOUR_ERS].value if len(v) > TOUR_ERS and v[TOUR_ERS].kind == "int" else 0
+            rows.append({
+                "key": i, "id": v[0].value, "name": name,
+                "place": ", ".join(x for x in (city, country) if x),
+                "city": city, "country": country, "isLan": is_lan,
+                "tier": tier, "tierLabel": TOURNAMENT_TIERS.get(tier, str(tier)),
+                "ersFund": ers_fund, "hasErs": len(v) > TOUR_ERS and v[TOUR_ERS].kind == "int",
+                "logoKey": v[TOUR_LOGO].value if len(v) > TOUR_LOGO and v[TOUR_LOGO].kind == "str" else "",
+                "value": v[TOUR_PRIZE].value,
+            })
     return sorted(rows, key=lambda r: -r["value"])
 
 
@@ -1807,7 +1821,7 @@ def api_income(save):
     for rows in gear_by_slot.values():
         rows.sort(key=lambda r: (-r["stars"], r["label"]))
     return {"team": save.team_name, "sponsors": sponsors, "availableSponsors": sponsor_catalog(save),
-            "tournaments": tournaments(save), "gearBySlot": gear_by_slot}
+            "tournaments": tournaments(save), "countries": sorted(save.countries), "gearBySlot": gear_by_slot}
 
 
 def income_edits(save, body):
@@ -1851,6 +1865,48 @@ def income_edits(save, body):
             if int(key) not in allowed:
                 raise UserError("Unknown tournament.")
             edits[(TOURNAMENTS, int(key), TOUR_PRIZE)] = Raw(pack(int(check_number(value, 0, 2_000_000_000, "Prize pool"))))
+    if body.get("tournamentEdits"):
+        section = save.doc.section(TOURNAMENTS)
+        allowed = {r["key"] for r in tournaments(save)}
+        for key, patch in body["tournamentEdits"].items():
+            try:
+                ti = int(key)
+            except (TypeError, ValueError):
+                raise UserError("Unknown tournament.")
+            if ti not in allowed or not isinstance(patch, dict):
+                raise UserError("Unknown tournament.")
+            v = section.value[ti].value
+            if "name" in patch:
+                name = str(patch["name"]).strip()
+                if not name or len(name.encode("utf-8")) > 120:
+                    raise UserError("Tournament name must be 1–120 characters.")
+                edits[(TOURNAMENTS, ti, TOUR_NAME)] = Raw(pack(name))
+            if "city" in patch:
+                city = str(patch["city"]).strip()
+                if len(city.encode("utf-8")) > 80:
+                    raise UserError("City name is too long.")
+                edits[(TOURNAMENTS, ti, TOUR_CITY)] = Raw(pack(city))
+            if "country" in patch:
+                country = str(patch["country"]).strip()
+                cur_c = v[TOUR_COUNTRY].value if v[TOUR_COUNTRY].kind == "str" else ""
+                if country and country != cur_c and country not in save.countries:
+                    raise UserError("Select a country from the list (or leave blank).")
+                edits[(TOURNAMENTS, ti, TOUR_COUNTRY)] = Raw(pack(country))
+            if "isLan" in patch:
+                edits[(TOURNAMENTS, ti, TOUR_LAN)] = Raw(pack(bool(patch["isLan"])))
+            if "tier" in patch:
+                try:
+                    tv = int(patch["tier"])
+                except (TypeError, ValueError):
+                    raise UserError("Invalid tournament tier.")
+                if tv not in TOURNAMENT_TIERS:
+                    raise UserError("Invalid tournament tier.")
+                edits[(TOURNAMENTS, ti, TOUR_TIER)] = Raw(pack(tv))
+            if "ersFund" in patch:
+                if len(v) <= TOUR_ERS or v[TOUR_ERS].kind != "int":
+                    raise UserError("ERS fund has an unexpected format on this tournament.")
+                ev = int(check_number(patch["ersFund"], 0, 10_000, "ERS fund"))
+                edits[(TOURNAMENTS, ti, TOUR_ERS)] = Raw(pack(ev))
     return edits
 
 

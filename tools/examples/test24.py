@@ -96,4 +96,38 @@ print("academy squad/staff/budgets/ERS verified on", ad["name"], "(parent:", ad[
 
 assert 'data-sub="finAcademy"' in html and 'id="teamStaffList"' in html
 
+# 4. Extra tournament fields: name, city, country, LAN/online, tier, ERS fund
+inc_t = e.api_income(save)
+t0 = inc_t["tournaments"][0]
+assert all(k in t0 for k in ("name", "city", "country", "isLan", "tier", "tierLabel", "ersFund")), t0
+e.api_save(store, save, {
+    "stamp": stamp(),
+    "tournamentEdits": {
+        str(t0["key"]): {
+            "name": "Copenhagen Major Test",
+            "city": "Copenhagen",
+            "country": "Denmark",
+            "isLan": not t0["isLan"],
+            "tier": 2,
+            "ersFund": 750,
+        }
+    }
+})
+t0_after = next(t for t in e.api_income(save)["tournaments"] if t["key"] == t0["key"])
+assert t0_after["name"] == "Copenhagen Major Test"
+assert t0_after["city"] == "Copenhagen" and t0_after["country"] == "Denmark"
+assert t0_after["isLan"] == (not t0["isLan"])
+assert t0_after["tier"] == 2 and t0_after["tierLabel"] == "Major"
+assert t0_after["ersFund"] == 750
+assert t0_after["id"] == t0["id"]  # internal ID preserved
+
+# Reject invalid tournament tier & ERS fund
+for bad in ({"tier": 99}, {"ersFund": -5}, {"country": "Atlantis"}):
+    try:
+        e.api_save(store, save, {"stamp": stamp(), "tournamentEdits": {str(t0["key"]): bad}})
+        raise AssertionError(f"expected UserError for {bad}")
+    except e.UserError:
+        pass
+print("tournament extra fields verified:", t0_after["name"], t0_after["place"], t0_after["tierLabel"], "ERS", t0_after["ersFund"])
+
 print("ALL GODPANEL FEATURE TESTS PASSED")

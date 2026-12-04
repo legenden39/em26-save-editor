@@ -399,6 +399,34 @@
     padding: 3px 7px;
     font-size: 11px;
   }
+  .tourCard {
+    background: var(--card-inner);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tourCard details {
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+    margin-top: 2px;
+  }
+  .tourCard summary {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-text);
+    user-select: none;
+  }
+  .tourDetailsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .tourDetailsGrid input, .tourDetailsGrid select { width: 100%; padding: 5px 8px; font-size: 12.5px; }
   h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.015em; line-height: 1.2; }
   .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
   .hint { color: var(--muted); margin: 0 0 14px; font-size: 13px; line-height: 1.5; }
@@ -1715,7 +1743,8 @@ async function api(path, params = {}, body) {
 const guard = fn => async (...args) => {
   try { await fn(...args); } catch (e) { status(e.message, "error"); }
 };
-const editCount = () => Object.values(edits).reduce((n, g) => n + Object.keys(g).length, 0);
+const editCount = () => Object.entries(edits).reduce((n, [k, g]) => n + (k === "tournamentEdits"
+  ? Object.values(g).reduce((m, p) => m + Object.keys(p).length, 0) : Object.keys(g).length), 0);
 const dirty = () => editCount() > 0;
 function refreshSave() {
   const n = editCount();
@@ -1724,7 +1753,7 @@ function refreshSave() {
   if (n) $("dirtyBadge").textContent = n === 1 ? "1 unsaved change" : `${n} unsaved changes`;
 }
 function clearEdits() {
-  edits = { fields: {}, stats: {}, addStats: {}, budgets: {}, club: {}, wages: {}, training: {}, rewards: {}, goalProgress: {}, rewardItems: {}, prizes: {}, gear: {}, gearBoost: {}, shopPrices: {}, maps: {}, transferPrices: {}, career: {}, teamTraining: {}, teamFields: {}, teamBudgets: {}, teamMaps: {} };
+  edits = { fields: {}, stats: {}, addStats: {}, budgets: {}, club: {}, wages: {}, training: {}, rewards: {}, goalProgress: {}, rewardItems: {}, prizes: {}, tournamentEdits: {}, gear: {}, gearBoost: {}, shopPrices: {}, maps: {}, transferPrices: {}, career: {}, teamTraining: {}, teamFields: {}, teamBudgets: {}, teamMaps: {} };
   refreshSave();
 }
 const mayLeave = () => !dirty() || confirm("You have unsaved changes. Discard them?");
@@ -2950,13 +2979,79 @@ async function openIncome() {
   $("spTier").onchange = renderAvail;
   renderAvail();
 
+  const TOUR_TIERS = [[2, "Major"], [0, "T1"], [1, "T2"], [3, "T3"], [4, "T4"]];
+  const tourCountries = data.countries || [];
+  const trackTour = (input, key, field, orig, value) => {
+    const k = String(key);
+    const same = String(value) === String(orig);
+    if (same) {
+      if (edits.tournamentEdits[k]) {
+        delete edits.tournamentEdits[k][field];
+        if (!Object.keys(edits.tournamentEdits[k]).length) delete edits.tournamentEdits[k];
+      }
+    } else {
+      (edits.tournamentEdits[k] ||= {})[field] = value;
+    }
+    input.classList.toggle("changed", !same);
+    refreshSave();
+  };
   const rows = data.tournaments.map(t => {
     const input = moneyInput("t_" + t.key, "prizes", t.key, t.value);
-    const lbl = el("label", { htmlFor: input.id, className: "tourLabel" },
-      avatarThumb("Tournaments", [t.logoKey, t.name], t.name, { size: "sm", kind: "logo" }),
-      el("span", {}, t.name + " ", el("small", { className: "sub" }, t.place)));
-    const box = el("div", {}, lbl, input);
-    box.dataset.name = (t.name + " " + t.place).toLowerCase();
+    const logoKey = t.logoKey || t.name;
+    const isCustomLogo = hasCustomAsset("Tournaments", [t.logoKey, t.name, t.id]);
+    const head = el("div", { className: "tourLabel" },
+      avatarThumb("Tournaments", [t.logoKey, t.name, t.id], t.name, { size: "md", kind: "logo" }),
+      el("div", { style: "flex:1; min-width:0" },
+        el("div", { style: "font-weight:700; font-size:13.5px; display:flex; align-items:center; gap:6px; flex-wrap:wrap" },
+          t.name,
+          el("span", { className: "tag " + (t.tier === 2 ? "warn" : t.tier === 0 ? "info" : "") }, t.tierLabel),
+          el("span", { className: "tag " + (t.isLan ? "ok" : "") }, t.isLan ? "LAN" : "Online")),
+        el("div", { className: "sub", style: "display:flex; align-items:center; gap:5px; margin-top:2px" },
+          t.country ? flagNode(t.country) : "", t.place || "Online")));
+
+    const nameIn = el("input", { type: "text", value: t.name, maxLength: 120, ariaLabel: `Name for ${t.name}` });
+    nameIn.oninput = () => trackTour(nameIn, t.key, "name", t.name, nameIn.value.trim());
+
+    const cityIn = el("input", { type: "text", value: t.city || "", maxLength: 80, ariaLabel: `City for ${t.name}` });
+    cityIn.oninput = () => trackTour(cityIn, t.key, "city", t.city || "", cityIn.value.trim());
+
+    const cOpts = ["", ...new Set([...(t.country ? [t.country] : []), ...tourCountries])];
+    const countryIn = el("select", { ariaLabel: `Country for ${t.name}` },
+      ...cOpts.map(c => el("option", { value: c, selected: c === (t.country || "") }, c || "(None / Online)")));
+    countryIn.onchange = () => trackTour(countryIn, t.key, "country", t.country || "", countryIn.value);
+
+    const lanIn = el("select", { ariaLabel: `Format for ${t.name}` },
+      el("option", { value: "1", selected: !!t.isLan }, "LAN"),
+      el("option", { value: "0", selected: !t.isLan }, "Online"));
+    lanIn.onchange = () => trackTour(lanIn, t.key, "isLan", t.isLan ? "1" : "0", lanIn.value === "1");
+
+    const tierIn = el("select", { ariaLabel: `Tier for ${t.name}` },
+      ...TOUR_TIERS.map(([v, lbl]) => el("option", { value: v, selected: v === t.tier }, lbl)));
+    tierIn.onchange = () => trackTour(tierIn, t.key, "tier", t.tier, Number(tierIn.value));
+
+    const ersIn = el("input", { type: "number", min: 0, max: 10000, step: 1, value: t.ersFund ?? 0, disabled: !t.hasErs, ariaLabel: `ERS fund for ${t.name}` });
+    ersIn.oninput = () => trackTour(ersIn, t.key, "ersFund", t.ersFund ?? 0, ersIn.value === "" ? 0 : Number(ersIn.value));
+
+    const logoRow = el("div", { className: "row", style: "margin:8px 0 0" },
+      el("button", { type: "button", className: "small", onclick: () => pickAndUploadAsset({ type: "Tournaments", key: logoKey, altKeys: [t.name, t.id].filter(Boolean), label: t.name, onDone: () => openIncome() }) },
+        isCustomLogo ? "Replace logo" : "Upload logo"),
+      isCustomLogo ? el("button", { type: "button", className: "small", onclick: guard(() => resetAssetToDefault({ type: "Tournaments", key: logoKey, altKeys: [t.name, t.id].filter(Boolean), label: t.name, onDone: () => openIncome() })) }, "Reset logo") : "");
+
+    const details = el("details", {},
+      el("summary", {}, "Edit details (name, city, country, LAN, tier, ERS)", el("span", { className: "expBadge", title: "Experimental: extra tournament fields are not yet verified in game." }, "Exp")),
+      el("div", { className: "tourDetailsGrid" },
+        el("div", { style: "grid-column: 1 / -1" }, el("label", {}, "Tournament name"), nameIn),
+        el("div", {}, el("label", {}, "City"), cityIn),
+        el("div", {}, el("label", {}, "Country"), countryIn),
+        el("div", {}, el("label", {}, "Format"), lanIn),
+        el("div", {}, el("label", {}, "Tier"), tierIn),
+        el("div", {}, el("label", {}, "ERS fund"), ersIn)),
+      logoRow);
+
+    const box = el("div", { className: "tourCard" }, head,
+      el("div", {}, el("label", { htmlFor: input.id }, "Prize pool ($)"), input),
+      details);
+    box.dataset.name = `${t.name} ${t.place} ${t.tierLabel} ${t.isLan ? "lan" : "online"}`.toLowerCase();
     box.input = input;
     box.orig = t.value;
     return box;
