@@ -86,7 +86,7 @@ def parse(b, i=0):
         i += w
         return Node("ext", (b[i], b[i + 1:i + 1 + n]), s, i + 1 + n)
     else:
-        raise FormatError(f"ukendt byte {c:#x} ved {s}")
+        raise FormatError(f"unknown byte {c:#x} at {s}")
     items = []
     for _ in range(n):
         child = parse(b, i)
@@ -140,7 +140,7 @@ def skip(b, i):
         elif c == 0xc9:
             i += 6 + uint(b, i + 1, 4)
         else:
-            raise FormatError(f"ukendt byte {c:#x} ved {i}")
+            raise FormatError(f"unknown byte {c:#x} at {i}")
     return i
 
 
@@ -153,7 +153,7 @@ def container_header(b, i):
         return _uint(b, i + 1, 2), i + 3
     if c == 0xdd:
         return _uint(b, i + 1, 4), i + 5
-    raise FormatError("forventede en liste")
+    raise FormatError("expected a list")
 
 
 # ---------------------------------------------------------------- skrivning
@@ -196,7 +196,7 @@ def pack(v):
         n = len(v)
         head = bytes([0x80 | n]) if n < 16 else b"\xde" + n.to_bytes(2, "big")
         return head + b"".join(pack(k) + pack(x) for k, x in v.items())
-    raise TypeError(f"kan ikke kode {type(v).__name__}")
+    raise TypeError(f"cannot encode {type(v).__name__}")
 
 
 def read_date(node):
@@ -218,7 +218,7 @@ def read_date(node):
 def pack_date(text):
     date = datetime.datetime.strptime(str(text), "%Y-%m-%d")
     if not 1900 <= date.year <= 2100:
-        raise ValueError("Datoen skal ligge mellem 1900 og 2100.")
+        raise ValueError("Date must be between 1900 and 2100.")
     seconds = int((date - EPOCH).total_seconds())
     if 0 <= seconds < 2 ** 32:
         return Raw(b"\xd6\xff" + seconds.to_bytes(4, "big"))
@@ -252,7 +252,7 @@ class Doc:
                     i = skip(data, i)
             top.append(i)
             if i != len(data):
-                raise FormatError("filen slutter ikke hvor ventet")
+                raise FormatError("file does not end where expected")
         self.top, self.records = top, records
         self._sections, self._records = {}, {}
 
@@ -280,7 +280,7 @@ class Doc:
 
     def section(self, s):
         if s in LAZY_SECTIONS:
-            raise ValueError("stor sektion læses post for post")
+            raise ValueError("large section must be read record by record")
         node = self._sections.get(s)
         if node is None:
             node = self._sections[s] = parse(self.data, self.top[s])
@@ -335,7 +335,7 @@ class Doc:
         spans = sorted((self.node(p).start, self.node(p).end, bytes(raw), p) for p, raw in edits.items())
         for a, b in zip(spans, spans[1:]):
             if a[1] > b[0]:
-                raise FormatError("to ændringer overlapper")
+                raise FormatError("two edits overlap")
         parts, pos = [], 0
         for start, end, raw, _ in spans:
             parts += [self.data[pos:start], raw]
@@ -351,7 +351,7 @@ class Doc:
         def moved(o):
             k = bisect.bisect_right(ends, o)
             if k < len(spans) and spans[k][0] < o:  # inde i en ændret værdi
-                raise FormatError("ændring krydser en postgrænse")
+                raise FormatError("edit crosses a record boundary")
             return o + shift[k]
 
         top = [moved(o) for o in self.top]
@@ -362,7 +362,7 @@ class Doc:
             if unit[0] in LAZY_SECTIONS:
                 s, i = unit
                 if parse(data, records[s][i]).end != records[s][i + 1]:
-                    raise FormatError("kontrol af ændret post fejlede")
+                    raise FormatError("verification of modified record failed")
             elif parse(data, top[unit[0]]).end != top[unit[0] + 1]:
-                raise FormatError("kontrol af ændret sektion fejlede")
+                raise FormatError("verification of modified section failed")
         return new

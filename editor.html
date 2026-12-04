@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="da" data-theme="cyan">
+<html lang="en" data-theme="cyan">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Save-editor – Esports Manager 2026</title>
+<title>EM26 Save Editor – Esports Manager 2026</title>
 <style>
   :root, [data-theme="cyan"] {
     --bg: #080b12;
@@ -420,7 +420,7 @@
   .stat.tier-high input[type=number] { color: var(--ok); }
   .stat.tier-mid input[type=number] { color: var(--text); }
   .stat.tier-low input[type=number] { color: var(--warn); }
-  .stat.new label::after { content: " (ny)"; color: var(--warn); font-size: 11px; font-weight: 600; }
+  .stat.new label::after { content: " (new)"; color: var(--warn); font-size: 11px; font-weight: 600; }
 
   /* Budgets */
   .budget { display: grid; grid-template-columns: 125px 1fr 150px; gap: 12px; align-items: center; margin-bottom: 12px; }
@@ -579,56 +579,56 @@
       <div class="brand">
         <div class="brandBadge">EM26</div>
         <div>
-          <div class="brandTitle">Save-editor</div>
+          <div class="brandTitle">Save Editor</div>
           <div class="brandSub">Esports Manager 2026</div>
         </div>
       </div>
-      <div class="themeBar" title="Skift farvetema">
-        <button class="swatch" data-set-theme="cyan" aria-label="Cyan tema" title="Esports Cyan"></button>
-        <button class="swatch" data-set-theme="pink" aria-label="Pink tema" title="Klub-Neon (Pink)"></button>
-        <button class="swatch" data-set-theme="emerald" aria-label="Smaragd tema" title="Taktisk Smaragd"></button>
-        <button class="swatch" data-set-theme="light" aria-label="Lyst tema" title="Dagslys"></button>
+      <div class="themeBar" title="Switch color theme">
+        <button class="swatch" data-set-theme="cyan" aria-label="Cyan theme" title="Esports Cyan"></button>
+        <button class="swatch" data-set-theme="pink" aria-label="Pink theme" title="Club Neon (Pink)"></button>
+        <button class="swatch" data-set-theme="emerald" aria-label="Emerald theme" title="Tactical Emerald"></button>
+        <button class="swatch" data-set-theme="light" aria-label="Light theme" title="Daylight"></button>
       </div>
     </div>
 
     <div class="slotBox">
-      <label for="slot">Gemt spil</label>
+      <label for="slot">Saved game</label>
       <select id="slot"></select>
     </div>
 
     <div class="navGroup">
-      <div class="navCat">Klub &amp; hold</div>
-      <button class="nav" id="goOverview"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Overblik</button>
-      <button class="nav" id="goFinances"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 18h20M12 3 3 8v2h18V8z"/></svg>Klub &amp; økonomi</button>
-      <button class="nav" id="goTraining"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Træningsplan</button>
-      <button class="nav" id="goBulk"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Hele holdet</button>
+      <div class="navCat">Club &amp; Team</div>
+      <button class="nav" id="goOverview"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Overview</button>
+      <button class="nav" id="goFinances"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 18h20M12 3 3 8v2h18V8z"/></svg>Club &amp; Finances</button>
+      <button class="nav" id="goTraining"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Training Plan</button>
+      <button class="nav" id="goBulk"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Bulk Team Edit</button>
     </div>
 
     <div class="navGroup">
-      <div class="navCat">Marked &amp; indkomst</div>
-      <button class="nav" id="goTransfers"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/><path d="M18 7l-3 3M6 17l3-3"/></svg>Transferliste</button>
-      <button class="nav" id="goIncome"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 0 1-12 0zM6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3"/></svg>Sponsorer &amp; præmier</button>
-      <button class="nav" id="goGear"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="14" width="4" height="6" rx="2"/><rect x="18" y="14" width="4" height="6" rx="2"/></svg>Udstyr &amp; butik</button>
+      <div class="navCat">Market &amp; Income</div>
+      <button class="nav" id="goTransfers"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/><path d="M18 7l-3 3M6 17l3-3"/></svg>Transfer List</button>
+      <button class="nav" id="goIncome"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 0 1-12 0zM6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3"/></svg>Sponsors &amp; Prizes</button>
+      <button class="nav" id="goGear"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="14" width="4" height="6" rx="2"/><rect x="18" y="14" width="4" height="6" rx="2"/></svg>Gear &amp; Shop</button>
     </div>
 
     <div class="navGroup">
-      <div class="navCat">Opret &amp; system</div>
-      <button class="nav" id="goCreate"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>Ny spiller</button>
-      <button class="nav" id="goStaff"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5"/></svg>Ny staff</button>
+      <div class="navCat">Create &amp; System</div>
+      <button class="nav" id="goCreate"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>New Player</button>
+      <button class="nav" id="goStaff"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5"/></svg>New Staff</button>
       <button class="nav" id="goAchievements"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>Achievements</button>
       <button class="nav" id="goBackups"><svg viewBox="0 0 24 24"><path d="M4 7a8 8 0 1 1-1 7"/><path d="M4 3v4h4M12 8v5l3 2"/></svg>Backups</button>
       <button class="nav" id="goFolder"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Settings</button>
     </div>
 
     <div class="rosterBox">
-      <div class="navCat" style="margin-top:0">Hurtig valg af person</div>
-      <select id="scope" aria-label="Vis persongruppe">
-        <option value="team">Mit hold</option>
-        <option value="free">Frie spillere (bedste først)</option>
-        <option value="freestaff">Fri staff</option>
-        <option value="all">Alle</option>
+      <div class="navCat" style="margin-top:0">Quick Person Picker</div>
+      <select id="scope" aria-label="Show person group">
+        <option value="team">My Team</option>
+        <option value="free">Free Agents (highest first)</option>
+        <option value="freestaff">Free Staff</option>
+        <option value="all">All</option>
       </select>
-      <input id="search" placeholder="Søg efter navn…" aria-label="Søg efter navn">
+      <input id="search" placeholder="Search by name…" aria-label="Search by name">
       <div id="lists"></div>
     </div>
   </aside>
@@ -639,7 +639,7 @@
     <div class="pageHead">
       <div class="avatar" id="pageAvatar" hidden></div>
       <div>
-        <h1 id="title">Indlæser…</h1>
+        <h1 id="title">Loading…</h1>
         <div class="sub" id="subtitle"></div>
       </div>
     </div>
@@ -650,101 +650,101 @@
       <div class="panel accent" id="signPanel" hidden>
         <p class="hint" id="signText"></p>
         <div class="row" id="signForm" style="margin-bottom:0">
-          <label for="signEnd" style="margin:0">Kontrakt til</label>
+          <label for="signEnd" style="margin:0">Contract until</label>
           <input id="signEnd" type="date">
-          <label for="signWage" style="margin:0">Løn pr. måned ($)</label>
+          <label for="signWage" style="margin:0">Monthly wage ($)</label>
           <input id="signWage" type="number" min="0" step="100" value="3000" style="width:120px">
-          <button class="primary" id="signButton">Hent til mit hold</button>
+          <button class="primary" id="signButton">Sign to my team</button>
         </div>
       </div>
       <div class="tabs" id="tabs">
         <button data-tab="stats" class="on">Attributes</button>
-        <button data-tab="contract">Kontrakt &amp; skifte</button>
-        <button data-tab="profile">Profil</button>
-        <button data-tab="training" id="trainingTab">Træning</button>
+        <button data-tab="contract">Contract &amp; Transfer</button>
+        <button data-tab="profile">Profile</button>
+        <button data-tab="training" id="trainingTab">Training</button>
       </div>
       <div id="stats">
         <div class="panel subtle">
           <div class="row" style="margin:0">
-            <label for="allValue" style="margin:0">Sæt alle stats til</label>
+            <label for="allValue" style="margin:0">Set all stats to</label>
             <input id="allValue" type="number" min="1" max="20" step="0.1" value="20" style="width:84px">
-            <button id="allApply" type="button">Udfyld</button>
-            <button id="copyAllStats" type="button">Kopiér alle</button>
-            <button id="pasteAllStats" type="button" disabled>Indsæt alle</button>
+            <button id="allApply" type="button">Apply</button>
+            <button id="copyAllStats" type="button">Copy all</button>
+            <button id="pasteAllStats" type="button" disabled>Paste all</button>
             <span style="flex:1"></span>
-            <label for="addSelect" style="margin:0">Tilføj stat</label>
+            <label for="addSelect" style="margin:0">Add stat</label>
             <select id="addSelect"></select>
-            <button id="addButton" type="button">Tilføj</button>
+            <button id="addButton" type="button">Add</button>
           </div>
         </div>
         <div class="columns" id="statColumns"></div>
       </div>
       <div id="contract" hidden>
         <div class="panel">
-          <h3 class="section" style="margin-top:0">Kontrakt</h3>
+          <h3 class="section" style="margin-top:0">Contract</h3>
           <div class="grid" id="contractGrid"></div>
         </div>
         <div class="panel" id="flagsBox" hidden>
-          <h3 class="section" style="margin-top:0">Transferønske, lønkrav &amp; pension</h3>
+          <h3 class="section" style="margin-top:0">Transfer Requests, Wage Demands &amp; Retirement</h3>
           <div id="flagsList"></div>
         </div>
         <div class="panel" id="moveBox" hidden>
-          <h3 class="section" style="margin-top:0">Flyt til et andet hold</h3>
-          <p class="hint">Flyt personen direkte til et valgfrit hold i spillet med ny kontrakt.</p>
+          <h3 class="section" style="margin-top:0">Move to Another Team</h3>
+          <p class="hint">Move this person directly to any team in the game with a new contract.</p>
           <div class="row" style="margin-bottom:0">
-            <input id="moveSearch" placeholder="Søg efter hold…" aria-label="Søg målhold" style="width:170px">
-            <select id="moveTeam" aria-label="Vælg målhold" style="min-width:210px"></select>
-            <input id="moveEnd" type="date" aria-label="Kontrakt slut">
-            <input id="moveWage" type="number" min="0" step="100" value="3000" style="width:120px" aria-label="Løn pr. måned ($)">
-            <button id="moveButton" type="button">Flyt til hold</button>
+            <input id="moveSearch" placeholder="Search for team…" aria-label="Search target team" style="width:170px">
+            <select id="moveTeam" aria-label="Select target team" style="min-width:210px"></select>
+            <input id="moveEnd" type="date" aria-label="Contract end">
+            <input id="moveWage" type="number" min="0" step="100" value="3000" style="width:120px" aria-label="Monthly wage ($)">
+            <button id="moveButton" type="button">Move to team</button>
           </div>
         </div>
         <div class="panel" id="releaseBox" hidden>
           <p class="hint" id="releaseText"></p>
-          <button id="releaseButton" class="danger">Gør fri agent</button>
+          <button id="releaseButton" class="danger">Release to Free Agents</button>
         </div>
       </div>
       <div id="profile" hidden>
         <div class="panel grid" id="profileGrid"></div>
-        <p class="hint">Et nyt kaldenavn skiftes automatisk alle de steder i det gemte spil, hvor personen omtales ved det.</p>
+        <p class="hint">A new nickname is automatically updated everywhere in the save file where this person is referenced.</p>
       </div>
       <div id="training" hidden>
-        <p class="hint">Hvilke attributter spilleren træner hos hver træner, som på Training-skærmen i spillet.</p>
+        <p class="hint">Which attributes this player trains with each trainer, matching the Training screen in game.</p>
         <div class="columns" id="trainingGrid"></div>
       </div>
     </div>
 
-    <!-- KLUB & ØKONOMI -->
+    <!-- CLUB & FINANCES -->
     <div id="financesView" hidden>
       <div class="kpiGrid" id="clubKpis"></div>
       <div class="tabs" id="finTabs">
-        <button data-sub="finEconomy" class="on">Økonomi &amp; løn</button>
-        <button data-sub="finClub">Klub &amp; startopstilling</button>
-        <button data-sub="finMaps">Kort &amp; map pool</button>
-        <button data-sub="finCareer">Karriereindstillinger</button>
+        <button data-sub="finEconomy" class="on">Finances &amp; Wages</button>
+        <button data-sub="finClub">Club &amp; Lineup</button>
+        <button data-sub="finMaps">Maps &amp; Map Pool</button>
+        <button data-sub="finCareer">Career Settings</button>
       </div>
 
       <div id="finEconomy">
         <div class="panel accent">
           <div class="row" style="margin:0; align-items:end">
-            <div><label for="total">Klubbens penge i alt ($)</label><input id="total" class="total" type="number" min="0" step="1000"></div>
-            <div><label for="pot">Forskellen lægges i / trækkes fra</label><select id="pot"></select></div>
+            <div><label for="total">Total club funds ($)</label><input id="total" class="total" type="number" min="0" step="1000"></div>
+            <div><label for="pot">Add/subtract difference in</label><select id="pot"></select></div>
           </div>
-          <p class="hint" style="margin:10px 0 0">Klubbens penge er de 5 budgetter herunder lagt sammen. Retter du totalen, justeres det valgte budget automatisk.</p>
+          <p class="hint" style="margin:10px 0 0">Club funds are the sum of the 5 budgets below. Editing the total automatically adjusts the selected budget.</p>
         </div>
         <div class="panel" id="budgets"></div>
         <div class="panel">
           <div class="groupHead">
-            <h3 class="section" style="margin:0">Lønninger pr. måned</h3>
+            <h3 class="section" style="margin:0">Monthly Wages</h3>
             <span class="tag info" id="wageTotal"></span>
           </div>
           <div class="grid" id="wageGrid"></div>
         </div>
         <div class="panel" id="postingsPanel">
-          <h3 class="section" style="margin-top:0">Seneste regnskabsposteringer</h3>
+          <h3 class="section" style="margin-top:0">Recent Financial Ledger</h3>
           <div class="tableWrap">
             <table class="list">
-              <thead><tr><th>Dato</th><th>Type</th><th>Beskrivelse</th><th>Beløb ($)</th></tr></thead>
+              <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount ($)</th></tr></thead>
               <tbody id="postingsBody"></tbody>
             </table>
           </div>
@@ -753,71 +753,71 @@
 
       <div id="finClub" hidden>
         <div class="panel">
-          <h3 class="section" style="margin-top:0">Kluboplysninger, PR, ERS &amp; veto-kort</h3>
+          <h3 class="section" style="margin-top:0">Club Details, PR, ERS &amp; Veto Maps</h3>
           <div class="grid" id="clubGrid"></div>
-          <p class="hint" style="margin:12px 0 0">PR-rating (0–100) er klubbens omdømme. ERS-point bruges på verdensranglisten (spillet kan genberegne dem efter næste kamp/opdatering).</p>
+          <p class="hint" style="margin:12px 0 0">PR Rating (0–100) is your club's reputation. ERS points are used for the world ranking (the game may recalculate them after the next match/update).</p>
         </div>
         <div class="panel">
-          <h3 class="section" style="margin-top:0">Startopstilling &amp; bænk</h3>
-          <p class="hint">Vælg hvilke 5 spillere der starter. Spillere i startopstillingen får nulstillet bænk-tid.</p>
+          <h3 class="section" style="margin-top:0">Starting Lineup &amp; Bench</h3>
+          <p class="hint">Choose which 5 players start. Players moved to the starting lineup have their bench time cleared.</p>
           <div id="lineupList"></div>
           <div class="row" style="margin:12px 0 0">
             <span class="sub" id="lineupCount" style="margin:0"></span>
-            <button id="lineupSave" type="button" class="primary" disabled>Gem startopstilling</button>
+            <button id="lineupSave" type="button" class="primary" disabled>Save Lineup</button>
           </div>
         </div>
       </div>
 
       <div id="finMaps" hidden>
         <div class="panel">
-          <h3 class="section" style="margin-top:0">Holdets kortkendskab (0–100)</h3>
+          <h3 class="section" style="margin-top:0">Team Map Training (0–100)</h3>
           <div class="row">
-            <label for="mapAll" style="margin:0">Sæt alle kort til</label>
+            <label for="mapAll" style="margin:0">Set all maps to</label>
             <input id="mapAll" type="number" min="0" max="100" value="100" style="width:90px">
-            <button id="mapApply" type="button">Udfyld</button>
+            <button id="mapApply" type="button">Apply</button>
           </div>
           <div class="grid" id="mapGrid"></div>
         </div>
         <div class="panel" id="mapPoolPanel">
-          <h3 class="section" style="margin-top:0">Spillets aktive Map Pool (7 kort)</h3>
-          <p class="hint">Vælg hvilke 7 kort der er i spillets aktive turnerings-map-pool (f.eks. få Overpass eller Train med).</p>
+          <h3 class="section" style="margin-top:0">Active Map Pool (7 Maps)</h3>
+          <p class="hint">Choose which 7 maps are in the game's active tournament map pool (e.g. bring Overpass or Train back).</p>
           <div class="mapPoolGrid" id="mapPoolGrid"></div>
           <div class="row" style="margin:14px 0 0">
             <span class="sub" id="mapPoolCount" style="margin:0"></span>
-            <button id="mapPoolSave" type="button" class="primary" disabled>Gem map pool</button>
+            <button id="mapPoolSave" type="button" class="primary" disabled>Save Map Pool</button>
           </div>
         </div>
       </div>
 
       <div id="finCareer" hidden>
         <div class="panel">
-          <h3 class="section" style="margin-top:0">Karriereindstillinger</h3>
-          <p class="hint">Ændr karrierens regler og ventetider direkte i det gemte spil.</p>
+          <h3 class="section" style="margin-top:0">Career Settings</h3>
+          <p class="hint">Modify career rules, cooldowns and safety resets directly in the save file.</p>
           <div class="grid" id="careerGrid"></div>
         </div>
       </div>
     </div>
 
-    <!-- SPONSORER & PRÆMIER -->
+    <!-- SPONSORS & PRIZES -->
     <div id="incomeView" hidden>
       <div class="tabs" id="incTabs">
-        <button data-sub="incMine" class="on">Dine sponsorer</button>
-        <button data-sub="incShop">Tegn ny sponsor</button>
-        <button data-sub="incTours">Turneringspræmier</button>
+        <button data-sub="incMine" class="on">My Sponsors</button>
+        <button data-sub="incShop">Sign New Sponsor</button>
+        <button data-sub="incTours">Tournament Prizes</button>
       </div>
 
       <div id="incMine">
-        <p class="hint">Ret pengebelønning, skift udstyrsbelønning (f.eks. til 5★), sæt fremgangen tæt på målet ("Mål − 1"), eller opsig en sponsor for at tegne en stærkere.</p>
+        <p class="hint">Edit money rewards, upgrade item rewards (e.g. to 5★), set progress close to completion ("Target − 1"), or drop a sponsor to sign a stronger one.</p>
         <div id="sponsorList"></div>
       </div>
 
       <div id="incShop" hidden>
         <div class="panel">
           <div class="row">
-            <input id="spSearch" placeholder="Søg efter sponsor eller type…" aria-label="Søg efter sponsor" style="flex:1; min-width:180px">
+            <input id="spSearch" placeholder="Search sponsor or type…" aria-label="Search sponsors" style="flex:1; min-width:180px">
             <select id="spTier" aria-label="Tier">
-              <option value="all">Alle tiers</option>
-              <option value="4" selected>Tier 4 (størst)</option>
+              <option value="all">All tiers</option>
+              <option value="4" selected>Tier 4 (highest)</option>
               <option value="3">Tier 3</option>
               <option value="2">Tier 2</option>
               <option value="1">Tier 1</option>
@@ -827,7 +827,7 @@
           </div>
           <div class="tableWrap">
             <table class="list">
-              <thead><tr><th>Sponsor</th><th>Tier</th><th>Type</th><th>Mål</th><th>Penge i alt ($)</th><th>Udstyr</th><th></th></tr></thead>
+              <thead><tr><th>Sponsor</th><th>Tier</th><th>Type</th><th>Objectives</th><th>Total Money ($)</th><th>Gear</th><th></th></tr></thead>
               <tbody id="spBody"></tbody>
             </table>
           </div>
@@ -837,34 +837,34 @@
       <div id="incTours" hidden>
         <div class="panel">
           <div class="row">
-            <input id="tourSearch" placeholder="Søg efter turnering eller land…" aria-label="Søg efter turnering" style="flex:1; min-width:200px">
-            <label for="tourPercent" style="margin:0">Sæt viste præmier til</label>
+            <input id="tourSearch" placeholder="Search tournament or country…" aria-label="Search tournaments" style="flex:1; min-width:200px">
+            <label for="tourPercent" style="margin:0">Set visible prize pools to</label>
             <input id="tourPercent" type="number" min="0" max="10000" value="200" style="width:86px"> %
-            <button id="tourApply" type="button">af nu</button>
+            <button id="tourApply" type="button">of current</button>
           </div>
           <div class="grid" id="tourGrid"></div>
         </div>
       </div>
     </div>
 
-    <!-- UDSTYR & BUTIK -->
+    <!-- GEAR & SHOP -->
     <div id="gearView" hidden>
       <div class="tabs" id="gearTabs">
-        <button data-sub="gearEquip" class="on">Udstyr i brug &amp; bonusser</button>
-        <button data-sub="gearShop">Priser i butikken</button>
+        <button data-sub="gearEquip" class="on">Equipped Gear &amp; Bonuses</button>
+        <button data-sub="gearShop">Shop Prices</button>
       </div>
 
       <div id="gearEquip">
         <div class="panel accent">
           <div class="row" style="margin-bottom:10px">
-            <button id="gearBest" type="button" class="primary">Vælg det bedste på alle pladser</button>
-            <button id="gearStockBest" type="button">Læg top-udstyr i lageret gratis</button>
+            <button id="gearBest" type="button" class="primary">Equip best in all slots</button>
+            <button id="gearStockBest" type="button">Add top gear to inventory for free</button>
           </div>
           <div id="gearTotals" class="chipBar"></div>
           <div class="row" style="margin-top:10px; align-items:flex-end">
-            <div><label for="gearBoost">Forstærk bonusser på udstyr i brug (×1–5)</label>
+            <div><label for="gearBoost">Boost equipped gear bonuses (×1–5)</label>
               <input id="gearBoost" type="number" min="1" max="5" step="0.1" value="1" style="width:110px"></div>
-            <small class="sub">Ganger stat-bonusserne på det udstyr, du bruger nu (også kopien i lageret). Butikken ændres ikke. Vælg udstyr og gem først.</small>
+            <small class="sub">Multiplies stat bonuses on your currently equipped gear (and its copy in owned inventory). The shop catalogue is untouched. Select and save gear first.</small>
           </div>
         </div>
         <div class="panel">
@@ -875,64 +875,64 @@
       <div id="gearShop" hidden>
         <div class="panel">
           <div class="row">
-            <input id="shopSearch" placeholder="Søg efter ting, mærke eller plads…" aria-label="Søg i butikken" style="flex:1; min-width:200px">
-            <label for="shopPercent" style="margin:0">Sæt de viste priser til</label>
+            <input id="shopSearch" placeholder="Search item, brand or slot…" aria-label="Search shop" style="flex:1; min-width:200px">
+            <label for="shopPercent" style="margin:0">Set visible prices to</label>
             <input id="shopPercent" type="number" min="0" max="1000" value="0" style="width:80px"> %
-            <button id="shopApply" type="button">af nu</button>
+            <button id="shopApply" type="button">of current</button>
           </div>
           <div class="grid" id="shopGrid"></div>
         </div>
       </div>
     </div>
 
-    <!-- TRANSFERLISTE -->
+    <!-- TRANSFER LIST -->
     <div id="transfersView" hidden>
       <div class="panel accent">
-        <h3 class="section" style="margin-top:0">Sæt en spiller på transferlisten</h3>
+        <h3 class="section" style="margin-top:0">Add a Player to the Transfer List</h3>
         <div class="row" style="margin:0">
-          <input id="trAddSearch" placeholder="Søg efter spiller…" aria-label="Søg spiller til transferliste" style="width:190px">
-          <select id="trAddSelect" aria-label="Vælg spiller" style="min-width:220px"></select>
-          <select id="trAddLoan" aria-label="Salg eller leje">
-            <option value="0">Til salg</option>
-            <option value="1">Til leje</option>
+          <input id="trAddSearch" placeholder="Search for player…" aria-label="Search player to list" style="width:190px">
+          <select id="trAddSelect" aria-label="Select player" style="min-width:220px"></select>
+          <select id="trAddLoan" aria-label="Sale or loan">
+            <option value="0">For sale</option>
+            <option value="1">For loan</option>
           </select>
-          <input id="trAddPrice" type="number" min="0" step="1000" value="10000" style="width:130px" aria-label="Pris ($)">
-          <button id="trAddBtn" type="button" class="primary">Sæt på listen</button>
+          <input id="trAddPrice" type="number" min="0" step="1000" value="10000" style="width:130px" aria-label="Price ($)">
+          <button id="trAddBtn" type="button" class="primary">Add to list</button>
         </div>
       </div>
       <div class="panel">
         <div class="row">
-          <input id="trSearch" placeholder="Søg efter spiller eller hold…" aria-label="Søg på transferlisten" style="flex:1; min-width:180px">
+          <input id="trSearch" placeholder="Search player or team…" aria-label="Search transfer list" style="flex:1; min-width:180px">
           <select id="trType" aria-label="Type">
-            <option value="all">Salg og leje</option>
-            <option value="sale">Kun salg</option>
-            <option value="loan">Kun leje</option>
+            <option value="all">Sale and loan</option>
+            <option value="sale">Sale only</option>
+            <option value="loan">Loan only</option>
           </select>
-          <select id="trSort" aria-label="Sortér">
-            <option value="price_desc">Pris: høj til lav</option>
-            <option value="price_asc">Pris: lav til høj</option>
-            <option value="rating_desc">Omdømme: høj til lav</option>
-            <option value="nick_asc">Navn: A-Å</option>
+          <select id="trSort" aria-label="Sort">
+            <option value="price_desc">Price: high to low</option>
+            <option value="price_asc">Price: low to high</option>
+            <option value="rating_desc">Reputation: high to low</option>
+            <option value="nick_asc">Name: A–Z</option>
           </select>
         </div>
         <div class="row">
-          <label for="trPercent" style="margin:0">Sæt de viste priser til</label>
+          <label for="trPercent" style="margin:0">Set visible prices to</label>
           <input id="trPercent" type="number" min="0" max="1000" value="10" style="width:80px"> %
-          <button id="trApply" type="button">af nu</button>
+          <button id="trApply" type="button">of current</button>
           <span class="sub" id="trCount" style="margin:0 0 0 auto"></span>
         </div>
         <div class="tableWrap">
           <table class="list">
-            <thead><tr><th>Spiller</th><th>Hold</th><th>Rolle</th><th>Omdømme</th><th>Type</th><th>På liste fra</th><th>Pris ($)</th><th></th></tr></thead>
+            <thead><tr><th>Player</th><th>Team</th><th>Role</th><th>Reputation</th><th>Type</th><th>Listed since</th><th>Price ($)</th><th></th></tr></thead>
             <tbody id="trBody"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- TRÆNINGSPLAN -->
+    <!-- TRAINING PLAN -->
     <div id="trainingView" hidden>
-      <p class="hint">Samlet træningsplan for alle spillere på dit hold. Ret fokus for flere spillere på én gang, og tryk Gem ændringer.</p>
+      <p class="hint">Team-wide training matrix for all players on your squad. Edit focus for multiple players at once, then click Save Changes.</p>
       <div class="panel">
         <div class="tableWrap">
           <table class="list">
@@ -943,32 +943,32 @@
       </div>
     </div>
 
-    <!-- REDIGÉR HOLD -->
+    <!-- EDIT TEAM -->
     <div id="teamView" hidden>
       <div class="row" style="margin-bottom:12px">
-        <button id="teamBack" type="button">← Tilbage til Overblik</button>
+        <button id="teamBack" type="button">← Back to Overview</button>
       </div>
       <div class="tabs" id="teamTabs">
-        <button data-sub="teamInfo" class="on">Hold &amp; budgetter</button>
-        <button data-sub="teamMapsTab">Kortkendskab</button>
-        <button data-sub="teamSquadTab">Startopstilling &amp; trup</button>
+        <button data-sub="teamInfo" class="on">Team &amp; Budgets</button>
+        <button data-sub="teamMapsTab">Map Training</button>
+        <button data-sub="teamSquadTab">Lineup &amp; Squad</button>
       </div>
       <div id="teamInfo">
         <div class="panel">
-          <h3 class="section" style="margin-top:0">Holdoplysninger</h3>
+          <h3 class="section" style="margin-top:0">Team Details</h3>
           <div class="grid" id="teamFieldsGrid"></div>
         </div>
         <div class="panel">
-          <h3 class="section" style="margin-top:0">Holdets budgetter</h3>
+          <h3 class="section" style="margin-top:0">Team Budgets</h3>
           <div class="grid" id="teamBudgetsGrid"></div>
         </div>
       </div>
       <div id="teamMapsTab" hidden>
         <div class="panel">
           <div class="row">
-            <label for="teamMapAll" style="margin:0">Sæt alle kort til</label>
+            <label for="teamMapAll" style="margin:0">Set all maps to</label>
             <input id="teamMapAll" type="number" min="0" max="100" value="100" style="width:90px">
-            <button id="teamMapApply" type="button">Udfyld</button>
+            <button id="teamMapApply" type="button">Apply</button>
           </div>
           <div class="grid" id="teamMapsGrid"></div>
         </div>
@@ -978,7 +978,7 @@
           <div id="teamLineupList"></div>
           <div class="row" style="margin:12px 0 0">
             <span class="sub" id="teamLineupCount" style="margin:0"></span>
-            <button id="teamLineupSave" type="button" class="primary" disabled>Gem startopstilling</button>
+            <button id="teamLineupSave" type="button" class="primary" disabled>Save Lineup</button>
           </div>
         </div>
       </div>
@@ -986,50 +986,50 @@
 
     <!-- ACHIEVEMENTS -->
     <div id="achievementsView" hidden>
-      <p class="hint">Fremgang for spillets Steam-achievements. Nogle (som Financial Cushion) opdateres automatisk fra klubbens tal. Brug "Mål − 1", hvis Steam udløser ved næste handling i spillet.</p>
+      <p class="hint">Progress for Steam achievements in this save. Some (such as Financial Cushion) update automatically from club funds. Use "Target − 1" if Steam unlocks on the next in-game action.</p>
       <div class="panel">
         <div class="tableWrap">
           <table class="list">
-            <thead><tr><th>Achievement</th><th>Status</th><th>Fremgang</th><th>Mål</th><th>Hurtigvalg</th></tr></thead>
+            <thead><tr><th>Achievement</th><th>Status</th><th>Progress</th><th>Target</th><th>Quick Set</th></tr></thead>
             <tbody id="achBody"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- OVERBLIK -->
+    <!-- OVERVIEW -->
     <div id="overviewView" hidden>
       <div class="tabs" id="ovTabs">
-        <button data-ov="players" class="on">Spillere</button>
-        <button data-ov="teams">Hold</button>
+        <button data-ov="players" class="on">Players</button>
+        <button data-ov="teams">Teams</button>
         <button data-ov="staff">Staff</button>
       </div>
       <div class="panel">
         <div class="row" id="ovFilters">
-          <input id="ovSearch" placeholder="Søg efter navn, hold eller land…" aria-label="Søg i overblik" style="flex:1; min-width:200px">
-          <select id="ovPlayerFilter" aria-label="Spillerfilter">
-            <option value="all">Alle spillere</option>
-            <option value="free">Frie agenter</option>
-            <option value="signed">På hold</option>
-            <option value="mine">Mit hold</option>
-            <option value="transfer">Har transferønske</option>
-            <option value="locked">Transferlåst</option>
-            <option value="injured">Skadet / syg / ferie</option>
-            <option value="willRetire">Varslet pension</option>
-            <option value="retired">Pensioneret</option>
+          <input id="ovSearch" placeholder="Search name, team or country…" aria-label="Search overview" style="flex:1; min-width:200px">
+          <select id="ovPlayerFilter" aria-label="Player filter">
+            <option value="all">All players</option>
+            <option value="free">Free agents</option>
+            <option value="signed">Signed</option>
+            <option value="mine">My team</option>
+            <option value="transfer">Wants transfer</option>
+            <option value="locked">Transfer locked</option>
+            <option value="injured">Injured / Sick / Vacation</option>
+            <option value="willRetire">Planning retirement</option>
+            <option value="retired">Retired</option>
           </select>
-          <select id="ovPlayerRole" aria-label="Rollefilter">
-            <option value="all">Alle roller</option>
+          <select id="ovPlayerRole" aria-label="Role filter">
+            <option value="all">All roles</option>
             <option value="AWPer">AWPer</option>
             <option value="Rifler">Rifler</option>
-            <option value="IGL">Kun IGL</option>
+            <option value="IGL">IGL only</option>
           </select>
-          <select id="ovStaffFilter" aria-label="Staff-status" hidden>
-            <option value="all">Al staff</option>
-            <option value="free">Kun fri staff</option>
-            <option value="mine">Mit hold</option>
+          <select id="ovStaffFilter" aria-label="Staff status" hidden>
+            <option value="all">All staff</option>
+            <option value="free">Free staff only</option>
+            <option value="mine">My team</option>
           </select>
-          <select id="ovStaffRole" aria-label="Staff-rolle" hidden></select>
+          <select id="ovStaffRole" aria-label="Staff role" hidden></select>
           <span class="sub" id="ovCount" style="margin:0 0 0 auto"></span>
         </div>
         <div class="tableWrap">
@@ -1038,75 +1038,75 @@
             <tbody id="ovBody"></tbody>
           </table>
         </div>
-        <div style="margin-top:12px"><button id="ovMore" type="button" hidden>Vis 100 flere</button></div>
+        <div style="margin-top:12px"><button id="ovMore" type="button" hidden>Show 100 more</button></div>
       </div>
     </div>
 
-    <!-- HELE HOLDET -->
+    <!-- BULK TEAM EDIT -->
     <div id="bulkView" hidden>
-      <p class="hint">Ret alle på dit hold på én gang. Felter, du lader stå på "uændret", bliver ikke rørt.</p>
+      <p class="hint">Edit everyone on your team at once. Fields left as "unchanged" will not be touched.</p>
       <div class="panel">
         <div class="grid">
-          <div><label for="bScope">Hvem</label><select id="bScope">
-            <option value="players">Alle spillere</option><option value="staff">Al staff</option><option value="all">Alle</option></select></div>
-          <div><label for="bStats">Sæt alle stats til (1–20)</label><input id="bStats" type="number" min="1" max="20" step="0.1" placeholder="uændret"></div>
-          <div><label for="bMood">Humør</label><select id="bMood"></select></div>
+          <div><label for="bScope">Apply to</label><select id="bScope">
+            <option value="players">All players</option><option value="staff">All staff</option><option value="all">Everyone</option></select></div>
+          <div><label for="bStats">Set all stats to (1–20)</label><input id="bStats" type="number" min="1" max="20" step="0.1" placeholder="unchanged"></div>
+          <div><label for="bMood">Mood</label><select id="bMood"></select></div>
           <div><label for="bStatus">Status</label><select id="bStatus"></select></div>
-          <div><label for="bTitle">Ry (kun spillere)</label><select id="bTitle"></select></div>
-          <div><label for="bEnd">Forlæng kontrakter til</label><input id="bEnd" type="date"></div>
-          <div><label for="bWage">Løn pr. måned ($)</label><input id="bWage" type="number" min="0" step="100" placeholder="uændret"></div>
-          <div><label for="bPotential">Potentiale / loft (%) (kun spillere)</label><input id="bPotential" type="number" min="10" max="100" step="1" placeholder="uændret"></div>
+          <div><label for="bTitle">Reputation Title (players only)</label><select id="bTitle"></select></div>
+          <div><label for="bEnd">Extend contracts until</label><input id="bEnd" type="date"></div>
+          <div><label for="bWage">Monthly wage ($)</label><input id="bWage" type="number" min="0" step="100" placeholder="unchanged"></div>
+          <div><label for="bPotential">Potential / Ceiling (%) (players only)</label><input id="bPotential" type="number" min="10" max="100" step="1" placeholder="unchanged"></div>
         </div>
         <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px">
           <label style="color:var(--text); margin:0"><input type="checkbox" id="bMissing" style="width:auto; margin-right:8px">
-            Tilføj også de stats, som rollen bruger, men personen mangler</label>
+            Also add missing stats used by each person's role</label>
           <label style="color:var(--text); margin:0"><input type="checkbox" id="bClearFlags" style="width:auto; margin-right:8px">
-            Fjern også transferønsker, lønkrav, transferlås og pensionsplaner (kun spillere)</label>
+            Also clear transfer requests, wage demands, transfer lock and retirement plans (players only)</label>
         </div>
-        <div style="margin-top:16px"><button class="primary" id="bulkButton">Ret hele holdet</button></div>
+        <div style="margin-top:16px"><button class="primary" id="bulkButton">Apply to Team</button></div>
       </div>
     </div>
 
-    <!-- NY SPILLER -->
+    <!-- NEW PLAYER -->
     <div id="createView" hidden>
-      <p class="hint">Editoren tager en ukendt fri spiller uden rigtigt navn, giver vedkommende dine oplysninger og henter spilleren direkte til dit hold.</p>
+      <p class="hint">Takes an unnamed blank free-agent player, applies your details and signs them directly to your team.</p>
       <div class="panel">
         <div class="grid">
-          <div><label for="cNick">Kaldenavn *</label><input id="cNick" maxlength="30"></div>
-          <div><label for="cFirst">Fornavn</label><input id="cFirst"></div>
-          <div><label for="cLast">Efternavn</label><input id="cLast"></div>
-          <div><label for="cBirth">Fødselsdato</label><input id="cBirth" type="date"></div>
-          <div><label for="cRole">Rolle</label><select id="cRole"><option value="2">Rifler</option><option value="1">AWPer</option></select></div>
-          <div><label for="cRole2">Rolle 2</label><select id="cRole2"><option value="0">None</option><option value="1">Support</option><option value="2">Lurker</option><option value="8">Sniper</option></select></div>
-          <div><label for="cEnd">Kontrakt til</label><input id="cEnd" type="date"></div>
-          <div><label for="cWage">Løn pr. måned ($)</label><input id="cWage" type="number" min="0" step="100" value="3000"></div>
-          <div><label for="cStats">Alle stats (1–20)</label><input id="cStats" type="number" min="1" max="20" step="0.1" placeholder="behold spillerens"></div>
+          <div><label for="cNick">Nickname *</label><input id="cNick" maxlength="30"></div>
+          <div><label for="cFirst">First Name</label><input id="cFirst"></div>
+          <div><label for="cLast">Last Name</label><input id="cLast"></div>
+          <div><label for="cBirth">Birth Date</label><input id="cBirth" type="date"></div>
+          <div><label for="cRole">Role</label><select id="cRole"><option value="2">Rifler</option><option value="1">AWPer</option></select></div>
+          <div><label for="cRole2">Secondary Role</label><select id="cRole2"><option value="0">None</option><option value="1">Support</option><option value="2">Lurker</option><option value="8">Sniper</option></select></div>
+          <div><label for="cEnd">Contract until</label><input id="cEnd" type="date"></div>
+          <div><label for="cWage">Monthly wage ($)</label><input id="cWage" type="number" min="0" step="100" value="3000"></div>
+          <div><label for="cStats">All stats (1–20)</label><input id="cStats" type="number" min="1" max="20" step="0.1" placeholder="keep existing"></div>
         </div>
-        <div style="margin-top:16px"><button class="primary" id="createButton">Opret spiller</button></div>
+        <div style="margin-top:16px"><button class="primary" id="createButton">Create Player</button></div>
       </div>
     </div>
 
-    <!-- NY STAFF -->
+    <!-- NEW STAFF -->
     <div id="staffView" hidden>
-      <p class="hint">Editoren tager en fri person i den valgte rolle og henter personen direkte til dit hold. Roller, du allerede har, kan ikke vælges.</p>
+      <p class="hint">Takes a free agent in the selected role and signs them directly to your team. Roles you already have cannot be selected.</p>
       <div class="panel">
         <div class="grid">
-          <div><label for="sRole">Rolle *</label><select id="sRole"></select></div>
-          <div><label for="sFirst">Fornavn *</label><input id="sFirst"></div>
-          <div><label for="sLast">Efternavn</label><input id="sLast"></div>
-          <div><label for="sNick">Navn i spillet (valgfrit)</label><input id="sNick" maxlength="30" placeholder="Fornavn og efternavn"></div>
-          <div><label for="sBirth">Fødselsdato</label><input id="sBirth" type="date"></div>
-          <div><label for="sEnd">Kontrakt til</label><input id="sEnd" type="date"></div>
-          <div><label for="sWage">Løn pr. måned ($)</label><input id="sWage" type="number" min="0" step="100" value="3000"></div>
-          <div><label for="sStats">Alle stats (1–20)</label><input id="sStats" type="number" min="1" max="20" step="0.1" placeholder="behold personens"></div>
+          <div><label for="sRole">Role *</label><select id="sRole"></select></div>
+          <div><label for="sFirst">First Name *</label><input id="sFirst"></div>
+          <div><label for="sLast">Last Name</label><input id="sLast"></div>
+          <div><label for="sNick">In-Game Name (optional)</label><input id="sNick" maxlength="30" placeholder="First and last name"></div>
+          <div><label for="sBirth">Birth Date</label><input id="sBirth" type="date"></div>
+          <div><label for="sEnd">Contract until</label><input id="sEnd" type="date"></div>
+          <div><label for="sWage">Monthly wage ($)</label><input id="sWage" type="number" min="0" step="100" value="3000"></div>
+          <div><label for="sStats">All stats (1–20)</label><input id="sStats" type="number" min="1" max="20" step="0.1" placeholder="keep existing"></div>
         </div>
-        <div style="margin-top:16px"><button class="primary" id="staffButton">Opret staff</button></div>
+        <div style="margin-top:16px"><button class="primary" id="staffButton">Create Staff</button></div>
       </div>
     </div>
 
     <!-- BACKUPS -->
     <div id="backupView" hidden>
-      <p class="hint">Hver gang editoren gemmer, tager den automatisk en backup først. Når du gendanner, tages der også backup af den nuværende fil først.</p>
+      <p class="hint">Every time you save, the editor automatically creates a backup first. Restoring a backup also backs up your current file first.</p>
       <div class="panel" id="backupList"></div>
     </div>
 
@@ -1146,8 +1146,8 @@
 <footer>
   <span id="status" role="status"></span>
   <span id="dirtyBadge" hidden></span>
-  <button id="cancel">Fortryd</button>
-  <button id="save" class="primary" disabled title="Gem ændringer (Ctrl+S)">Gem ændringer</button>
+  <button id="cancel">Discard</button>
+  <button id="save" class="primary" disabled title="Save changes (Ctrl+S)">Save Changes</button>
 </footer>
 
 <script>
@@ -1192,7 +1192,7 @@ async function api(path, params = {}, body) {
   try {
     res = await fetch(url, { method: body ? "POST" : "GET", headers: { "X-Token": token }, body: body && JSON.stringify(body) });
   } catch {
-    throw new Error("Editoren kører ikke. Start den igen, og genindlæs siden. Intet er gemt.");
+    throw new Error("The editor is not running. Start it again and reload this page. Nothing was saved.");
   }
   const data = await res.json();
   if (!res.ok) throw new Error(data.error);
@@ -1208,13 +1208,13 @@ function refreshSave() {
   const n = editCount();
   $("save").disabled = !n;
   $("dirtyBadge").hidden = !n;
-  if (n) $("dirtyBadge").textContent = n === 1 ? "1 ugemt ændring" : `${n} ugemte ændringer`;
+  if (n) $("dirtyBadge").textContent = n === 1 ? "1 unsaved change" : `${n} unsaved changes`;
 }
 function clearEdits() {
   edits = { fields: {}, stats: {}, addStats: {}, budgets: {}, club: {}, wages: {}, training: {}, rewards: {}, goalProgress: {}, rewardItems: {}, prizes: {}, gear: {}, gearBoost: {}, shopPrices: {}, maps: {}, transferPrices: {}, achievements: {}, career: {}, teamTraining: {}, teamFields: {}, teamBudgets: {}, teamMaps: {} };
   refreshSave();
 }
-const mayLeave = () => !dirty() || confirm("Du har ændringer, der ikke er gemt. Kassér dem?");
+const mayLeave = () => !dirty() || confirm("You have unsaved changes. Discard them?");
 
 function track(input, group, key, original, value, allowEmpty = false) {
   const same = String(value) === String(original);
@@ -1270,18 +1270,18 @@ async function loadPeople() {
   stamp = data.stamp;
   defaultEnd = data.defaultEnd;
   takenRoles = data.takenRoles;
-  const label = p => p.staff ? p.role : (p.free ? "fri" : p.team);
-  const groups = [["Spillere", data.people.filter(p => !p.staff)], ["Staff", data.people.filter(p => p.staff)]];
+  const label = p => p.staff ? p.role : (p.free ? "free" : p.team);
+  const groups = [["Players", data.people.filter(p => !p.staff)], ["Staff", data.people.filter(p => p.staff)]];
   $("lists").replaceChildren(...groups.flatMap(([title, people]) => people.length ? [
     el("h2", {}, title),
     ...people.map(p => {
       const extra = scope === "team" && !$("search").value ? (p.staff ? p.role : "") : label(p);
       const button = el("button", { className: "nav", onclick: guard(() => pick(p.ref)) },
-        el("span", {}, p.nick + (p.me ? " (dig)" : "")), el("small", {}, extra || ""));
+        el("span", {}, p.nick + (p.me ? " (you)" : "")), el("small", {}, extra || ""));
       button.dataset.ref = p.ref;
       return button;
     })] : []));
-  if (!data.people.length) $("lists").append(el("p", { className: "hint", style: "margin:8px" }, "Ingen fundet."));
+  if (!data.people.length) $("lists").append(el("p", { className: "hint", style: "margin:8px" }, "None found."));
   mark();
   return data.people;
 }
@@ -1319,7 +1319,7 @@ function renderTraining() {
   $("trainingGrid").replaceChildren(...current.training.map(t => {
     const picks = t.picks.length ? [...t.picks] : t.options.slice(0, t.count).map(o => o[0]);
     const selects = picks.map((value, i) => {
-      const select = el("select", { style: "width:100%", ariaLabel: `${t.role} fokus ${i + 1}` }, ...t.options.map(([key, name]) => el("option", { value: key }, name)));
+      const select = el("select", { style: "width:100%", ariaLabel: `${t.role} focus ${i + 1}` }, ...t.options.map(([key, name]) => el("option", { value: key }, name)));
       select.value = value;
       select.onchange = () => {
         const now = selects.map(s => Number(s.value));
@@ -1330,9 +1330,9 @@ function renderTraining() {
       };
       return select;
     });
-    const note = t.picks.length ? [] : [el("p", { className: "hint" }, "Ingen plan hos denne træner endnu. Vælg og gem for at lave én.")];
+    const note = t.picks.length ? [] : [el("p", { className: "hint" }, "No training plan with this trainer yet. Pick attributes and save to create one.")];
     return el("div", { className: "statCard" }, el("h3", { style: "margin-bottom:10px" }, `${t.role} · ${t.name}`), ...note,
-      ...selects.map((s, i) => el("div", { style: "margin-bottom:8px" }, el("label", {}, `Fokus ${i + 1}`), s)));
+      ...selects.map((s, i) => el("div", { style: "margin-bottom:8px" }, el("label", {}, `Focus ${i + 1}`), s)));
   }));
 }
 
@@ -1364,7 +1364,7 @@ function statRow(s, kind, onUpdate) {
     }
     if (onUpdate) onUpdate();
   };
-  if (kind === "missing") label.append(" ", el("small", { className: "sub" }, "(mangler)"));
+  if (kind === "missing") label.append(" ", el("small", { className: "sub" }, "(missing)"));
   number.oninput = () => set(number.value, number);
   range.oninput = () => set(range.value, range);
   box.set = set;
@@ -1381,20 +1381,20 @@ function copyAllStats() {
     const input = box.querySelector("input[type=number]");
     if (input.value !== "" && Number(input.value) > 0) values[box.dataset.stat] = Number(input.value);
   }
-  if (!Object.keys(values).length) return status(`${current.nick} har ingen stats at kopiere.`, "error");
+  if (!Object.keys(values).length) return status(`${current.nick} has no stats to copy.`, "error");
   copiedAll = { ref: current.ref, nick: current.nick, role: current.role, values };
   renderStats();
-  status(`Kopierede alle ${Object.keys(values).length} stats fra ${current.nick}. Vælg en anden person, og tryk "Indsæt alle (${current.nick})".`, "ok");
+  status(`Copied all ${Object.keys(values).length} stats from ${current.nick}. Open another person and click "Paste all (${current.nick})".`, "ok");
 }
 function pasteAllStats() {
   if (!copiedAll) return;
   const usable = new Set([...current.stats.map(s => String(s.key)), ...current.missing.filter(m => m.suggested).map(m => String(m.key))]);
   const keys = Object.keys(copiedAll.values).filter(k => usable.has(k));
   const skipped = Object.keys(copiedAll.values).length - keys.length;
-  if (!keys.length) return status(`${current.nick} bruger ingen af de kopierede stats.`, "error");
+  if (!keys.length) return status(`${current.nick} does not use any of the copied stats.`, "error");
   renderStats();
   for (const k of keys) $("statColumns").querySelector(`.stat[data-stat="${k}"]`).set(copiedAll.values[k]);
-  status(`Satte ${keys.length} stats fra ${copiedAll.nick} ind` + (skipped ? ` (${skipped} sprunget over)` : "") + ". Tryk Gem ændringer.", "ok");
+  status(`Pasted ${keys.length} stats from ${copiedAll.nick}` + (skipped ? ` (${skipped} skipped)` : "") + ". Click Save Changes.", "ok");
 }
 function copyStats(group, boxes) {
   const values = {};
@@ -1402,10 +1402,10 @@ function copyStats(group, boxes) {
     const input = box.querySelector("input[type=number]");
     if (input.value !== "" && Number(input.value) > 0) values[box.dataset.stat] = Number(input.value);
   }
-  if (!Object.keys(values).length) return status(`${current.nick} har ingen ${group}-stats at kopiere.`, "error");
+  if (!Object.keys(values).length) return status(`${current.nick} has no ${group} stats to copy.`, "error");
   copied[group] = { ref: current.ref, nick: current.nick, values };
   renderStats();
-  status(`Kopierede ${Object.keys(values).length} ${group}-stats fra ${current.nick}.`, "ok");
+  status(`Copied ${Object.keys(values).length} ${group} stats from ${current.nick}.`, "ok");
 }
 function pasteStats(group) {
   const from = copied[group];
@@ -1413,10 +1413,10 @@ function pasteStats(group) {
   const usable = new Set([...current.stats.map(s => String(s.key)), ...current.missing.filter(m => m.suggested).map(m => String(m.key))]);
   const keys = Object.keys(from.values).filter(k => usable.has(k));
   const skipped = Object.keys(from.values).length - keys.length;
-  if (!keys.length) return status(`${current.nick} bruger ingen af de kopierede stats.`, "error");
+  if (!keys.length) return status(`${current.nick} does not use any of the copied stats.`, "error");
   renderStats();
   for (const k of keys) $("statColumns").querySelector(`.stat[data-stat="${k}"]`).set(from.values[k]);
-  status(`Satte ${keys.length} ${group}-stats fra ${from.nick} ind` + (skipped ? ` (${skipped} sprunget over)` : "") + ". Tryk Gem ændringer.", "ok");
+  status(`Pasted ${keys.length} ${group} stats from ${from.nick}` + (skipped ? ` (${skipped} skipped)` : "") + ". Click Save Changes.", "ok");
 }
 
 function renderStats() {
@@ -1431,18 +1431,18 @@ function renderStats() {
     let boxes = [];
     const refreshAvg = () => {
       const nums = boxes.map(b => Number(b.querySelector("input[type=number]").value)).filter(v => !Number.isNaN(v) && v > 0);
-      avgPill.textContent = nums.length ? "snit " + (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1) : "";
+      avgPill.textContent = nums.length ? "avg " + (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1) : "";
       avgPill.hidden = !nums.length;
     };
     boxes = mine.map(([s, kind]) => statRow(s, kind, refreshAvg));
     refreshAvg();
-    const copy = el("button", { type: "button", className: "small", title: `Kopiér ${current.nick}s ${group}-stats` }, "Kopiér");
+    const copy = el("button", { type: "button", className: "small", title: `Copy ${current.nick}'s ${group} stats` }, "Copy");
     copy.onclick = () => copyStats(group, boxes);
     const from = copied[group];
     const paste = el("button", { type: "button", className: "small", disabled: !from || from.ref === current.ref,
-      title: from ? `Sæt ${from.nick}s ${group}-stats ind her` : "Kopiér først fra en anden person" }, from ? `Indsæt (${from.nick})` : "Indsæt");
+      title: from ? `Paste ${from.nick}'s ${group} stats here` : "Copy from another person first" }, from ? `Paste (${from.nick})` : "Paste");
     paste.onclick = () => pasteStats(group);
-    if (!mine.length && !from) return el("div", { className: "statCard" }, el("h3", {}, group), el("p", { className: "hint", style: "margin:8px 0 0" }, "Ingen stats i denne gruppe."));
+    if (!mine.length && !from) return el("div", { className: "statCard" }, el("h3", {}, group), el("p", { className: "hint", style: "margin:8px 0 0" }, "No stats in this group."));
     return el("div", { className: "statCard" }, el("div", { className: "groupHead" }, el("h3", {}, group), avgPill, copy, paste), ...boxes);
   }));
   for (const [key, value] of Object.entries(edits.stats)) $("statColumns").querySelector(`.stat[data-stat="${key}"]`)?.set(value);
@@ -1450,7 +1450,7 @@ function renderStats() {
   $("addSelect").replaceChildren(...left.map(m => el("option", { value: m.key }, m.name)));
   $("addButton").disabled = !left.length;
   $("pasteAllStats").disabled = !copiedAll || copiedAll.ref === current.ref;
-  $("pasteAllStats").textContent = copiedAll ? `Indsæt alle (${copiedAll.nick})` : "Indsæt alle";
+  $("pasteAllStats").textContent = copiedAll ? `Paste all (${copiedAll.nick})` : "Paste all";
 }
 
 function renderFlags() {
@@ -1462,49 +1462,49 @@ function renderFlags() {
     el("div", {}, el("span", { className: "tag " + kind }, badge), " ", label),
     action ? el("button", { type: "button", className: "small", onclick: guard(() => clearFlag(action, btnText)) }, btnText) : "");
   if (fl.wantsTransfer) {
-    const info = [fl.transferReason, fl.transferExpiry && `udløber ${fl.transferExpiry}`].filter(Boolean).join(" · ");
-    rows.push(row(info || "Spilleren vil væk fra klubben", "Transferønske", "bad", "transfer", "Fjern transferønske"));
+    const info = [fl.transferReason, fl.transferExpiry && `expires ${fl.transferExpiry}`].filter(Boolean).join(" · ");
+    rows.push(row(info || "Player wants to leave the club", "Wants Transfer", "bad", "transfer", "Clear transfer request"));
   }
   if (fl.wageDemand) {
-    const parts = [fl.wagePending && "afventer forhandling", fl.wagePenalty && "straf for ignoreret krav",
-      fl.wageQuote > 0 && `krav: $${fl.wageQuote.toLocaleString("da-DK")}`].filter(Boolean).join(" · ");
-    rows.push(row(parts, "Lønkrav", "warn", "wage", "Nulstil lønkrav"));
+    const parts = [fl.wagePending && "awaiting negotiation", fl.wagePenalty && "ignored-demand penalty",
+      fl.wageQuote > 0 && `demand: $${fl.wageQuote.toLocaleString("en-US")}`].filter(Boolean).join(" · ");
+    rows.push(row(parts, "Wage Demand", "warn", "wage", "Clear wage demand"));
   }
-  if (fl.transferLock) rows.push(row(`Låst mod transfer til ${fl.transferLock}`, "Transferlås", "warn", "lock", "Fjern transferlås"));
-  if (fl.willRetire) rows.push(row(fl.retireDate ? `Planlægger pension ${fl.retireDate}` : "Har varslet pension", "Varslet pension", "bad", "retire", "Stop pensionsplan"));
-  if (fl.retired) rows.push(row("Spilleren står som pensioneret", "Pensioneret", "bad", "unretire", "Gør aktiv igen"));
-  if (!rows.length) rows.push(el("p", { className: "hint", style: "margin:0" }, "Alt ser fint ud – ingen transferønsker, lønkrav, transferlås eller pensionsplaner."));
+  if (fl.transferLock) rows.push(row(`Transfer locked until ${fl.transferLock}`, "Transfer Lock", "warn", "lock", "Remove transfer lock"));
+  if (fl.willRetire) rows.push(row(fl.retireDate ? `Planning retirement on ${fl.retireDate}` : "Has announced retirement", "Retiring Soon", "bad", "retire", "Cancel retirement"));
+  if (fl.retired) rows.push(row("Player is marked as retired", "Retired", "bad", "unretire", "Un-retire player"));
+  if (!rows.length) rows.push(el("p", { className: "hint", style: "margin:0" }, "All clear — no transfer requests, wage demands, transfer lock or retirement plans."));
   $("flagsList").replaceChildren(...rows);
 }
 
 async function clearFlag(what, label) {
-  if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
-  status("Opdaterer…");
+  if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+  status("Updating…");
   const result = await api("clearFlags", {}, { stamp, ref: current.ref, what });
   await afterWrite(result, current.ref);
-  status(`${label} udført for ${current.nick}. Backup: ${result.backup}`, "ok");
+  status(`${label} completed for ${current.nick}. Backup: ${result.backup}`, "ok");
 }
 
 function renderPerson() {
   setAvatar(current.nick);
   $("title").textContent = current.nick;
-  $("subtitle").textContent = [current.staff ? current.role : "Spiller", current.free ? "Fri agent" : current.teamName].filter(Boolean).join(" · ");
+  $("subtitle").textContent = [current.staff ? current.role : "Player", current.free ? "Free Agent" : current.teamName].filter(Boolean).join(" · ");
   const fMap = Object.fromEntries(current.fields.map(f => [f.key, f]));
   const kpis = [];
-  if (fMap.reputation) kpis.push(kpiCard("Omdømme", fMap.reputation.value, fMap.title ? TITLES[fMap.title.value] || "" : ""));
-  if (fMap.potential) kpis.push(kpiCard("Potentiale / loft", fMap.potential.value + " %"));
-  if (fMap.wage) kpis.push(kpiCard("Månedsløn", "$" + Number(fMap.wage.value).toLocaleString("da-DK"), fMap.end ? `til ${fMap.end.value}` : ""));
-  if (fMap.mood) kpis.push(kpiCard("Humør & status", MOODS[fMap.mood.value] || "–", fMap.status ? STATUSES[fMap.status.value] || "" : ""));
+  if (fMap.reputation) kpis.push(kpiCard("Reputation", fMap.reputation.value, fMap.title ? TITLES[fMap.title.value] || "" : ""));
+  if (fMap.potential) kpis.push(kpiCard("Potential / Ceiling", fMap.potential.value + " %"));
+  if (fMap.wage) kpis.push(kpiCard("Monthly Wage", "$" + Number(fMap.wage.value).toLocaleString("en-US"), fMap.end ? `until ${fMap.end.value}` : ""));
+  if (fMap.mood) kpis.push(kpiCard("Mood & Status", MOODS[fMap.mood.value] || "–", fMap.status ? STATUSES[fMap.status.value] || "" : ""));
   $("personKpis").replaceChildren(...kpis);
   $("personKpis").hidden = !kpis.length;
 
-  const who = current.staff ? "personen" : "spilleren";
+  const who = current.staff ? "them" : "this player";
   $("signPanel").hidden = current.mine;
   if (!current.mine) {
     $("signForm").hidden = !!current.signBlock;
     $("signText").textContent = current.signBlock || (current.free
-      ? `${current.nick} har ikke noget hold. Hent ${who} til dit hold med en ny kontrakt fra ${current.gameDate}.`
-      : `${current.nick} spiller for ${current.teamName}. Henter du ${who}, flyttes ${who} direkte til dit hold fra ${current.gameDate}.`);
+      ? `${current.nick} is a free agent. Sign ${who} to your team on a new contract starting ${current.gameDate}.`
+      : `${current.nick} currently belongs to ${current.teamName}. Signing ${who} moves ${who} directly to your team starting ${current.gameDate}.`);
     $("signEnd").value = defaultEnd;
     $("signEnd").min = current.gameDate;
   }
@@ -1525,10 +1525,10 @@ function renderPerson() {
   $("releaseBox").hidden = current.free || current.me;
   $("releaseButton").hidden = !!current.releaseBlock;
   $("releaseText").textContent = current.releaseBlock || (current.mine
-    ? `Fjern ${current.nick} fra dit hold. ${current.staff ? "Personen" : "Spilleren"} bliver fri agent uden kontrakt.`
-    : `Fritstil ${current.nick} fra ${current.teamName}. ${current.staff ? "Personen" : "Spilleren"} bliver fri agent uden kontrakt.`);
+    ? `Remove ${current.nick} from your team. They will become a free agent without a contract.`
+    : `Release ${current.nick} from ${current.teamName}. They will become a free agent without a contract.`);
   $("contractGrid").replaceChildren(...current.fields.filter(f => f.tab === "contract").map(f => fieldBox(f)));
-  if (!$("contractGrid").children.length) $("contractGrid").append(el("p", { className: "hint", style: "margin:0" }, "Ingen kontraktfelter for denne person."));
+  if (!$("contractGrid").children.length) $("contractGrid").append(el("p", { className: "hint", style: "margin:0" }, "No contract fields available for this person."));
   $("profileGrid").replaceChildren(...current.fields.filter(f => f.tab === "profile").map(f => fieldBox(f)));
   renderFlags();
   renderStats();
@@ -1542,7 +1542,7 @@ function renderLineupEditor(listEl, countEl, saveBtn, rows, teamTag, reloadFn) {
   const update = () => {
     const picked = checks.filter(c => c.checked).map(c => c.value);
     const same = picked.length === orig.size && picked.every(n => orig.has(n));
-    countEl.textContent = `Startopstilling: ${picked.length} af ${need} valgt`;
+    countEl.textContent = `Starting lineup: ${picked.length} of ${need} selected`;
     saveBtn.disabled = same || picked.length !== need;
   };
   listEl.replaceChildren(...rows.map(r => {
@@ -1550,26 +1550,26 @@ function renderLineupEditor(listEl, countEl, saveBtn, rows, teamTag, reloadFn) {
     cb.onchange = update;
     checks.push(cb);
     const name = r.ref ? el("button", { type: "button", className: "link", onclick: guard(() => pick(r.ref)) }, r.nick) : r.nick;
-    const badge = el("span", { className: "tag " + (r.starter ? "ok" : "") }, r.starter ? "Starter" : "Bænk");
+    const badge = el("span", { className: "tag " + (r.starter ? "ok" : "") }, r.starter ? "Starter" : "Bench");
     const relBtn = teamTag && r.ref ? el("button", { type: "button", className: "small danger", onclick: guard(async () => {
-      if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
-      if (!confirm(`Fritstil ${r.nick} fra holdet?`)) return;
-      status("Fritstiller…");
+      if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+      if (!confirm(`Release ${r.nick} from this team?`)) return;
+      status("Releasing…");
       const res = await api("release", {}, { stamp, ref: r.ref, anyTeam: true });
       await reloadFn();
-      status(`${r.nick} er nu fri agent. Backup: ${res.backup}`, "ok");
-    }) }, "Fritstil") : "";
+      status(`${r.nick} is now a free agent. Backup: ${res.backup}`, "ok");
+    }) }, "Release") : "";
     return el("div", { className: "flagRow" },
-      el("div", {}, cb, name, " ", el("small", { className: "sub" }, [r.role, r.igl && "IGL", `Omdømme ${r.rating}`].filter(Boolean).join(" · "))),
+      el("div", {}, cb, name, " ", el("small", { className: "sub" }, [r.role, r.igl && "IGL", `Reputation ${r.rating}`].filter(Boolean).join(" · "))),
       el("div", { style: "display:flex; gap:8px; align-items:center" }, badge, relBtn));
   }));
-  if (!rows.length) listEl.append(el("p", { className: "hint", style: "margin:0" }, "Ingen spillere i truppen."));
+  if (!rows.length) listEl.append(el("p", { className: "hint", style: "margin:0" }, "No players in squad."));
   saveBtn.onclick = guard(async () => {
     const starters = checks.filter(c => c.checked).map(c => c.value);
-    status("Gemmer startopstilling…");
+    status("Saving starting lineup…");
     const result = await api("lineup", {}, { stamp, starters, teamTag: teamTag || undefined });
     await reloadFn();
-    status("Startopstilling gemt. Backup: " + result.backup, "ok");
+    status("Starting lineup saved. Backup: " + result.backup, "ok");
   });
   update();
 }
@@ -1585,21 +1585,21 @@ async function openFinances() {
   const data = await api("finances");
   clearEdits();
   show("financesView");
-  $("title").textContent = "Klub & økonomi";
+  $("title").textContent = "Club & Finances";
   $("subtitle").textContent = data.team + (data.rank ? ` · VRS/ERS #${data.rank}` : "");
   const values = Object.fromEntries(data.budgets.map(b => [b.key, b.value]));
   const sum = () => Object.values(values).reduce((a, b) => a + b, 0);
   const wages = Object.fromEntries(data.wages.map(w => [w.ref, w.value]));
   const wageSum = () => Object.values(wages).reduce((a, b) => a + b, 0);
   const prObj = data.club.find(f => f.key === "pr");
-  const kpiMoney = kpiCard("Klubbens penge", "$" + sum().toLocaleString("da-DK"));
-  const kpiWages = kpiCard("Lønninger / md.", "$" + wageSum().toLocaleString("da-DK"), `${data.wages.length} ansatte`);
-  const kpiRank = kpiCard("Verdensrang & ERS", data.rank ? "#" + data.rank : "–", data.ers != null ? `${Math.round(data.ers)} ERS` : "");
-  const kpiPr = kpiCard("PR-rating", prObj ? `${prObj.value} / 100` : "–", "Klubbens omdømme");
+  const kpiMoney = kpiCard("Club Funds", "$" + sum().toLocaleString("en-US"));
+  const kpiWages = kpiCard("Monthly Wages", "$" + wageSum().toLocaleString("en-US"), `${data.wages.length} people`);
+  const kpiRank = kpiCard("World Rank & ERS", data.rank ? "#" + data.rank : "–", data.ers != null ? `${Math.round(data.ers)} ERS` : "");
+  const kpiPr = kpiCard("PR Rating", prObj ? `${prObj.value} / 100` : "–", "Club reputation");
   $("clubKpis").replaceChildren(kpiMoney, kpiWages, kpiRank, kpiPr);
   const refreshClubKpis = () => {
-    kpiMoney.querySelector(".kpiVal").textContent = "$" + sum().toLocaleString("da-DK");
-    kpiWages.querySelector(".kpiVal").textContent = "$" + wageSum().toLocaleString("da-DK");
+    kpiMoney.querySelector(".kpiVal").textContent = "$" + sum().toLocaleString("en-US");
+    kpiWages.querySelector(".kpiVal").textContent = "$" + wageSum().toLocaleString("en-US");
   };
 
   const showTotal = () => { if (document.activeElement !== $("total")) $("total").value = sum(); refreshClubKpis(); };
@@ -1626,7 +1626,7 @@ async function openFinances() {
     if ($("total").value === "") return;
     const key = $("pot").value;
     const amount = Number($("total").value) - (sum() - values[key]);
-    if (amount < 0) return status(`Budgettet ${$("pot").selectedOptions[0].text} kan ikke blive negativt.`, "error");
+    if (amount < 0) return status(`The ${$("pot").selectedOptions[0].text} budget cannot be negative.`, "error");
     status("");
     setters[key](amount);
   };
@@ -1634,7 +1634,7 @@ async function openFinances() {
   $("total").classList.remove("changed");
 
   const wageTotal = () => {
-    $("wageTotal").textContent = "I alt $" + wageSum().toLocaleString("da-DK") + " / md.";
+    $("wageTotal").textContent = "Total $" + wageSum().toLocaleString("en-US") + " / mo";
     refreshClubKpis();
   };
   $("wageGrid").replaceChildren(...data.wages.map(w => {
@@ -1652,14 +1652,14 @@ async function openFinances() {
   $("postingsPanel").hidden = !postings.length;
   $("postingsBody").replaceChildren(...postings.map(p => el("tr", {},
     el("td", {}, p.date || "–"),
-    el("td", {}, el("span", { className: "tag" }, p.type || "Andet")),
+    el("td", {}, el("span", { className: "tag" }, p.type || "Other")),
     el("td", { style: "white-space:normal" }, p.text || "–"),
     el("td", { style: p.amount > 0 ? "color:var(--ok); font-weight:600" : p.amount < 0 ? "color:var(--bad); font-weight:600" : "" },
-      (p.amount > 0 ? "+" : "") + "$" + p.amount.toLocaleString("da-DK")))));
+      (p.amount > 0 ? "+" : "") + "$" + p.amount.toLocaleString("en-US")))));
 
   const clubFields = [...data.club];
   if (data.ers !== null && data.ers !== undefined) {
-    clubFields.push({ key: "ers", label: "ERS-point (0–3000)", kind: "number", value: data.ers });
+    clubFields.push({ key: "ers", label: "ERS Points (0–3000)", kind: "number", value: data.ers });
   }
   $("clubGrid").replaceChildren(...clubFields.map(f => {
     const box = fieldBox(f, "club");
@@ -1676,7 +1676,7 @@ async function openFinances() {
   $("mapGrid").replaceChildren(...data.maps.map((m, i) => el("div", {}, el("label", { htmlFor: mapInputs[i].id }, m.name), mapInputs[i])));
   $("mapApply").onclick = () => {
     const v = Number($("mapAll").value);
-    if (!(v >= 0 && v <= 100)) return status("Skriv et tal fra 0 til 100.", "error");
+    if (!(v >= 0 && v <= 100)) return status("Enter a number from 0 to 100.", "error");
     for (const input of mapInputs) { input.value = v; input.oninput(); }
   };
 
@@ -1689,7 +1689,7 @@ async function openFinances() {
       const picked = mpChecks.filter(c => c.checked).map(c => Number(c.value));
       const same = picked.length === origMp.size && picked.every(k => origMp.has(k));
       for (const c of mpChecks) c.parentElement.classList.toggle("on", c.checked);
-      $("mapPoolCount").textContent = `Aktiv map pool: ${picked.length} af 7 kort valgt`;
+      $("mapPoolCount").textContent = `Active map pool: ${picked.length} of 7 maps selected`;
       $("mapPoolSave").disabled = same || picked.length !== 7;
     };
     $("mapPoolGrid").replaceChildren(...MAP_NAMES.map((name, idx) => {
@@ -1700,10 +1700,10 @@ async function openFinances() {
     }));
     $("mapPoolSave").onclick = guard(async () => {
       const maps = mpChecks.filter(c => c.checked).map(c => Number(c.value));
-      status("Gemmer aktiv map pool…");
+      status("Saving active map pool…");
       const res = await api("mapPool", {}, { stamp, maps });
       await openFinances();
-      status("Aktiv map pool gemt. Backup: " + res.backup, "ok");
+      status("Active map pool saved. Backup: " + res.backup, "ok");
     });
     updateMp();
   }
@@ -1719,12 +1719,12 @@ async function openFinances() {
     };
     return el("div", {}, el("label", { htmlFor: cb.id, style: "color:var(--text); padding-top:8px" }, cb, label));
   };
-  if ("undismissable" in c) cBoxes.push(makeBool("undismissable", "Kan ikke fyres som manager"));
-  if ("compatriotsOnly" in c) cBoxes.push(makeBool("compatriotsOnly", "Kun spillere fra samme land"));
+  if ("undismissable" in c) cBoxes.push(makeBool("undismissable", "Undismissable manager"));
+  if ("compatriotsOnly" in c) cBoxes.push(makeBool("compatriotsOnly", "Compatriots only (same nationality)"));
   if ("freezeAiMonths" in c) {
     const inp = el("input", { id: "c_freeze", type: "number", min: 0, max: 24, step: 1, value: c.freezeAiMonths });
     inp.oninput = () => track(inp, "career", "freezeAiMonths", c.freezeAiMonths, inp.value === "" ? "" : Number(inp.value));
-    cBoxes.push(el("div", {}, el("label", { htmlFor: inp.id }, "AI-transferfrys ved start (måneder)"), inp));
+    cBoxes.push(el("div", {}, el("label", { htmlFor: inp.id }, "AI transfer market freeze at start (months)"), inp));
   }
   if ("nextLoanDate" in c) {
     const inp = el("input", { id: "c_loan", type: "date", value: c.nextLoanDate });
@@ -1734,13 +1734,13 @@ async function openFinances() {
       refreshSave();
     };
     inp.oninput = () => setLoan(inp.value);
-    const clr = el("button", { type: "button", className: "small", style: "margin-top:6px", onclick: () => { inp.value = ""; setLoan(""); } }, "Fjern ventetid");
-    cBoxes.push(el("div", {}, el("label", { htmlFor: inp.id }, "Næste leje-forespørgsel tilladt fra"), inp, c.nextLoanDate ? clr : ""));
+    const clr = el("button", { type: "button", className: "small", style: "margin-top:6px", onclick: () => { inp.value = ""; setLoan(""); } }, "Clear cooldown");
+    cBoxes.push(el("div", {}, el("label", { htmlFor: inp.id }, "Next loan request allowed from"), inp, c.nextLoanDate ? clr : ""));
   }
   if ((c.releasedBans || 0) > 0) {
     const cb = el("input", { id: "c_bans", type: "checkbox", style: "width:auto; margin-right:8px" });
     cb.onchange = () => { if (cb.checked) edits.career.clearReleasedBans = true; else delete edits.career.clearReleasedBans; refreshSave(); };
-    cBoxes.push(el("div", {}, el("label", { htmlFor: cb.id, style: "color:var(--text); padding-top:8px" }, cb, `Ryd blokering på ${c.releasedBans} fritstillede spillere`)));
+    cBoxes.push(el("div", {}, el("label", { htmlFor: cb.id, style: "color:var(--text); padding-top:8px" }, cb, `Clear re-sign bans on ${c.releasedBans} released players`)));
   }
   const flagBox = (key, label, note) => {
     const cb = el("input", { id: "c_" + key, type: "checkbox", style: "width:auto; margin-right:8px" });
@@ -1750,21 +1750,21 @@ async function openFinances() {
   };
   if (c.bankruptcy) {
     const b = c.bankruptcy;
-    cBoxes.push(flagBox("resetBankruptcy", "Nulstil konkurs-advarsler",
-      `Nu: trin ${b.stage}${b.date ? ", sidste advarsel " + b.date : ""}${b.ended ? ", karrieren er slut" : ""}.`));
+    cBoxes.push(flagBox("resetBankruptcy", "Reset bankruptcy warnings",
+      `Now: stage ${b.stage}${b.date ? ", last warning " + b.date : ""}${b.ended ? ", career ended" : ""}.`));
   }
   if (c.inactivity) {
     const a = c.inactivity;
-    cBoxes.push(flagBox("resetInactivity", "Nulstil inaktivitet (sidste kamp = i dag)",
-      `Nu: trin ${a.stage}, sidste officielle kamp ${a.date || "ukendt"}${a.ended ? ", karrieren er slut" : ""}.`));
+    cBoxes.push(flagBox("resetInactivity", "Reset inactivity (last match = today)",
+      `Now: stage ${a.stage}, last official match ${a.date || "unknown"}${a.ended ? ", career ended" : ""}.`));
   }
   if (c.lawsuit) {
     const l = c.lawsuit;
-    cBoxes.push(flagBox("resetLawsuits", "Nulstil retssags-nedtælling",
-      `Nu: ${l.daysSince} dage siden sidste sag, næste efter ${l.interval} dage, ${l.thisYear} sager i år${l.pending ? `, ${l.pending} afventer dom` : ""}.`));
+    cBoxes.push(flagBox("resetLawsuits", "Reset lawsuit countdown",
+      `Now: ${l.daysSince} days since last lawsuit, next after ${l.interval} days, ${l.thisYear} this year${l.pending ? `, ${l.pending} pending verdicts` : ""}.`));
     const inp = el("input", { id: "c_lawint", type: "number", min: 1, max: 3650, step: 1, value: l.interval });
     inp.oninput = () => track(inp, "career", "lawsuitInterval", l.interval, inp.value === "" ? "" : Number(inp.value));
-    cBoxes.push(el("div", {}, el("label", { htmlFor: inp.id }, "Dage mellem retssager"), inp));
+    cBoxes.push(el("div", {}, el("label", { htmlFor: inp.id }, "Days between lawsuits"), inp));
   }
   $("careerGrid").replaceChildren(...cBoxes);
   status("");
@@ -1775,8 +1775,8 @@ async function openIncome() {
   const data = await api("income");
   clearEdits();
   show("incomeView");
-  $("title").textContent = "Sponsorer & præmier";
-  $("subtitle").textContent = `${data.team} · ${data.sponsors.length} sponsorer · ${data.tournaments.length} turneringer`;
+  $("title").textContent = "Sponsors & Prizes";
+  $("subtitle").textContent = `${data.team} · ${data.sponsors.length} sponsors · ${data.tournaments.length} tournaments`;
   $("sponsorList").replaceChildren(...data.sponsors.map(s => el("div", { className: "sponsorCard" },
     el("div", { className: "groupHead" },
       el("div", { style: "flex:1; display:flex; align-items:center; gap:8px; flex-wrap:wrap" },
@@ -1784,17 +1784,17 @@ async function openIncome() {
         el("span", { className: "tag info" }, `Tier ${s.tier}`),
         s.type ? el("span", { className: "tag" }, s.type) : ""),
       el("button", { type: "button", className: "small danger", onclick: guard(async () => {
-        if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
-        if (!confirm(`Opsig sponsoren ${s.name}?`)) return;
-        status("Opsiger sponsor…");
+        if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+        if (!confirm(`Drop sponsor ${s.name}?`)) return;
+        status("Dropping sponsor…");
         const res = await api("sponsorDrop", {}, { stamp, sponsorId: s.id });
         clearEdits();
         await openIncome();
-        status(`${res.name} er opsagt. Backup: ${res.backup}`, "ok");
-      }) }, "Opsig")),
+        status(`${res.name} has been dropped. Backup: ${res.backup}`, "ok");
+      }) }, "Drop")),
     el("div", { className: "grid" }, ...s.goals.map((g, i) => {
-      const state = g.paid ? "udbetalt" : g.done ? "nået" : "i gang";
-      const label = el("label", {}, `Mål ${i + 1} `, el("span", { className: "tag " + (g.paid ? "ok" : g.done ? "warn" : "") }, state));
+      const state = g.paid ? "paid" : g.done ? "completed" : "in progress";
+      const label = el("label", {}, `Objective ${i + 1} `, el("span", { className: "tag " + (g.paid ? "ok" : g.done ? "warn" : "") }, state));
       let rewardEl;
       if (g.reward === "money") {
         rewardEl = moneyInput("r_" + g.key, "rewards", g.key, g.value);
@@ -1811,25 +1811,25 @@ async function openIncome() {
       }
       const progParts = [];
       if (g.current !== null && g.target !== null) {
-        const pIn = el("input", { type: "number", min: 0, step: 1, value: g.current, disabled: g.paid, style: "width:92px", ariaLabel: `Fremgang mål ${i + 1}` });
+        const pIn = el("input", { type: "number", min: 0, step: 1, value: g.current, disabled: g.paid, style: "width:92px", ariaLabel: `Objective ${i + 1} progress` });
         pIn.oninput = () => track(pIn, "goalProgress", g.key, g.current, pIn.value === "" ? "" : Number(pIn.value));
         const setP = v => { pIn.value = v; pIn.oninput(); };
-        const nearBtn = !g.paid && g.target > 1 ? el("button", { type: "button", className: "small", onclick: () => setP(g.target - 1) }, "Mål − 1") : "";
-        const doneBtn = !g.paid ? el("button", { type: "button", className: "small", onclick: () => setP(g.target) }, "Mål") : "";
+        const nearBtn = !g.paid && g.target > 1 ? el("button", { type: "button", className: "small", onclick: () => setP(g.target - 1) }, "Target − 1") : "";
+        const doneBtn = !g.paid ? el("button", { type: "button", className: "small", onclick: () => setP(g.target) }, "Target") : "";
         const resetBtn = (g.paid || g.done) ? el("button", { type: "button", className: "small", onclick: guard(async () => {
-          if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
-          status("Nulstiller mål…");
+          if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+          status("Resetting objective…");
           const res = await api("sponsorResetGoal", {}, { stamp, key: g.key });
           clearEdits();
           await openIncome();
-          status("Målet er nulstillet. Backup: " + res.backup, "ok");
-        }) }, "Nulstil") : "";
+          status("Objective reset. Backup: " + res.backup, "ok");
+        }) }, "Reset") : "";
         progParts.push(el("div", { style: "display:flex; gap:6px; align-items:center; margin-top:6px; flex-wrap:wrap" },
-          el("small", { className: "sub" }, "Fremgang:"), pIn, el("small", { className: "sub" }, `/ ${g.target}`), nearBtn, doneBtn, resetBtn));
+          el("small", { className: "sub" }, "Progress:"), pIn, el("small", { className: "sub" }, `/ ${g.target}`), nearBtn, doneBtn, resetBtn));
       }
       return el("div", {}, label, rewardEl, ...progParts);
     })))));
-  if (!data.sponsors.length) $("sponsorList").append(el("div", { className: "panel" }, el("p", { className: "hint", style: "margin:0" }, "Dit hold har ingen sponsorer endnu. Brug fanen 'Tegn ny sponsor'.")));
+  if (!data.sponsors.length) $("sponsorList").append(el("div", { className: "panel" }, el("p", { className: "hint", style: "margin:0" }, "Your team has no sponsors yet. Use the 'Sign New Sponsor' tab.")));
 
   const avail = data.availableSponsors || [];
   const renderAvail = () => {
@@ -1840,27 +1840,27 @@ async function openIncome() {
       if (q && !`${s.name} ${s.type}`.toLowerCase().includes(q)) return false;
       return true;
     });
-    $("spCount").textContent = `Viser ${Math.min(list.length, 60)} af ${list.length}`;
+    $("spCount").textContent = `Showing ${Math.min(list.length, 60)} of ${list.length}`;
     $("spBody").replaceChildren(...list.slice(0, 60).map(s => {
       const btn = el("button", { type: "button", className: "small" + (s.typeTaken ? "" : " primary"), disabled: s.typeTaken,
         onclick: guard(async () => {
-          if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
-          status(`Tegner ${s.name}…`);
+          if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+          status(`Signing ${s.name}…`);
           const res = await api("sponsorSign", {}, { stamp, sponsorId: s.id });
           clearEdits();
           await openIncome();
-          status(`${res.name} er nu sponsor for dit hold. Backup: ${res.backup}`, "ok");
-        }) }, s.typeTaken ? "Type optaget" : "Tegn");
+          status(`${res.name} is now a sponsor for your team. Backup: ${res.backup}`, "ok");
+        }) }, s.typeTaken ? "Type taken" : "Sign");
       return el("tr", {},
         el("td", {}, el("b", {}, s.name)),
         el("td", {}, el("span", { className: "tag info" }, `Tier ${s.tier}`)),
         el("td", {}, s.type || "–"),
         el("td", {}, s.goals),
-        el("td", {}, "$" + s.moneyTotal.toLocaleString("da-DK")),
-        el("td", {}, s.itemsCount ? `${s.itemsCount} stk.` : "–"),
+        el("td", {}, "$" + s.moneyTotal.toLocaleString("en-US")),
+        el("td", {}, s.itemsCount ? `${s.itemsCount} item${s.itemsCount === 1 ? "" : "s"}` : "–"),
         el("td", {}, btn));
     }));
-    if (!list.length) $("spBody").append(el("tr", {}, el("td", { colSpan: 7, className: "hint" }, "Ingen ledige sponsorer matcher søgningen.")));
+    if (!list.length) $("spBody").append(el("tr", {}, el("td", { colSpan: 7, className: "hint" }, "No available sponsors match your search.")));
   };
   $("spSearch").value = "";
   $("spSearch").oninput = renderAvail;
@@ -1883,10 +1883,10 @@ async function openIncome() {
   };
   $("tourApply").onclick = () => {
     const pct = Number($("tourPercent").value);
-    if (!(pct >= 0 && pct <= 10000)) return status("Skriv en procent fra 0 til 10000.", "error");
+    if (!(pct >= 0 && pct <= 10000)) return status("Enter a percentage from 0 to 10000.", "error");
     let n = 0;
     for (const r of rows) if (!r.hidden) { r.input.value = Math.round(r.orig * pct / 100); r.input.oninput(); n++; }
-    status(`Satte præmiepuljen for ${n} viste turneringer til ${pct} %. Tryk Gem ændringer.`, "ok");
+    status(`Set prize pools for ${n} visible tournaments to ${pct}%. Click Save Changes.`, "ok");
   };
   status("");
 }
@@ -1896,15 +1896,15 @@ async function openGear() {
   const data = await api("gear");
   clearEdits();
   show("gearView");
-  $("title").textContent = "Udstyr & butik";
-  $("subtitle").textContent = `Du ejer ${data.owned} ting · ${data.shop.length} varer i butikken`;
+  $("title").textContent = "Gear & Shop";
+  $("subtitle").textContent = `You own ${data.owned} items · ${data.shop.length} items in shop`;
   const stars = n => "★".repeat(Math.floor(n)) + (n % 1 >= 0.5 ? "½" : "");
   const bySlot = {}, byId = {};
   for (const g of data.shop) { (bySlot[g.slot] ||= []).push(g); byId[g.id] = g; }
   for (const list of Object.values(bySlot)) list.sort((a, b) => b.stars - a.stars || b.price - a.price);
-  const fmtBonuses = b => Object.entries(b || {}).map(([k, v]) => `+${v.toFixed(2)} ${k}`).join(", ") || "Ingen stat-bonus";
+  const fmtBonuses = b => Object.entries(b || {}).map(([k, v]) => `+${v.toFixed(2)} ${k}`).join(", ") || "No stat bonus";
   const allSelects = [];
-  // Udstyret i brug kan være forstærket, så dets egne bonusser vises i stedet for butikkens.
+  // Equipped items may have boosted bonuses, so show their own bonuses instead of the catalogue's.
   const bonusOf = (s, id) => id === s.equipped ? s.bonuses : byId[id]?.bonuses;
   const updateTotals = () => {
     const totals = {};
@@ -1913,18 +1913,18 @@ async function openGear() {
     }
     const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
     if (!entries.length) {
-      $("gearTotals").replaceChildren(el("span", { className: "sub" }, "Intet udstyr med stat-bonusser valgt endnu."));
+      $("gearTotals").replaceChildren(el("span", { className: "sub" }, "No gear with stat bonuses selected yet."));
     } else {
       $("gearTotals").replaceChildren(
-        el("span", { className: "sub", style: "width:100%; margin-bottom:2px" }, "Samlede stat-bonusser fra udstyr i brug:"),
+        el("span", { className: "sub", style: "width:100%; margin-bottom:2px" }, "Combined stat bonuses from equipped gear:"),
         ...entries.map(([k, v]) => el("span", { className: "chip" }, `+${v.toFixed(2)} ${k}`)));
     }
   };
   const selects = data.slots.filter(s => bySlot[s.slot]).map(s => {
     const select = el("select", { id: "g_" + s.slot },
       ...bySlot[s.slot].map(g => el("option", { value: g.id, selected: g.id === s.equipped },
-        `${g.name} (${g.brand}) ${stars(g.stars) || "–"} · $${g.price.toLocaleString("da-DK")}`)));
-    if (!bySlot[s.slot].some(g => g.id === s.equipped)) select.prepend(el("option", { value: "", selected: true }, s.equipped || "(intet)"));
+        `${g.name} (${g.brand}) ${stars(g.stars) || "–"} · $${g.price.toLocaleString("en-US")}`)));
+    if (!bySlot[s.slot].some(g => g.id === s.equipped)) select.prepend(el("option", { value: "", selected: true }, s.equipped || "(none)"));
     select.slotInfo = s;
     const note = el("small", { className: "sub", style: "display:block; margin-top:6px" }, fmtBonuses(bonusOf(s, select.value)));
     select.onchange = () => {
@@ -1949,12 +1949,12 @@ async function openGear() {
     refreshSave();
   };
   $("gearStockBest").onclick = guard(async () => {
-    if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
-    status("Lægger top-udstyr i lageret…");
+    if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+    status("Adding top gear to inventory…");
     const res = await api("gearStockBest", {}, { stamp });
     clearEdits();
     await openGear();
-    status(`Lagde ${res.added} stk. top-udstyr i dit lager gratis. Backup: ${res.backup}`, "ok");
+    status(`Added ${res.added} top gear items to your inventory for free. Backup: ${res.backup}`, "ok");
   });
   const label = Object.fromEntries(data.slots.map(s => [s.slot, s.label]));
   const rows = data.shop.slice().sort((a, b) => a.slot - b.slot || a.stars - b.stars).map(g => {
@@ -1974,7 +1974,7 @@ async function openGear() {
   };
   $("shopApply").onclick = () => {
     const pct = Number($("shopPercent").value);
-    if (!(pct >= 0 && pct <= 1000)) return status("Skriv en procent fra 0 til 1000.", "error");
+    if (!(pct >= 0 && pct <= 1000)) return status("Enter a percentage from 0 to 1000.", "error");
     for (const r of rows) if (!r.hidden) { r.input.value = Math.round(r.price * pct / 100); r.input.oninput(); }
   };
   status("");
@@ -1984,23 +1984,23 @@ function openStaff() {
   if (!mayLeave()) return;
   clearEdits();
   show("staffView");
-  $("title").textContent = "Ny staff";
-  $("subtitle").textContent = "Bliver hentet direkte til dit hold";
+  $("title").textContent = "New Staff";
+  $("subtitle").textContent = "Signed directly to your team";
   const keep = $("sRole").value;
   $("sRole").replaceChildren(...Object.entries(ROLES).map(([value, name]) => {
     const taken = takenRoles.includes(name);
-    return el("option", { value, disabled: taken }, name + (taken ? " (har du allerede)" : ""));
+    return el("option", { value, disabled: taken }, name + (taken ? " (already hired)" : ""));
   }));
   const free = [...$("sRole").options].find(o => !o.disabled && (!keep || o.value === keep)) || [...$("sRole").options].find(o => !o.disabled);
   if (free) $("sRole").value = free.value;
   $("staffButton").disabled = !free;
   $("sEnd").value = $("sEnd").value || defaultEnd;
-  status(free ? "" : "Du har allerede staff i alle roller. Fjern en under Kontrakt først.");
+  status(free ? "" : "You already have staff in every role. Release one under Contract first.");
 }
 
 async function createStaff() {
-  if (!$("sFirst").value.trim() && !$("sNick").value.trim()) throw new Error("Skriv et navn.");
-  status("Opretter staff…");
+  if (!$("sFirst").value.trim() && !$("sNick").value.trim()) throw new Error("Enter a name.");
+  status("Creating staff member…");
   const result = await api("createStaff", {}, {
     stamp, role: Number($("sRole").value), first: $("sFirst").value, last: $("sLast").value, nick: $("sNick").value,
     birth: $("sBirth").value, end: $("sEnd").value, wage: Number($("sWage").value), stats: $("sStats").value,
@@ -2009,16 +2009,16 @@ async function createStaff() {
   $("scope").value = "team";
   $("search").value = "";
   await afterWrite(result, result.ref);
-  status("Staff er oprettet og hentet til dit hold.", "ok");
+  status("Staff member created and signed to your team.", "ok");
 }
 
 function openBulk() {
   if (!mayLeave()) return;
   clearEdits();
   show("bulkView");
-  $("title").textContent = "Hele holdet";
-  $("subtitle").textContent = "Masse-ændringer på spillere og staff";
-  const options = list => [el("option", { value: "" }, "uændret"), ...list.map((name, i) => el("option", { value: i }, name))];
+  $("title").textContent = "Bulk Team Edit";
+  $("subtitle").textContent = "Apply changes across your players and staff";
+  const options = list => [el("option", { value: "" }, "unchanged"), ...list.map((name, i) => el("option", { value: i }, name))];
   if (!$("bMood").options.length) {
     $("bMood").replaceChildren(...options(MOODS));
     $("bStatus").replaceChildren(...options(STATUSES));
@@ -2033,12 +2033,12 @@ async function bulk() {
     addMissing: $("bMissing").checked, clearFlags: $("bClearFlags").checked };
   if (body.stats === "" && body.mood === "" && body.status === "" && body.title === "" && body.end === ""
       && body.wage === "" && body.potential === "" && !body.clearFlags)
-    throw new Error("Vælg mindst én ting, der skal ændres.");
-  if (!confirm(`Ret ${$("bScope").selectedOptions[0].text.toLowerCase()} på dit hold?`)) return;
-  status("Retter hele holdet…");
+    throw new Error("Select at least one thing to change.");
+  if (!confirm(`Apply changes to ${$("bScope").selectedOptions[0].text.toLowerCase()} on your team?`)) return;
+  status("Updating team…");
   const result = await api("team", {}, body);
   await loadPeople();
-  status(`${result.count} personer er rettet. Backup: ${result.backup}`, "ok");
+  status(`Updated ${result.count} people. Backup: ${result.backup}`, "ok");
 }
 
 async function openTransfers() {
@@ -2046,8 +2046,8 @@ async function openTransfers() {
   const data = await api("transfers");
   clearEdits();
   show("transfersView");
-  $("title").textContent = "Transferliste";
-  $("subtitle").textContent = `${data.count} spillere på listen (${data.count - data.loans} til salg · ${data.loans} til leje)`;
+  $("title").textContent = "Transfer List";
+  $("subtitle").textContent = `${data.count} listed players (${data.count - data.loans} for sale · ${data.loans} for loan)`;
   const inputs = new Map();
   const render = () => {
     const q = $("trSearch").value.trim().toLowerCase();
@@ -2056,7 +2056,7 @@ async function openTransfers() {
     let list = data.rows.filter(r => {
       if (type === "sale" && r.loan) return false;
       if (type === "loan" && !r.loan) return false;
-      if (q && !`${r.nick} ${r.teamName} ${r.team} ${r.loan ? "leje" : "salg"}`.toLowerCase().includes(q)) return false;
+      if (q && !`${r.nick} ${r.teamName} ${r.team} ${r.loan ? "loan" : "sale"}`.toLowerCase().includes(q)) return false;
       return true;
     });
     const sorters = {
@@ -2066,11 +2066,11 @@ async function openTransfers() {
       nick_asc: (a, b) => a.nick.localeCompare(b.nick),
     };
     list.sort(sorters[sort] || sorters.price_desc);
-    $("trCount").textContent = `Viser ${list.length} af ${data.rows.length}`;
+    $("trCount").textContent = `Showing ${list.length} of ${data.rows.length}`;
     $("trBody").replaceChildren(...list.map(r => {
       let input = inputs.get(r.nick);
       if (!input) {
-        input = el("input", { type: "number", min: 0, step: 1000, value: r.price, ariaLabel: `Pris for ${r.nick}` });
+        input = el("input", { type: "number", min: 0, step: 1000, value: r.price, ariaLabel: `Price for ${r.nick}` });
         input.oninput = () => track(input, "transferPrices", r.nick, r.price, input.value === "" ? "" : Number(input.value));
         inputs.set(r.nick, input);
       }
@@ -2078,25 +2078,25 @@ async function openTransfers() {
         ? el("button", { type: "button", className: "link", onclick: guard(() => pick(r.ref)) }, r.nick)
         : r.nick;
       const rmBtn = el("button", { type: "button", className: "small danger", onclick: guard(async () => {
-        if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
-        if (!confirm(`Fjern ${r.nick} fra transferlisten?`)) return;
-        status("Fjerner fra transferlisten…");
+        if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+        if (!confirm(`Remove ${r.nick} from the transfer list?`)) return;
+        status("Removing from transfer list…");
         const res = await api("transferRemove", {}, { stamp, nick: r.nick });
         clearEdits();
         await openTransfers();
-        status(`${r.nick} er fjernet fra transferlisten. Backup: ${res.backup}`, "ok");
-      }) }, "Fjern");
+        status(`${r.nick} was removed from the transfer list. Backup: ${res.backup}`, "ok");
+      }) }, "Remove");
       return el("tr", {},
         el("td", {}, nameCell),
         el("td", {}, r.teamName),
         el("td", {}, r.role || "–"),
         el("td", {}, el("span", { className: "ratPill " + (r.rating >= 80 ? "hi" : r.rating >= 60 ? "good" : "") }, r.rating)),
-        el("td", {}, el("span", { className: "tag " + (r.loan ? "warn" : "info") }, r.loan ? "Leje" : "Salg")),
+        el("td", {}, el("span", { className: "tag " + (r.loan ? "warn" : "info") }, r.loan ? "Loan" : "Sale")),
         el("td", {}, r.added || "–"),
         el("td", {}, input),
         el("td", {}, rmBtn));
     }));
-    if (!list.length) $("trBody").append(el("tr", {}, el("td", { colSpan: 8, className: "hint" }, "Ingen spillere matcher søgningen.")));
+    if (!list.length) $("trBody").append(el("tr", {}, el("td", { colSpan: 8, className: "hint" }, "No players match your search.")));
   };
   const listed = new Set(data.rows.map(r => r.nick));
   const fillAddSelect = async () => {
@@ -2104,20 +2104,20 @@ async function openTransfers() {
     const res = await api("people", { q, scope: "all" });
     const cands = res.people.filter(p => !p.staff && !p.free && !listed.has(p.nick));
     $("trAddSelect").replaceChildren(...cands.map(p => el("option", { value: p.ref }, `${p.nick} (${p.team})`)));
-    if (!cands.length) $("trAddSelect").append(el("option", { value: "" }, q ? "Ingen match" : "Søg efter en spiller…"));
+    if (!cands.length) $("trAddSelect").append(el("option", { value: "" }, q ? "No match" : "Search for a player…"));
     $("trAddBtn").disabled = !cands.length;
   };
   let addTimer;
   $("trAddSearch").oninput = () => { clearTimeout(addTimer); addTimer = setTimeout(guard(fillAddSelect), 250); };
   $("trAddBtn").onclick = guard(async () => {
     const ref = $("trAddSelect").value;
-    if (!ref) return status("Vælg en spiller først.", "error");
-    if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
-    status("Sætter på transferlisten…");
+    if (!ref) return status("Select a player first.", "error");
+    if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+    status("Adding to transfer list…");
     const res = await api("transferAdd", {}, { stamp, ref, price: Number($("trAddPrice").value), loan: $("trAddLoan").value === "1" });
     clearEdits();
     await openTransfers();
-    status(`${res.nick} er sat på transferlisten. Backup: ${res.backup}`, "ok");
+    status(`${res.nick} was added to the transfer list. Backup: ${res.backup}`, "ok");
   });
   await fillAddSelect();
   $("trSearch").value = "";
@@ -2128,18 +2128,18 @@ async function openTransfers() {
   $("trSort").onchange = render;
   $("trApply").onclick = () => {
     const pct = Number($("trPercent").value);
-    if (!(pct >= 0 && pct <= 1000)) return status("Skriv en procent fra 0 til 1000.", "error");
+    if (!(pct >= 0 && pct <= 1000)) return status("Enter a percentage from 0 to 1000.", "error");
     const q = $("trSearch").value.trim().toLowerCase();
     const type = $("trType").value;
     let n = 0;
     for (const r of data.rows) {
       if (type === "sale" && r.loan) continue;
       if (type === "loan" && !r.loan) continue;
-      if (q && !`${r.nick} ${r.teamName} ${r.team} ${r.loan ? "leje" : "salg"}`.toLowerCase().includes(q)) continue;
+      if (q && !`${r.nick} ${r.teamName} ${r.team} ${r.loan ? "loan" : "sale"}`.toLowerCase().includes(q)) continue;
       const inp = inputs.get(r.nick);
       if (inp) { inp.value = Math.round(r.price * pct / 100); inp.oninput(); n++; }
     }
-    status(`Satte prisen for ${n} viste spillere til ${pct} %. Tryk Gem ændringer.`, "ok");
+    status(`Set prices for ${n} visible players to ${pct}%. Click Save Changes.`, "ok");
   };
   render();
   status("");
@@ -2150,10 +2150,10 @@ async function openTraining() {
   const data = await api("training");
   clearEdits();
   show("trainingView");
-  $("title").textContent = "Træningsplan";
-  $("subtitle").textContent = `${data.team} · ${data.players.length} spillere · ${data.trainers.length} trænere`;
+  $("title").textContent = "Training Plan";
+  $("subtitle").textContent = `${data.team} · ${data.players.length} players · ${data.trainers.length} trainers`;
   $("trainHead").replaceChildren(el("tr", {},
-    el("th", {}, "Spiller"),
+    el("th", {}, "Player"),
     ...data.trainers.map(t => el("th", {}, `${t.role} (${t.name})`))));
   $("trainBody").replaceChildren(...data.players.map(p => {
     const nameCell = p.ref ? el("button", { type: "button", className: "link", onclick: guard(() => pick(p.ref)) }, p.nick) : p.nick;
@@ -2162,7 +2162,7 @@ async function openTraining() {
       const picks = orig.length ? [...orig] : t.options.slice(0, t.count).map(o => o[0]);
       const key = `${p.nick}::${t.trainer}`;
       const selects = picks.map((val, i) => {
-        const sel = el("select", { style: "padding:5px 7px; margin:2px 4px 2px 0", ariaLabel: `${p.nick} ${t.role} fokus ${i + 1}` },
+        const sel = el("select", { style: "padding:5px 7px; margin:2px 4px 2px 0", ariaLabel: `${p.nick} ${t.role} focus ${i + 1}` },
           ...t.options.map(([k, n]) => el("option", { value: k }, n)));
         sel.value = val;
         sel.onchange = () => {
@@ -2177,10 +2177,10 @@ async function openTraining() {
       return el("td", { style: "white-space:normal" }, ...selects);
     });
     return el("tr", {},
-      el("td", {}, nameCell, " ", el("span", { className: "tag " + (p.starter ? "ok" : "") }, p.starter ? "Starter" : "Bænk")),
+      el("td", {}, nameCell, " ", el("span", { className: "tag " + (p.starter ? "ok" : "") }, p.starter ? "Starter" : "Bench")),
       ...cols);
   }));
-  if (!data.trainers.length) $("trainBody").replaceChildren(el("tr", {}, el("td", { className: "hint" }, "Dit hold har ingen trænere med en træningsplan endnu.")));
+  if (!data.trainers.length) $("trainBody").replaceChildren(el("tr", {}, el("td", { className: "hint" }, "Your team does not have any trainers with a training plan yet.")));
   status("");
 }
 
@@ -2192,10 +2192,10 @@ async function openTeam(tag) {
   show("teamView");
   setAvatar(data.tag || data.name);
   $("title").textContent = data.name;
-  $("subtitle").textContent = [data.tag, data.rank && `VRS/ERS #${data.rank}`, `Styrke ${data.rating.toFixed(1)}`].filter(Boolean).join(" · ");
+  $("subtitle").textContent = [data.tag, data.rank && `VRS/ERS #${data.rank}`, `Rating ${data.rating.toFixed(1)}`].filter(Boolean).join(" · ");
   const fields = [...data.fields];
   if (data.ers !== null && data.ers !== undefined) {
-    fields.push({ key: "ers", label: "ERS-point (0–3000)", kind: "number", value: data.ers });
+    fields.push({ key: "ers", label: "ERS Points (0–3000)", kind: "number", value: data.ers });
   }
   $("teamFieldsGrid").replaceChildren(...fields.map(f => {
     const box = fieldBox(f, "teamFields");
@@ -2214,7 +2214,7 @@ async function openTeam(tag) {
   $("teamMapsGrid").replaceChildren(...data.maps.map((m, i) => el("div", {}, el("label", { htmlFor: mapInputs[i].id }, m.name), mapInputs[i])));
   $("teamMapApply").onclick = () => {
     const v = Number($("teamMapAll").value);
-    if (!(v >= 0 && v <= 100)) return status("Skriv et tal fra 0 til 100.", "error");
+    if (!(v >= 0 && v <= 100)) return status("Enter a number from 0 to 100.", "error");
     for (const inp of mapInputs) { inp.value = v; inp.oninput(); }
   };
   renderLineupEditor($("teamLineupList"), $("teamLineupCount"), $("teamLineupSave"), data.lineup || [], data.tag, () => openTeam(data.tag));
@@ -2228,18 +2228,18 @@ async function openAchievements() {
   show("achievementsView");
   $("title").textContent = "Achievements";
   const doneCount = data.rows.filter(r => r.done).length;
-  $("subtitle").textContent = `${doneCount} af ${data.rows.length} opnået`;
+  $("subtitle").textContent = `${doneCount} of ${data.rows.length} completed`;
   $("achBody").replaceChildren(...data.rows.map(r => {
-    const input = el("input", { type: "number", min: 0, step: 1, value: r.current, ariaLabel: `Fremgang for ${r.name}` });
+    const input = el("input", { type: "number", min: 0, step: 1, value: r.current, ariaLabel: `Progress for ${r.name}` });
     input.oninput = () => track(input, "achievements", r.name, r.current, input.value === "" ? "" : Number(input.value));
     const setVal = v => { input.value = v; input.oninput(); };
-    const btns = [el("button", { type: "button", className: "small", onclick: () => setVal(r.target) }, "Sæt til mål")];
-    if (r.target > 1) btns.push(" ", el("button", { type: "button", className: "small", onclick: () => setVal(r.target - 1) }, "Mål − 1"));
+    const btns = [el("button", { type: "button", className: "small", onclick: () => setVal(r.target) }, "Set to target")];
+    if (r.target > 1) btns.push(" ", el("button", { type: "button", className: "small", onclick: () => setVal(r.target - 1) }, "Target − 1"));
     return el("tr", {},
       el("td", { style: "white-space:normal" }, el("b", {}, r.name), r.hint ? el("div", { className: "sub", style: "font-size:12px" }, r.hint) : ""),
-      el("td", {}, el("span", { className: "tag " + (r.done ? "ok" : "") }, r.done ? "Opnået" : "I gang")),
+      el("td", {}, el("span", { className: "tag " + (r.done ? "ok" : "") }, r.done ? "Completed" : "In progress")),
       el("td", {}, input),
-      el("td", {}, r.target.toLocaleString("da-DK")),
+      el("td", {}, r.target.toLocaleString("en-US")),
       el("td", {}, ...btns));
   }));
   status("");
@@ -2249,15 +2249,15 @@ let ovData = null, ovTab = "players", ovLimit = 100, ovTeamTag = "";
 const ovSort = { players: { key: "rating", dir: -1 }, teams: { key: "ers", dir: -1 }, staff: { key: "rating", dir: -1 } };
 async function openOverview() {
   if (!mayLeave()) return;
-  status("Indlæser overblik…");
+  status("Loading overview…");
   ovData = await api("overview");
   clearEdits();
   show("overviewView");
-  $("title").textContent = "Overblik";
-  $("subtitle").textContent = `${ovData.players.length.toLocaleString("da-DK")} spillere · ${ovData.teams.length} hold · ${ovData.staff.length.toLocaleString("da-DK")} staff`;
+  $("title").textContent = "Overview";
+  $("subtitle").textContent = `${ovData.players.length.toLocaleString("en-US")} players · ${ovData.teams.length} teams · ${ovData.staff.length.toLocaleString("en-US")} staff`;
   if (!$("ovStaffRole").options.length) {
     $("ovStaffRole").replaceChildren(
-      el("option", { value: "all" }, "Alle roller"),
+      el("option", { value: "all" }, "All roles"),
       ...Object.values({ ...ROLES, 512: "CEO" }).map(r => el("option", { value: r }, r)));
   }
   ovTeamTag = "";
@@ -2305,41 +2305,41 @@ function renderOverview() {
       if (q && !`${p.nick} ${p.teamName} ${p.team} ${p.country}`.toLowerCase().includes(q)) return false;
       return true;
     }).sort(cmp);
-    makeHead([["nick", "Spiller"], ["teamName", "Hold"], ["country", "Land"], ["age", "Alder"], ["role", "Rolle"],
-      ["rating", "Omdømme"], ["titleId", "Ry"], ["potential", "Potentiale"], ["wage", "Løn ($)"], ["", "Status"]]);
+    makeHead([["nick", "Player"], ["teamName", "Team"], ["country", "Country"], ["age", "Age"], ["role", "Role"],
+      ["rating", "Reputation"], ["titleId", "Title"], ["potential", "Potential"], ["wage", "Wage ($)"], ["", "Status"]]);
     const shown = rows.slice(0, ovLimit);
     $("ovBody").replaceChildren(...shown.map(p => {
       const tags = [];
       if (p.igl) tags.push(el("span", { className: "tag ok" }, "IGL"));
-      if (p.status != null && p.status !== 4) tags.push(el("span", { className: "tag bad" }, STATUSES[p.status] || "Skadet"));
-      if (p.wantsTransfer) tags.push(el("span", { className: "tag bad" }, "Vil væk"));
-      if (p.transferLock) tags.push(el("span", { className: "tag warn" }, "Låst"));
-      if (p.willRetire) tags.push(el("span", { className: "tag bad" }, "Varslet pension"));
-      if (p.retired) tags.push(el("span", { className: "tag bad" }, "Pensioneret"));
+      if (p.status != null && p.status !== 4) tags.push(el("span", { className: "tag bad" }, STATUSES[p.status] || "Injured"));
+      if (p.wantsTransfer) tags.push(el("span", { className: "tag bad" }, "Wants out"));
+      if (p.transferLock) tags.push(el("span", { className: "tag warn" }, "Locked"));
+      if (p.willRetire) tags.push(el("span", { className: "tag bad" }, "Retiring"));
+      if (p.retired) tags.push(el("span", { className: "tag bad" }, "Retired"));
       return el("tr", { className: "clickable" + (p.team === ovData.myTag ? " mine" : ""), onclick: guard(() => pick(p.ref)) },
         el("td", {}, el("b", {}, p.nick)), el("td", {}, p.teamName), el("td", {}, p.country || "–"),
         el("td", {}, p.age ?? "–"), el("td", {}, p.role || "–"),
         el("td", {}, el("span", { className: "ratPill " + (p.rating >= 80 ? "hi" : p.rating >= 60 ? "good" : "") }, p.rating)),
         el("td", {}, p.title || "–"), el("td", {}, p.potential != null ? p.potential + " %" : "–"),
-        el("td", {}, p.wage ? "$" + p.wage.toLocaleString("da-DK") : "–"), el("td", {}, ...tags));
+        el("td", {}, p.wage ? "$" + p.wage.toLocaleString("en-US") : "–"), el("td", {}, ...tags));
     }));
   } else if (ovTab === "teams") {
     rows = ovData.teams.filter(t => !q || `${t.name} ${t.tag} ${t.country}`.toLowerCase().includes(q)).sort(cmp);
-    makeHead([["rank", "Rang"], ["name", "Hold"], ["country", "Land"], ["rating", "Styrke"],
-      ["pr", "PR"], ["ers", "ERS"], ["squad", "Spillere"], ["budget", "Transferbudget ($)"], ["", ""]]);
+    makeHead([["rank", "Rank"], ["name", "Team"], ["country", "Country"], ["rating", "Rating"],
+      ["pr", "PR"], ["ers", "ERS"], ["squad", "Squad"], ["budget", "Transfer Budget ($)"], ["", ""]]);
     const shown = rows.slice(0, ovLimit);
     $("ovBody").replaceChildren(...shown.map(t => {
-      const editBtn = el("button", { type: "button", className: "small", onclick: guard(e => { e.stopPropagation(); return openTeam(t.tag); }) }, "Redigér");
+      const editBtn = el("button", { type: "button", className: "small", onclick: guard(e => { e.stopPropagation(); return openTeam(t.tag); }) }, "Edit");
       return el("tr", {
         className: "clickable" + (t.mine ? " mine" : ""),
-        onclick: () => { ovTab = "players"; ovTeamTag = t.tag; $("ovSearch").value = ""; $("ovPlayerFilter").value = "all"; $("ovPlayerRole").value = "all"; ovLimit = 100; renderOverview(); status(`Viser spillere på ${t.name}.`); }
+        onclick: () => { ovTab = "players"; ovTeamTag = t.tag; $("ovSearch").value = ""; $("ovPlayerFilter").value = "all"; $("ovPlayerRole").value = "all"; ovLimit = 100; renderOverview(); status(`Showing players on ${t.name}.`); }
       },
         el("td", {}, t.rank < 9999 ? "#" + t.rank : "–"), el("td", {}, el("b", {}, t.name), " ", el("small", { className: "sub" }, t.tag)),
         el("td", {}, t.country || "–"),
         el("td", {}, el("span", { className: "ratPill " + (t.rating >= 17 ? "hi" : t.rating >= 13 ? "good" : "") }, t.rating.toFixed(1))),
         el("td", {}, t.pr),
         el("td", {}, Math.round(t.ers)), el("td", {}, t.squad),
-        el("td", {}, "$" + t.budget.toLocaleString("da-DK")), el("td", {}, editBtn));
+        el("td", {}, "$" + t.budget.toLocaleString("en-US")), el("td", {}, editBtn));
     }));
   } else {
     const sf = $("ovStaffFilter").value, sr = $("ovStaffRole").value;
@@ -2350,8 +2350,8 @@ function renderOverview() {
       if (q && !`${s.nick} ${s.teamName} ${s.team} ${s.country} ${s.role}`.toLowerCase().includes(q)) return false;
       return true;
     }).sort(cmp);
-    makeHead([["nick", "Navn"], ["role", "Rolle"], ["teamName", "Hold"], ["country", "Land"],
-      ["age", "Alder"], ["rating", "Omdømme"], ["wage", "Løn ($)"]]);
+    makeHead([["nick", "Name"], ["role", "Role"], ["teamName", "Team"], ["country", "Country"],
+      ["age", "Age"], ["rating", "Reputation"], ["wage", "Wage ($)"]]);
     const shown = rows.slice(0, ovLimit);
     $("ovBody").replaceChildren(...shown.map(s => el("tr", {
       className: "clickable" + (s.team === ovData.myTag ? " mine" : ""), onclick: guard(() => pick(s.ref))
@@ -2359,12 +2359,12 @@ function renderOverview() {
       el("td", {}, el("b", {}, s.nick)), el("td", {}, s.role || "–"), el("td", {}, s.teamName),
       el("td", {}, s.country || "–"), el("td", {}, s.age ?? "–"),
       el("td", {}, el("span", { className: "ratPill " + (s.rating >= 80 ? "hi" : s.rating >= 60 ? "good" : "") }, s.rating)),
-      el("td", {}, s.wage ? "$" + s.wage.toLocaleString("da-DK") : "–"))));
+      el("td", {}, s.wage ? "$" + s.wage.toLocaleString("en-US") : "–"))));
   }
-  const teamNote = ovTab === "players" && ovTeamTag ? ` på ${ovTeamTag}` : "";
-  $("ovCount").textContent = `Viser ${Math.min(rows.length, ovLimit).toLocaleString("da-DK")} af ${rows.length.toLocaleString("da-DK")}${teamNote}`;
+  const teamNote = ovTab === "players" && ovTeamTag ? ` on ${ovTeamTag}` : "";
+  $("ovCount").textContent = `Showing ${Math.min(rows.length, ovLimit).toLocaleString("en-US")} of ${rows.length.toLocaleString("en-US")}${teamNote}`;
   $("ovMore").hidden = rows.length <= ovLimit;
-  if (!rows.length) $("ovBody").append(el("tr", {}, el("td", { colSpan: 10, className: "hint" }, "Ingen fundet.")));
+  if (!rows.length) $("ovBody").append(el("tr", {}, el("td", { colSpan: 10, className: "hint" }, "None found.")));
 }
 
 async function openBackups() {
@@ -2376,47 +2376,47 @@ async function openBackups() {
   $("subtitle").textContent = $("slot").selectedOptions[0]?.text || "";
   $("backupList").replaceChildren(...rows.map(r => el("div", { className: "backup" },
     el("div", {}, el("b", {}, r.time || r.file), " ",
-      el("small", { className: "sub" }, [r.gameDate && "spildato " + r.gameDate, r.size + " MB", r.first && "original før første rettelse"].filter(Boolean).join(" · "))),
-    el("button", { onclick: guard(() => restore(r)) }, "Gendan"))));
-  if (!rows.length) $("backupList").append(el("p", { className: "hint", style: "margin:0" }, "Der er ingen backups endnu. De oprettes automatisk ved første gem."));
+      el("small", { className: "sub" }, [r.gameDate && "game date " + r.gameDate, r.size + " MB", r.first && "original before first edit"].filter(Boolean).join(" · "))),
+    el("button", { onclick: guard(() => restore(r)) }, "Restore"))));
+  if (!rows.length) $("backupList").append(el("p", { className: "hint", style: "margin:0" }, "No backups yet. One is created automatically the first time you save."));
   status("");
 }
 
 async function restore(r) {
-  if (!confirm(`Læg backuppen fra ${r.time} tilbage?\n\nDet gemte spil, som det ser ud nu, bliver taget som backup først.`)) return;
-  status("Gendanner…");
+  if (!confirm(`Restore the backup from ${r.time}?\n\nYour current save file will be backed up first.`)) return;
+  status("Restoring…");
   const result = await api("restore", {}, { file: r.file });
   await loadPeople();
   await openBackups();
-  status("Backuppen er lagt tilbage. Ny backup: " + result.backup, "ok");
+  status("Backup restored. New backup of previous file: " + result.backup, "ok");
 }
 
 async function release() {
-  if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
-  if (!confirm(`Gør ${current.nick} til fri agent?`)) return;
-  status("Fritstiller…");
+  if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+  if (!confirm(`Release ${current.nick} to free agents?`)) return;
+  status("Releasing…");
   const result = await api("release", {}, { stamp, ref: current.ref, anyTeam: !current.mine });
   await afterWrite(result, result.ref);
-  status(`${current.nick} er nu fri agent. Backup: ${result.backup}`, "ok");
+  status(`${current.nick} is now a free agent. Backup: ${result.backup}`, "ok");
 }
 
 async function movePerson() {
   const tag = $("moveTeam").value;
-  if (!tag) return status("Vælg et målhold først.", "error");
+  if (!tag) return status("Select a target team first.", "error");
   const teamLabel = $("moveTeam").selectedOptions[0]?.text || tag;
-  if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
-  status("Flytter…");
+  if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+  status("Moving…");
   const result = await api("move", {}, { stamp, ref: current.ref, team: tag, end: $("moveEnd").value, wage: Number($("moveWage").value) });
   await afterWrite(result, result.ref);
-  status(`${current.nick} er flyttet til ${teamLabel}. Backup: ${result.backup}`, "ok");
+  status(`${current.nick} was moved to ${teamLabel}. Backup: ${result.backup}`, "ok");
 }
 
 function openCreate() {
   if (!mayLeave()) return;
   clearEdits();
   show("createView");
-  $("title").textContent = "Ny spiller";
-  $("subtitle").textContent = "Bliver hentet direkte til dit hold";
+  $("title").textContent = "New Player";
+  $("subtitle").textContent = "Signed directly to your team";
   $("cEnd").value = $("cEnd").value || defaultEnd;
   status("");
 }
@@ -2425,23 +2425,23 @@ async function afterWrite(result, ref) {
   clearEdits();
   await loadPeople();
   await pick(ref, true);
-  status("Gemt. Backup: " + result.backup, "ok");
+  status("Saved. Backup: " + result.backup, "ok");
 }
 
 async function save() {
-  status("Gemmer…");
+  status("Saving…");
   $("save").disabled = true;
   try {
     const result = await api("save", {}, { stamp, ref: view === "personView" ? current.ref : null, teamTag: view === "teamView" ? currentTeamTag : null, ...edits });
     if (view === "personView") await afterWrite(result, current.ref);
-    else if (view === "teamView") { clearEdits(); await openTeam(currentTeamTag); status("Gemt. Backup: " + result.backup, "ok"); }
-    else { clearEdits(); await ({ incomeView: openIncome, gearView: openGear, transfersView: openTransfers, achievementsView: openAchievements, trainingView: openTraining }[view] || openFinances)(); status("Gemt. Backup: " + result.backup, "ok"); }
+    else if (view === "teamView") { clearEdits(); await openTeam(currentTeamTag); status("Saved. Backup: " + result.backup, "ok"); }
+    else { clearEdits(); await ({ incomeView: openIncome, gearView: openGear, transfersView: openTransfers, achievementsView: openAchievements, trainingView: openTraining }[view] || openFinances)(); status("Saved. Backup: " + result.backup, "ok"); }
   } finally { refreshSave(); }
 }
 
 async function sign() {
-  if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
-  status("Henter…");
+  if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+  status("Signing…");
   const result = await api("sign", {}, { stamp, ref: current.ref, end: $("signEnd").value, wage: Number($("signWage").value) });
   $("scope").value = "team";
   $("search").value = "";
@@ -2449,8 +2449,8 @@ async function sign() {
 }
 
 async function create() {
-  if (!$("cNick").value.trim()) throw new Error("Skriv et kaldenavn.");
-  status("Opretter spiller…");
+  if (!$("cNick").value.trim()) throw new Error("Enter a nickname.");
+  status("Creating player…");
   const result = await api("create", {}, {
     stamp, nick: $("cNick").value, first: $("cFirst").value, last: $("cLast").value, birth: $("cBirth").value,
     role: Number($("cRole").value), role2: Number($("cRole2").value), end: $("cEnd").value, wage: Number($("cWage").value),
@@ -2460,7 +2460,7 @@ async function create() {
   $("scope").value = "team";
   $("search").value = "";
   await afterWrite(result, result.ref);
-  status("Spilleren er oprettet og hentet til dit hold.", "ok");
+  status("Player created and signed to your team.", "ok");
 }
 
 async function openSlot() {
@@ -2469,7 +2469,7 @@ async function openSlot() {
   clearEdits();
   $("search").value = "";
   $("scope").value = "team";
-  status("Indlæser gemt spil…");
+  status("Loading saved game…");
   const people = await loadPeople();
   const first = people.find(p => p.me) || people[0];
   if (first) await pick(first.ref, true); else await openFinances();
@@ -2527,7 +2527,7 @@ $("addButton").onclick = () => {
 };
 $("allApply").onclick = () => {
   const value = Number($("allValue").value);
-  if (!(value >= 1 && value <= 20)) return status("Vælg en værdi fra 1 til 20.", "error");
+  if (!(value >= 1 && value <= 20)) return status("Choose a value from 1 to 20.", "error");
   for (const box of $("statColumns").querySelectorAll(".stat")) box.set(value);
 };
 $("save").onclick = guard(save);
@@ -2541,7 +2541,7 @@ $("cancel").onclick = guard(async () => {
   else if (view === "achievementsView") await openAchievements();
   else if (view === "trainingView") await openTraining();
   else if (view === "teamView" && currentTeamTag) await openTeam(currentTeamTag);
-  status("Ændringer fortrudt.");
+  status("Changes discarded.");
 });
 document.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {

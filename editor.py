@@ -1,4 +1,4 @@
-"""Lokal editor til gemte spil i Esports Manager 2026. Start: python editor.py"""
+"""Local save editor for Esports Manager 2026. Start: python editor.py"""
 import datetime, glob, json, os, re, secrets, shutil, subprocess, sys, threading, time, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -44,26 +44,26 @@ LAWSUIT, BANKRUPTCY, INACTIVITY = 33, 40, 43
 ACHIEVEMENTS, STANDINGS = 41, 69
 T_SPONSORS, TOUR_PRIZE = 17, 6
 T_RATING, T_PR, T_ERS, T_PREV_RANK = 7, 8, 13, 30
-TEAM_BUDGETS = {"transfer": (9, "Transferbudget ($)"), "operational": (10, "Driftsbudget ($)"),
-                "wage": (11, "Lønbudget ($)"), "marketing": (12, "Marketingbudget ($)")}
-SHOP, OWNED, EQUIPPED, I_PRICE = 11, 14, 15, 6  # butikkens katalog, ejet udstyr, udstyr i brug; felt 6 = pris
-# Holdets kortkendskab pr. kort (MapTraining i spillet). Filen har tre ens kort: nu, i går og for en måned
-# siden. Hvilket der er "nu", kan ikke ses sikkert, så editoren sætter alle tre.
+TEAM_BUDGETS = {"transfer": (9, "Transfer budget ($)"), "operational": (10, "Operational budget ($)"),
+                "wage": (11, "Wage budget ($)"), "marketing": (12, "Marketing budget ($)")}
+SHOP, OWNED, EQUIPPED, I_PRICE = 11, 14, 15, 6  # shop catalogue, owned items, equipped items; field 6 = price
+# Team map familiarity per map (MapTraining in game). The file stores three identical maps: now, yesterday and a month
+# ago. Which one is "now" is not proven, so the editor updates all three.
 T_MAP_TRAINING = (31, 34, 35)
 MAP_NAMES = ["Dust II", "Inferno", "Mirage", "Nuke", "Overpass", "Ancient", "Train", "Anubis", "Cache"]
-GEAR_SLOTS = {1: "Mus", 2: "Musemåtte", 3: "Tastatur", 10: "Headset", 5: "Skærm", 6: "Computer",
-              7: "Stol", 9: "Bord", 8: "Drik", 4: "Bootcamp"}
+GEAR_SLOTS = {1: "Mouse", 2: "Mousepad", 3: "Keyboard", 10: "Headset", 5: "Monitor", 6: "PC",
+              7: "Chair", 9: "Desk", 8: "Drink", 4: "Bootcamp"}
 BONUS_NAMES = ["Skill", "AWP", "Rifle", "Pistol", "Reaction", "Leader", "Creativity", "Teamwork", "Conflict",
                "Morale", "Loyalty", "Grenades", "Clutch", "Tactic", "Productivity", "Stress Resistance",
                "Perception", "Immunity", "Strength", "Endurance"]
-VETO_MAPS = [("", "(ingen)"), ("dust", "Dust II"), ("inferno", "Inferno"), ("mirage", "Mirage"), ("nuke", "Nuke"),
+VETO_MAPS = [("", "(none)"), ("dust", "Dust II"), ("inferno", "Inferno"), ("mirage", "Mirage"), ("nuke", "Nuke"),
              ("overpass", "Overpass"), ("ancient", "Ancient"), ("train", "Train"), ("anubis", "Anubis"), ("cache", "Cache")]
 VETO_MAP_KEYS = {k for k, _ in VETO_MAPS}
 SPONSOR_TYPES = ("Hardware Peripherals Infrastructure Apparel Consumables Lifestyle Finance Betting Culture "
                  "Onboarding Automotive Hygiene Logistics Media Travel").split()
-FINANCE_TYPES = ("Løn Transfer Leje Billetter Hotel Butik Kontrakt Turnering Sponsor Deltagelse "
-                 "Årsbonus Lån Retssag Stickers Akademi").split()
-T_TAG, T_NAME, T_LINEUP, T_SQUAD, T_STAFF = 0, 2, 14, 15, 16  # felter i et hold
+FINANCE_TYPES = ("Wages Transfer Rent Tickets Hotel Shop Contract Tournament Sponsor Participation "
+                 "AnnualBonus Loan Lawsuit Stickers Academy").split()
+T_TAG, T_NAME, T_LINEUP, T_SQUAD, T_STAFF = 0, 2, 14, 15, 16  # team fields
 P_ID, P_NICK, P_FIRST, P_LAST, P_TEAM, P_RATING, P_CONTRACT, P_STATS, P_ROLE = 0, 1, 2, 3, 6, 9, 11, 14, 18
 P_BENCH_WEEKS, P_BENCHED_SINCE = 30, 57
 P_WANTS_TRANSFER, P_TRANSFER_EXPIRY, P_TRANSFER_REASON, P_RETIRED = 40, 41, 42, 43
@@ -72,54 +72,54 @@ P_WILL_RETIRE, P_RETIRE_MONTH, P_RETIRE_LETTER, P_RETIRE_BEFORE, P_RETIRE_LEFT =
 P_EARLY_RETIRE, P_RETIRE_DATE = 53, 54
 P_TITLE, P_POTENTIAL, P_WAGE_QUOTE, P_TRANSFER_LOCK, P_FIXED_POTENTIAL, P_CEILING = 55, 58, 60, 61, 62, 65
 EMPTY_DATE_RAW = Raw(b"\xc7\x0c\xff" + EMPTY_DATE)
-TRANSFER_REASONS = {0: "Ingen", 1: "Dårlig stime", 2: "Faldende prestige", 3: "Lav moral",
-                    4: "Ambitionsforskel", 5: "Lav loyalitet"}
+TRANSFER_REASONS = {0: "None", 1: "Bad streak", 2: "Prestige decline", 3: "Low morale",
+                    4: "Ambition mismatch", 5: "Low loyalty"}
 ACHIEVEMENT_HINTS = {
-    "Rising Star": "Hent et ungt talent med højt potentiale",
-    "Scout of the Year": "Hent 50 spillere i alt",
-    "Dream Team": "5 spillere på holdet med mindst 4 stjerner",
-    "New Face": "Hent en spiller til over $1.000.000",
-    "Coaching Hire": "Ansæt en stærk coach (rating 16+)",
-    "Risky Investor": "Hent en spiller med højt potentiale/risiko",
-    "Financial Cushion": "Samlet klubbudget (opdateres fra klubbens penge i spillet)",
-    "Podium Newbie": "Slut i top 4 i en turnering",
-    "Consistency": "Slut i top 4 i 5 turneringer i træk",
-    "Academy Star": "Udvikl en akademispiller til rating 16+",
-    "Global Scout": "Hent spillere fra 5 forskellige lande",
-    "CasualMajor": "Vind en Major på Casual",
-    "EasyMajor": "Vind en Major på Easy",
-    "NormalMajor": "Vind en Major på Normal",
-    "HardMajor": "Vind en Major på Hard",
+    "Rising Star": "Sign a young talent with high potential",
+    "Scout of the Year": "Sign 50 players in total",
+    "Dream Team": "Have 5 players on your roster with at least 4 stars",
+    "New Face": "Sign a player for over $1,000,000",
+    "Coaching Hire": "Hire a strong coach (rating 16+)",
+    "Risky Investor": "Sign a player with high potential/risk",
+    "Financial Cushion": "Total club budget (updated from club funds in game)",
+    "Podium Newbie": "Finish in the top 4 of a tournament",
+    "Consistency": "Finish in the top 4 in 5 consecutive tournaments",
+    "Academy Star": "Develop an academy player to rating 16+",
+    "Global Scout": "Sign players from 5 different countries",
+    "CasualMajor": "Win a Major on Casual difficulty",
+    "EasyMajor": "Win a Major on Easy difficulty",
+    "NormalMajor": "Win a Major on Normal difficulty",
+    "HardMajor": "Win a Major on Hard difficulty",
 }
 META_GAME_DATE = 10
 
-CLUB_FIELDS = {  # nøgle: (felt i holdet, navn, type)
-    "description": (5, "Beskrivelse", "text"), "country": (3, "Land", "country"),
-    "pr": (T_PR, "PR-rating (0-100)", "int100"),
-    "trophies": (27, "Trofæer", "int10k"), "achPoints": (47, "Præstationspoint", "int10k"),
-    "firstPick": (23, "Første valg (kort)", "vetomap"), "firstBan": (24, "Første ban (kort)", "vetomap"),
-    "color": (18, "Farve 1", "color"), "color2": (25, "Farve 2", "color"),
+CLUB_FIELDS = {  # key: (team field, label, type)
+    "description": (5, "Description", "text"), "country": (3, "Country", "country"),
+    "pr": (T_PR, "PR Rating (0-100)", "int100"),
+    "trophies": (27, "Trophies", "int10k"), "achPoints": (47, "Achievement Points", "int10k"),
+    "firstPick": (23, "First Pick Map", "vetomap"), "firstBan": (24, "First Ban Map", "vetomap"),
+    "color": (18, "Primary Color", "color"), "color2": (25, "Secondary Color", "color"),
 }
-FIELDS = {  # nøgle: (felt, navn, type)
-    "first": (2, "Fornavn", "text"), "last": (3, "Efternavn", "text"), "country": (5, "Land", "country"),
-    "birth": (10, "Fødselsdato", "date"), "reputation": (9, "Omdømme", "number"),
-    "form": (22, "Form", "number"), "earnings": (27, "Indtjening ($)", "number"),
-    "bio": (20, "Beskrivelse", "longtext"),
+FIELDS = {  # key: (field, label, type)
+    "first": (2, "First Name", "text"), "last": (3, "Last Name", "text"), "country": (5, "Country", "country"),
+    "birth": (10, "Birth Date", "date"), "reputation": (9, "Reputation", "number"),
+    "form": (22, "Form", "number"), "earnings": (27, "Career Earnings ($)", "number"),
+    "bio": (20, "Bio", "longtext"),
 }
 SQUAD_ONLY = {"form", "earnings", "bio"}
-CHOICES = {  # nøgle: (sti i personen, navn, muligheder, kun spillere)
-    "role": ((18,), "Rolle", {0: "None", 1: "AWPer", 2: "Rifler"}, True),
-    "role2": ((19,), "Rolle 2", {0: "None", 1: "Support", 2: "Lurker", 8: "Sniper"}, True),
-    "igl": ((23,), "IGL", {0: "Nej", 1: "Ja"}, True),
-    "mood": ((12, 0), "Humør", dict(enumerate(
+CHOICES = {  # key: (path in person, label, options, players only)
+    "role": ((18,), "Role", {0: "None", 1: "AWPer", 2: "Rifler"}, True),
+    "role2": ((19,), "Secondary Role", {0: "None", 1: "Support", 2: "Lurker", 8: "Sniper"}, True),
+    "igl": ((23,), "IGL", {0: "No", 1: "Yes"}, True),
+    "mood": ((12, 0), "Mood", dict(enumerate(
         "Crushed Burnout Irritated Depressed Nervous Focused Calm Happy Motivated Charged".split())), False),
     "status": ((13, 0), "Status", dict(enumerate("Injured Sick Vacation OnEvent Active".split())), False),
-    # Spillerens ry (ReputationTier i spillet). Felt 64 er ryet, spilleren startede med, og røres ikke.
-    "title": ((55,), "Ry", dict(enumerate("NoName Novice Competitor Prodigy Decent Sensation WorldStar Superstar "
+    # Player reputation title (ReputationTier in game). Field 64 is the starting tier and is left untouched.
+    "title": ((55,), "Reputation Title", dict(enumerate("NoName Novice Competitor Prodigy Decent Sensation WorldStar Superstar "
                                           "WorldElite Legend".split())), True),
 }
 BUDGETS = {"transfers": (4, "Transfers"), "wages": (0, "Wages"), "marketing": (2, "Marketing"),
-           "operations": (3, "Operations"), "unallocated": (1, "Ufordelt")}
+           "operations": (3, "Operations"), "unallocated": (1, "Unallocated")}
 STAFF_ROLES = {1: "Coach", 2: "Physiotherapist", 4: "Scout", 8: "Psychologist", 16: "Analyst",
                32: "PR Manager", 64: "CFO", 128: "Lawyer", 256: "Event Manager", 512: "CEO"}
 NAMES = ["Skill", "AWP", "Rifle", "Pistol", "Grenades", "Creativity", "Clutch", "Tactic", "Leader", "Teamwork",
@@ -181,7 +181,7 @@ class Save:
         teams = d.section(TEAMS).value
         self.team_idx = next((i for i, t in enumerate(teams) if t.value[T_NAME].value == self.team_name), None)
         if self.team_idx is None:
-            raise UserError("Kunne ikke finde dit hold i filen.")
+            raise UserError("Could not find your team in the save file.")
         self.tag = teams[self.team_idx].value[T_TAG].value
         self.team_words = {t.value[k].value for t in teams for k in (0, 1, 2) if t.value[k].kind == "str"}
         self.team_by_tag = {}  # hold-tag (som personerne bruger) -> hold-nummer
@@ -200,7 +200,7 @@ class Save:
                 team = text_or_empty(f[P_TEAM])
                 self.people.append({
                     "ref": f"{s}:{i}", "s": s, "i": i, "id": text_or_empty(f[P_ID]),
-                    "nick": text_or_empty(f[P_NICK]) or full or "(uden navn)", "full": full, "team": team,
+                    "nick": text_or_empty(f[P_NICK]) or full or "(unnamed)", "full": full, "team": team,
                     "staff": s == STAFF, "free": not team, "rating": f[P_RATING].value if f[P_RATING].kind == "int" else 0,
                     "role": STAFF_ROLES.get(f[P_ROLE].value, "") if s == STAFF else "",
                     "me": s == STAFF and text_or_empty(f[P_NICK]) == self.my_nick,
@@ -211,9 +211,9 @@ class Save:
         try:
             s, i = (int(x) for x in ref.split(":"))
         except ValueError:
-            raise UserError("Ukendt person.")
+            raise UserError("Unknown person.")
         if s not in (SQUAD, STAFF) or not 0 <= i < self.doc.count(s):
-            raise UserError("Ukendt person.")
+            raise UserError("Unknown person.")
         return self.people[i if s == SQUAD else self.doc.count(SQUAD) + i]
 
     def team(self, index=None):
@@ -328,7 +328,7 @@ class Store:
     def load(self, slot_id):
         with self.lock:
             if slot_id not in {s["id"] for s in self.slots()}:
-                raise UserError("Ukendt gemt spil.")
+                raise UserError("Unknown save slot.")
             folder = os.path.join(self.root_dir, slot_id)
             stamp = os.stat(os.path.join(folder, "SlotData.mpack")).st_mtime_ns
             c = self.current
@@ -341,17 +341,17 @@ class Store:
             return self.current
 
     def write(self, save, stamp, edits):
-        """Kontrollér, tag backup og gem. Returnerer stien til backuppen."""
+        """Verify, create backup and save. Returns the backup path."""
         with self.lock:
             if str(save.stamp) != str(stamp):
-                raise UserError("Spillet har gemt, siden du åbnede siden. Genindlæs siden og prøv igen.")
+                raise UserError("The game saved after you opened this page. Reload the page and try again.")
             if not edits:
-                raise UserError("Der er ingen ændringer at gemme.")
+                raise UserError("There are no changes to save.")
             self.check_game()
             try:
                 new = save.doc.apply(edits)
             except FormatError as e:
-                raise UserError(f"Kontrollen af den nye fil fejlede ({e}). Intet er gemt.")
+                raise UserError(f"Verification of the new file failed ({e}). Nothing was saved.")
             target = os.path.join(self.root_dir, save.slot_id, "SlotData.mpack")
             backup = self.backup(save.slot_id)
             replace_file(target, new.data)
@@ -364,7 +364,7 @@ class Store:
 
     def check_game(self):
         if self.is_real() and game_running():
-            raise UserError("Luk Esports Manager 2026 helt, og prøv igen.")
+            raise UserError("Please close Esports Manager 2026 completely and try again.")
 
     def backup_root(self):
         return os.path.join(HERE if self.is_real() else os.path.dirname(self.root_dir), "backup")
@@ -426,7 +426,7 @@ class Store:
         with self.lock:
             files = self.backup_files(slot_id)
             if name not in files:
-                raise UserError("Ukendt backup.")
+                raise UserError("Unknown backup.")
             self.check_game()
             data_path, meta_path = files[name]
             with open(data_path, "rb") as f:
@@ -434,7 +434,7 @@ class Store:
             try:
                 Doc(data)
             except Exception:
-                raise UserError("Backuppen kan ikke læses, så den er ikke lagt tilbage.")
+                raise UserError("The backup could not be read, so it was not restored.")
             meta = None
             if os.path.isfile(meta_path):
                 with open(meta_path, "rb") as f:
@@ -461,8 +461,8 @@ def person_paths(save, p):
     doc, base = save.doc, (p["s"], p["i"])
     f = doc.record(*base).value
     found = {}
-    if f[P_NICK].kind == "str" and not p["me"]:  # dit eget navn står også i spillets oversigtsfil
-        found["nick"] = (base + (P_NICK,), "Navn i spillet" if p["staff"] else "Kaldenavn", "nick")
+    if f[P_NICK].kind == "str" and not p["me"]:  # your own name is also stored in SlotMeta
+        found["nick"] = (base + (P_NICK,), "In-Game Name" if p["staff"] else "Nickname", "nick")
     for key, (index, label, kind) in FIELDS.items():
         if (key in SQUAD_ONLY and p["staff"]) or index >= len(f):
             continue
@@ -477,15 +477,15 @@ def person_paths(save, p):
         if n.kind in ("int", "bool") and int(n.value) in options:
             found[key] = (base + steps, label, "select")
     if not p["staff"] and len(f) > P_FIXED_POTENTIAL and f[P_FIXED_POTENTIAL].kind == "float":
-        found["potential"] = (base + (P_FIXED_POTENTIAL,), "Potentiale / loft (%)", "percent")
+        found["potential"] = (base + (P_FIXED_POTENTIAL,), "Potential / Ceiling (%)", "percent")
     c = f[P_CONTRACT].value
     if len(c) > 7:
-        for key, index, label in (("start", 1, "Kontrakt start"), ("end", 2, "Kontrakt slut")):
+        for key, index, label in (("start", 1, "Contract Start"), ("end", 2, "Contract End")):
             if read_date(c[index]):
                 found[key] = (base + (P_CONTRACT, index), label, "date")
         history = c[7].value
         if history and history[0].value and history[0].value[-1].kind == "float":
-            found["wage"] = (base + (P_CONTRACT, 7, 0, len(history[0].value) - 1), "Løn pr. måned ($)", "money")
+            found["wage"] = (base + (P_CONTRACT, 7, 0, len(history[0].value) - 1), "Monthly Wage ($)", "money")
     return found
 
 
@@ -559,9 +559,9 @@ def check_number(value, lo, hi, what):
     try:
         v = float(value)
     except (TypeError, ValueError):
-        raise UserError(f"{what} skal være et tal.")
+        raise UserError(f"{what} must be a number.")
     if not lo <= v <= hi:
-        raise UserError(f"{what} skal være mellem {lo:,} og {hi:,}.".replace(",", "."))
+        raise UserError(f"{what} must be between {lo:,} and {hi:,}.")
     return v
 
 
@@ -571,21 +571,21 @@ def encode_field(kind, node, value, label, save=None, limit=60):
     if kind == "text":
         text = str(value).strip()
         if len(text.encode("utf-8")) > limit:
-            raise UserError(f"{label} er for lang.")
+            raise UserError(f"{label} is too long.")
         return Raw(pack(text if text or node.kind == "str" else None))
     if kind == "country":
         if value != node.value and value not in save.countries:
-            raise UserError("Vælg et land fra listen.")
+            raise UserError("Select a country from the list.")
         return Raw(pack(str(value)))
     if kind == "vetomap":
         val = str(value)
         if val != node.value and val not in VETO_MAP_KEYS:
-            raise UserError("Vælg et kort fra listen.")
+            raise UserError("Select a map from the list.")
         return Raw(pack(val))
     if kind == "color":
         color = str(value).upper()
         if not re.fullmatch(r"#[0-9A-F]{6}", color):
-            raise UserError(f"{label}: ugyldig farve.")
+            raise UserError(f"{label}: invalid color.")
         return Raw(pack(color))
     if kind == "number":
         return Raw(pack(int(check_number(value, 0, 2_000_000_000, label))))
@@ -599,24 +599,24 @@ def encode_field(kind, node, value, label, save=None, limit=60):
         try:
             return pack_date(value)
         except ValueError:
-            raise UserError(f"{label}: ugyldig dato.")
-    raise UserError("Feltet kan ikke rettes.")
+            raise UserError(f"{label}: invalid date.")
+    raise UserError("This field cannot be edited.")
 
 
 def rename_edits(save, p, new):
-    """Skift kaldenavn alle de steder i filen, hvor spilleren omtales ved det."""
+    """Change nickname everywhere in the save file where the player is referenced by it."""
     old = save.doc.record(p["s"], p["i"]).value[P_NICK].value
     new = str(new).strip()
     if not new or len(new.encode("utf-8")) > 30:
-        raise UserError("Kaldenavnet skal være 1-30 tegn.")
+        raise UserError("Nickname must be 1-30 characters.")
     if new == old:
         return {}
     if old in save.team_words or new in save.team_words:
-        raise UserError("Kaldenavnet er også navnet på et hold, så det kan ikke ændres sikkert.")
+        raise UserError("That nickname matches a team name, so it cannot be renamed safely.")
     if any(o is not p and old in (o["id"], o["nick"]) for o in save.people):
-        raise UserError("En anden person har samme navn, så det kan ikke ændres sikkert.")
+        raise UserError("Another person has the same name, so it cannot be renamed safely.")
     if save.doc.find_strings(new):
-        raise UserError(f"Navnet '{new}' er allerede i brug i det gemte spil.")
+        raise UserError(f"The name '{new}' is already in use in this save file.")
     edits = {}
     for path in save.doc.find_strings(old):
         if path[0] in (SQUAD, STAFF) and path[:2] != (p["s"], p["i"]):
@@ -631,14 +631,14 @@ def stat_edits(save, p, stats, added):
     """Rettelser af stats. Tilføjede stats kræver, at hele kortet skrives på ny."""
     path, current = stat_map(save, p)
     if path is None:
-        raise UserError("Personen har ingen stats i filen.")
+        raise UserError("This person has no stats in the save file.")
     clean = {}
     for key, value in {**stats, **added}.items():
         k = int(key)
         if not 0 <= k < len(NAMES):
-            raise UserError("Ukendt stat.")
+            raise UserError("Unknown stat.")
         if str(key) in stats and k not in current:
-            raise UserError("Personen har ikke den stat.")
+            raise UserError("This person does not have that stat.")
         clean[k] = check_number(value, 0, 20, NAMES[k])
     new_keys = [k for k in clean if k not in current]
     data = save.doc.data
@@ -670,19 +670,21 @@ def contract_ok(save, p):
 
 
 def sign_problem(save, p):
-    """Hvorfor personen ikke kan hentes til dit hold, eller None."""
+    """Why the person cannot be signed to your team, or None."""
     if p["team"] == save.tag:
-        return "Personen er allerede på dit hold."
+        return "This person is already on your team."
     if not p["free"] and p["team"] not in save.team_by_tag:
-        return "Kunne ikke finde personens nuværende hold i filen."
+        return "Could not find this person's current team in the save file."
     if not contract_ok(save, p):
-        return "Personens kontrakt ser anderledes ud end ventet, så den kan ikke hentes."
+        return "This person's contract has an unexpected format, so they cannot be signed."
     if p["staff"]:
         role = save.doc.record(p["s"], p["i"]).value[P_ROLE].value
         for sid in [x.value for x in save.team()[T_STAFF].value]:
             other = save.by_id.get(sid)
             if other and other["role"] == STAFF_ROLES.get(role):
-                return f"Du har allerede en {STAFF_ROLES.get(role, 'person i den rolle')}. Fjern den først."
+                rname = STAFF_ROLES.get(role, "staff member in that role")
+                art = "an" if rname[:1].lower() in "aeiou" else "a"
+                return f"You already have {art} {rname}. Release them first."
     return None
 
 
@@ -785,24 +787,24 @@ def player_training(save, p):
 
 
 def training_change(save, p, wanted):
-    """Ret spillerens træningsfokus. wanted: {træner-id: [attributter]}."""
+    """Update a player's training focus. wanted: {trainer_id: [stat_ids]}."""
     entries = training_entries(save)
     if entries is None:
-        raise UserError("Træningsplanen ser anderledes ud end ventet, så den kan ikke rettes.")
+        raise UserError("The training plan has an unexpected format and cannot be edited.")
     allowed = {t["trainer"]: t for t in player_training(save, p)}
     for tid, picks in wanted.items():
         t = allowed.get(tid)
         if not t:
-            raise UserError("Ukendt træner.")
+            raise UserError("Unknown trainer.")
         picks = [int(x) for x in picks]
         if len(picks) != t["count"] or len(set(picks)) != len(picks) \
                 or any(k not in [o[0] for o in t["options"]] for k in picks):
-            what = "1 attribut" if t["count"] == 1 else f"{t['count']} forskellige attributter"
-            raise UserError(f"Vælg {what} hos {t['name']}.")
+            what = "1 attribute" if t["count"] == 1 else f"{t['count']} different attributes"
+            raise UserError(f"Select {what} for {t['name']}.")
         mine = next((e for e in entries if e[0] == tid and e[1] == p["id"]), None)
         if mine:
             mine[2], mine[3] = picks, None
-        else:  # spilleren manglede en plan hos træneren
+        else:  # player had no plan with this trainer yet
             entries = add_player_training(save, entries, p["id"], None)
             next(e for e in entries if e[0] == tid and e[1] == p["id"])[2] = picks
     return training_edit(entries)
@@ -810,15 +812,15 @@ def training_change(save, p, wanted):
 
 def release_problem(save, p, allow_any=False):
     if p["free"]:
-        return "Personen har allerede ikke noget hold."
+        return "This person is already a free agent."
     if not allow_any and p["team"] != save.tag:
-        return "Personen er ikke på dit hold."
+        return "This person is not on your team."
     if p["team"] not in save.team_by_tag:
-        return "Kunne ikke finde personens hold i filen."
+        return "Could not find this person's team in the save file."
     if p["me"]:
-        return "Du kan ikke fjerne dig selv."
+        return "You cannot release yourself."
     if not contract_ok(save, p):
-        return "Personens kontrakt ser anderledes ud end ventet."
+        return "This person's contract has an unexpected format."
     return None
 
 
@@ -845,22 +847,22 @@ def release_edits(save, p, allow_any=False):
 
 
 def move_edits(save, p, target_tag, end, wage):
-    """Flyt enhver spiller eller staff til et valgfrit hold."""
+    """Move any player or staff member to any team."""
     if p["me"]:
-        raise UserError("Du kan ikke flytte dig selv.")
+        raise UserError("You cannot move yourself.")
     if target_tag == save.tag:
         return sign_edits(save, p, end, wage)
     target_idx = save.team_by_tag.get(target_tag)
     if target_idx is None:
-        raise UserError("Ukendt målhold.")
+        raise UserError("Unknown target team.")
     if p["team"] == target_tag:
-        raise UserError("Personen er allerede på det hold.")
+        raise UserError("This person is already on that team.")
     if not p["free"] and p["team"] not in save.team_by_tag:
-        raise UserError("Kunne ikke finde personens nuværende hold i filen.")
+        raise UserError("Could not find this person's current team in the save file.")
     if not contract_ok(save, p):
-        raise UserError("Personens kontrakt ser anderledes ud end ventet.")
+        raise UserError("This person's contract has an unexpected format.")
     if end <= save.game_date:
-        raise UserError("Kontrakten skal slutte efter spillets dato.")
+        raise UserError("Contract end date must be after the current game date.")
     doc, data, base = save.doc, save.doc.data, (p["s"], p["i"])
     f = doc.record(*base).value
     target_team = save.team(target_idx)
@@ -869,12 +871,13 @@ def move_edits(save, p, target_tag, end, wage):
         for sid in [x.value for x in target_team[T_STAFF].value]:
             other = save.by_id.get(sid)
             if other and other["role"] == role:
-                raise UserError(f"{save.team_name_of(target_tag)} har allerede en {role}. Fjern den først.")
+                art = "an" if (role or "")[:1].lower() in "aeiou" else "a"
+                raise UserError(f"{save.team_name_of(target_tag)} already has {art} {role}. Release them first.")
     edits = {base + (P_TEAM,): Raw(pack(target_tag)), base + (P_CONTRACT, 0): Raw(pack(True))}
     for index, value in ((1, save.game_date), (2, end), (3, save.game_date)):
         edits[base + (P_CONTRACT, index)] = pack_date(value)
     history = f[P_CONTRACT].value[7].value[0].value
-    edits[base + (P_CONTRACT, 7, 0, len(history) - 1)] = Raw(pack(float(check_number(wage, 0, 10_000_000, "Løn"))))
+    edits[base + (P_CONTRACT, 7, 0, len(history) - 1)] = Raw(pack(float(check_number(wage, 0, 10_000_000, "Wage"))))
     name = f[P_NICK].value
     if not p["free"]:
         old_idx = save.team_by_tag[p["team"]]
@@ -902,14 +905,14 @@ def sign_edits(save, p, end, wage, nick=None, role=None):
     doc, data, base = save.doc, save.doc.data, (p["s"], p["i"])
     f = doc.record(*base).value
     if end <= save.game_date:
-        raise UserError("Kontrakten skal slutte efter spillets dato.")
+        raise UserError("Contract end date must be after the current game date.")
     edits = {base + (P_TEAM,): Raw(pack(save.tag))}
     c = f[P_CONTRACT].value
     edits[base + (P_CONTRACT, 0)] = Raw(pack(True))
     for index, value in ((1, save.game_date), (2, end), (3, save.game_date)):
         edits[base + (P_CONTRACT, index)] = pack_date(value)
     history = c[7].value[0].value
-    edits[base + (P_CONTRACT, 7, 0, len(history) - 1)] = Raw(pack(float(check_number(wage, 0, 10_000_000, "Løn"))))
+    edits[base + (P_CONTRACT, 7, 0, len(history) - 1)] = Raw(pack(float(check_number(wage, 0, 10_000_000, "Wage"))))
     if not p["free"]:  # fra et andet hold: tag personen ud dér
         edits.update(leave_team_edits(save, save.team_by_tag[p["team"]], p, f[P_NICK].value))
     team = save.team()
@@ -945,7 +948,7 @@ def pick_blank_player(save):
         f = save.doc.record(p["s"], p["i"]).value
         if len(f) > 43 and f[43].kind == "bool" and not f[43].value and len(f[P_CONTRACT].value) > 7:
             return p
-    raise UserError("Fandt ingen ledig fri spiller at bruge.")
+    raise UserError("No available blank free-agent player found.")
 
 
 # ---------------------------------------------------------------- API
@@ -976,14 +979,14 @@ def api_save(store, save, body):
         allowed = person_paths(save, p)
         for key, value in (body.get("fields") or {}).items():
             if key not in allowed:
-                raise UserError("Feltet findes ikke på denne person.")
+                raise UserError("That field does not exist on this person.")
             path, label, kind = allowed[key]
             if kind == "nick":
                 edits.update(rename_edits(save, p, value))
             elif kind == "select":
                 options = CHOICES[key][2]
                 if int(value) not in options:
-                    raise UserError("Ugyldigt valg.")
+                    raise UserError("Invalid selection.")
                 node = save.doc.node(path)
                 edits[path] = Raw(pack(bool(int(value)) if node.kind == "bool" else int(value)))
                 if key == "status" and int(value) == 4:
@@ -1009,8 +1012,8 @@ def api_save(store, save, body):
         p = save.person(ref)
         path = person_paths(save, p).get("wage")
         if p["team"] != save.tag or not path:
-            raise UserError("Lønnen kan ikke rettes for den person.")
-        edits[path[0]] = encode_field("money", None, value, f"Løn for {p['nick']}")
+            raise UserError("Wage cannot be edited for this person.")
+        edits[path[0]] = encode_field("money", None, value, f"Wage for {p['nick']}")
     if body.get("club"):
         team = save.team()
         for key, value in body["club"].items():
@@ -1018,19 +1021,19 @@ def api_save(store, save, body):
                 edits.update(ers_edits(save, {"ers": value}))
                 continue
             if key not in CLUB_FIELDS:
-                raise UserError("Ukendt felt på klubben.")
+                raise UserError("Unknown club field.")
             index, label, kind = CLUB_FIELDS[key]
             expected = "int" if kind in ("int100", "int10k") else "str"
             if team[index].kind != expected:
-                raise UserError(f"{label} ser anderledes ud end ventet, så det kan ikke rettes.")
+                raise UserError(f"{label} has an unexpected format and cannot be edited.")
             edits[save.team_path(index)] = encode_field(kind, team[index], value, label, save, limit=200)
     if body.get("budgets"):
         section = save.doc.section(FINANCE)
         if section.kind != "array" or len(section.value) != 6 or any(n.kind != "int" for n in section.value[:5]):
-            raise UserError("Regnskabet ser anderledes ud end ventet, så det kan ikke rettes.")
+            raise UserError("Finances have an unexpected format and cannot be edited.")
         for key, value in body["budgets"].items():
             if key not in BUDGETS:
-                raise UserError("Ukendt budget.")
+                raise UserError("Unknown budget.")
             edits[(FINANCE, BUDGETS[key][0])] = Raw(pack(int(check_number(value, 0, 2_000_000_000, BUDGETS[key][1]))))
     return {"backup": store.write(save, body.get("stamp"), edits)}
 
@@ -1073,16 +1076,16 @@ def active_map_pool(save):
 def api_map_pool(store, save, body):
     cur = active_map_pool(save)
     if cur is None:
-        raise UserError("Aktiv map pool findes ikke i dette gemte spil.")
+        raise UserError("Active map pool was not found in this save file.")
     raw = body.get("maps")
     if not isinstance(raw, list):
-        raise UserError("Ugyldig map pool.")
+        raise UserError("Invalid map pool.")
     try:
         chosen = sorted({int(x) for x in raw})
     except (TypeError, ValueError):
-        raise UserError("Ugyldig map pool.")
+        raise UserError("Invalid map pool.")
     if len(chosen) != 7 or any(not 0 <= k < len(MAP_NAMES) for k in chosen):
-        raise UserError("Vælg præcis 7 kort til den aktive map pool.")
+        raise UserError("Select exactly 7 maps for the active map pool.")
     return {"backup": store.write(save, body.get("stamp"), {(GLOBALS, 4): Raw(pack(chosen))})}
 
 
@@ -1115,7 +1118,7 @@ def api_club(save):
     for p in sorted((p for p in save.people if p["team"] == save.tag), key=lambda p: (p["staff"], p["nick"].lower())):
         path = person_paths(save, p).get("wage")
         if path:
-            wages.append({"ref": p["ref"], "nick": p["nick"], "role": p["role"] if p["staff"] else "Spiller",
+            wages.append({"ref": p["ref"], "nick": p["nick"], "role": p["role"] if p["staff"] else "Player",
                           "value": round(save.doc.node(path[0]).value)})
     ers_val, _, _ = team_ers(save)
     rank = team[T_PREV_RANK].value if T_PREV_RANK < len(team) and team[T_PREV_RANK].kind == "int" else None
@@ -1136,14 +1139,14 @@ def api_create(store, save, body):
     for key in ("role", "role2"):
         value = int(body.get(key, 0))
         if value not in CHOICES[key][2]:
-            raise UserError("Ugyldig rolle.")
+            raise UserError("Invalid role.")
         edits[base + CHOICES[key][0]] = Raw(pack(value))
     signing = sign_edits(save, p, str(body.get("end") or default_end(save)), body.get("wage", 3000), nick,
                          int(body.get("role", 0)))
     edits.update(signing)
     edits.update(creation_stats(save, p, body))
     if body.get("birth"):
-        edits[base + (FIELDS["birth"][0],)] = encode_field("date", None, body["birth"], "Fødselsdato")
+        edits[base + (FIELDS["birth"][0],)] = encode_field("date", None, body["birth"], "Birth Date")
     return {"backup": store.write(save, body.get("stamp"), edits), "ref": p["ref"]}
 
 
@@ -1152,60 +1155,61 @@ def taken_roles(save):
 
 
 def api_create_staff(store, save, body):
-    """Ny staff: en fri person i rollen får dine oplysninger og hentes til dit hold."""
+    """Create new staff: takes a free agent in the chosen role, applies your details and signs them to your team."""
     try:
         role = int(body.get("role", 0))
     except (TypeError, ValueError):
         role = 0
     if role not in STAFF_ROLES or role == 512:
-        raise UserError("Vælg en rolle.")
+        raise UserError("Select a role.")
     if STAFF_ROLES[role] in taken_roles(save):
-        raise UserError(f"Du har allerede en {STAFF_ROLES[role]}. Fjern den først.")
+        art = "an" if STAFF_ROLES[role][:1].lower() in "aeiou" else "a"
+        raise UserError(f"You already have {art} {STAFF_ROLES[role]}. Release them first.")
     first, last = str(body.get("first", "")).strip(), str(body.get("last", "")).strip()
     nick = str(body.get("nick", "")).strip() or f"{first} {last}".strip()
     if not nick:
-        raise UserError("Skriv et navn.")
+        raise UserError("Enter a name.")
     candidates = [p for p in save.people if p["staff"] and p["free"] and p["role"] == STAFF_ROLES[role]
                   and contract_ok(save, p)]
     if not candidates:
-        raise UserError("Fandt ingen ledig fri staff i den rolle.")
+        raise UserError("No available free-agent staff found for that role.")
     p = min(candidates, key=lambda p: p["rating"])
     base = (p["s"], p["i"])
-    # Staff, som spillet selv har lavet, har intet kaldenavn; de vises med for- og efternavn.
+    # Staff generated by the game have no nickname and are displayed by first and last name.
     edits = rename_edits(save, p, nick) if save.doc.node(base + (P_NICK,)).kind == "str" else {}
     for key, value in (("first", first), ("last", last)):
         path = base + (FIELDS[key][0],)
         edits[path] = encode_field("text", save.doc.node(path), value, FIELDS[key][1])
     if body.get("birth"):
-        edits[base + (FIELDS["birth"][0],)] = encode_field("date", None, body["birth"], "Fødselsdato")
+        edits[base + (FIELDS["birth"][0],)] = encode_field("date", None, body["birth"], "Birth Date")
     edits.update(sign_edits(save, p, str(body.get("end") or default_end(save)), body.get("wage", 3000), nick))
     edits.update(creation_stats(save, p, body))
     return {"backup": store.write(save, body.get("stamp"), edits), "ref": p["ref"]}
 
 
 def api_team(store, save, body):
-    """Ret alle på dit hold på én gang: stats, humør, status, ry, løn, potentiale, kontrakt og krav."""
+    """Bulk-edit your team: stats, mood, status, reputation title, wage, potential, contract end and flags."""
     scope = body.get("scope", "players")
     people = [p for p in save.people if p["team"] == save.tag
               and (scope == "all" or p["staff"] == (scope == "staff"))]
     value = body.get("stats")
     value = None if value in (None, "") else check_number(value, 1, 20, "Stats")
     wage = body.get("wage")
-    wage = None if wage in (None, "") else float(check_number(wage, 0, 10_000_000, "Løn"))
+    wage = None if wage in (None, "") else float(check_number(wage, 0, 10_000_000, "Wage"))
     potential = body.get("potential")
-    potential = None if potential in (None, "") else check_number(potential, 10, 100, "Potentiale / loft (%)")
+    potential = None if potential in (None, "") else check_number(potential, 10, 100, "Potential / Ceiling (%)")
     clear_flags = bool(body.get("clearFlags"))
     choices = {}
     for key in ("mood", "status", "title"):
         if body.get(key) not in (None, ""):
             if int(body[key]) not in CHOICES[key][2]:
-                raise UserError("Ugyldigt valg.")
+                raise UserError("Invalid selection.")
             choices[key] = int(body[key])
     end = str(body.get("end") or "")
     if value is None and wage is None and potential is None and not clear_flags and not choices and not end:
-        raise UserError("Vælg mindst én ting, der skal ændres.")
+        raise UserError("Select at least one thing to change.")
     if end and end <= save.game_date:
-        raise UserError("Kontrakterne skal slutte efter spillets dato.")
+        raise UserError("Contract end date must be after the current game date.")
     edits = {}
     touched = set()
     for p in people:
@@ -1214,13 +1218,13 @@ def api_team(store, save, body):
         if value is not None:
             edits.update(fill_stats(save, p, value, body.get("addMissing")))
         for key, chosen in choices.items():
-            path = paths.get(key)  # kun hvis personen har feltet (ry: kun spillere)
+            path = paths.get(key)  # only if the person has this field (title: players only)
             if path and save.doc.node(path[0]).kind == "int":
                 edits[path[0]] = Raw(pack(chosen))
                 if key == "status" and chosen == 4:
                     edits.update(clear_injury_edits(save, p))
-        if end and "end" in paths:  # din CEO har ingen slutdato
-            edits[paths["end"][0]] = encode_field("date", None, end, "Kontrakt slut")
+        if end and "end" in paths:  # your CEO has no end date
+            edits[paths["end"][0]] = encode_field("date", None, end, "Contract End")
         if wage is not None and "wage" in paths:
             edits[paths["wage"][0]] = Raw(pack(wage))
         if potential is not None and not p["staff"] and "potential" in paths:
@@ -1230,7 +1234,7 @@ def api_team(store, save, body):
         if len(edits) > before:
             touched.add(p["ref"])
     if not edits:
-        raise UserError("Der var intet at ændre.")
+        raise UserError("There was nothing to change.")
     return {"backup": store.write(save, body.get("stamp"), edits), "count": len(touched)}
 
 
@@ -1341,28 +1345,29 @@ def sponsor_catalog(save):
 
 
 def api_sponsor_sign(store, save, body):
-    """Tegn en tilgængelig sponsor til dit hold (højst én pr. sponsortype)."""
+    """Sign an available sponsor for your team (at most one per sponsor type)."""
     sid = str(body.get("sponsorId", "")).strip()
     section = save.doc.section(SPONSORS)
     if section.kind != "array":
-        raise UserError("Sponsorerne ser anderledes ud end ventet.")
+        raise UserError("Sponsors have an unexpected format.")
     my_ids = [x.value for x in save.team()[T_SPONSORS].value if x.kind == "str"]
     if sid in my_ids:
-        raise UserError("Dit hold har allerede denne sponsor.")
+        raise UserError("Your team already has this sponsor.")
     si = next((i for i, x in enumerate(section.value) if x.kind == "array" and x.value and x.value[0].value == sid), None)
     if si is None:
-        raise UserError("Ukendt sponsor.")
+        raise UserError("Unknown sponsor.")
     s = section.value[si].value
     if len(s) < 12 or s[7].kind != "int" or s[9].kind != "ext" or s[11].kind != "array":
-        raise UserError("Sponsoren ser anderledes ud end ventet.")
+        raise UserError("This sponsor has an unexpected format.")
     if s[7].value != 0:
-        raise UserError("Sponsoren er ikke ledig.")
+        raise UserError("This sponsor is not available.")
     kind = s[6].value if s[6].kind == "int" else -1
     for x in section.value:
         v = x.value if x.kind == "array" else []
         if len(v) > 6 and v[0].kind == "str" and v[0].value in my_ids and v[6].kind == "int" and v[6].value == kind:
-            tname = SPONSOR_TYPES[kind] if 0 <= kind < len(SPONSOR_TYPES) else "den type"
-            raise UserError(f"Du har allerede en sponsor af typen {tname} ({v[1].value}). Opsig den først.")
+            tname = SPONSOR_TYPES[kind] if 0 <= kind < len(SPONSOR_TYPES) else "that type"
+            art = "an" if tname[:1].lower() in "aeiou" else "a"
+            raise UserError(f"You already have {art} {tname} sponsor ({v[1].value}). Drop it first.")
     data = save.doc.data
     teams_raw = [raw_of(data, x) for x in s[11].value]
     if not any(x.kind == "str" and x.value == save.tag for x in s[11].value):
@@ -1378,15 +1383,15 @@ def api_sponsor_sign(store, save, body):
 
 
 def api_sponsor_drop(store, save, body):
-    """Opsig en af dit holds nuværende sponsorer."""
+    """Drop one of your team's current sponsors."""
     sid = str(body.get("sponsorId", "")).strip()
     section = save.doc.section(SPONSORS)
     my_nodes = save.team()[T_SPONSORS].value
     if not any(x.kind == "str" and x.value == sid for x in my_nodes):
-        raise UserError("Dit hold har ikke den sponsor.")
+        raise UserError("Your team does not have that sponsor.")
     si = next((i for i, x in enumerate(section.value) if x.kind == "array" and x.value and x.value[0].value == sid), None)
     if si is None:
-        raise UserError("Ukendt sponsor.")
+        raise UserError("Unknown sponsor.")
     s = section.value[si].value
     data = save.doc.data
     teams_raw = [raw_of(data, x) for x in s[11].value if not (x.kind == "str" and x.value == save.tag)]
@@ -1401,15 +1406,15 @@ def api_sponsor_drop(store, save, body):
 
 
 def api_sponsor_reset_goal(store, save, body):
-    """Nulstil et sponsormål (done/paid=False og fremgang=0), så det kan tjenes igen."""
+    """Reset a sponsor objective (done/paid=False and progress=0) so it can be earned again."""
     key = str(body.get("key", ""))
     try:
         si, oi = (int(x) for x in key.split(":"))
     except ValueError:
-        raise UserError("Ukendt sponsormål.")
+        raise UserError("Unknown sponsor objective.")
     money, items, progress, _ = sponsor_rewards(save)
     if (si, oi) not in money and (si, oi) not in items:
-        raise UserError("Ukendt sponsormål.")
+        raise UserError("Unknown sponsor objective.")
     g = save.doc.section(SPONSORS).value[si].value[10].value[oi].value
     edits = {(SPONSORS, si, 10, oi, 2): Raw(pack(False)), (SPONSORS, si, 10, oi, 3): Raw(pack(False))}
     if (si, oi) in progress:
@@ -1451,18 +1456,18 @@ def income_edits(save, body):
             try:
                 si, oi = (int(x) for x in str(key).split(":"))
             except ValueError:
-                raise UserError("Ukendt sponsormål.")
+                raise UserError("Unknown sponsor objective.")
             if (si, oi) not in money:
-                raise UserError("Ukendt sponsormål.")
-            edits[money[(si, oi)][1]] = Raw(pack(int(check_number(value, 0, 2_000_000_000, "Belønning"))))
+                raise UserError("Unknown sponsor objective.")
+            edits[money[(si, oi)][1]] = Raw(pack(int(check_number(value, 0, 2_000_000_000, "Reward"))))
         for key, value in (body.get("goalProgress") or {}).items():
             try:
                 si, oi = (int(x) for x in str(key).split(":"))
             except ValueError:
-                raise UserError("Ukendt sponsormål.")
+                raise UserError("Unknown sponsor objective.")
             if (si, oi) not in progress:
-                raise UserError("Ukendt sponsormål.")
-            edits[progress[(si, oi)]] = Raw(pack(int(check_number(value, 0, 2_000_000_000, "Fremgang"))))
+                raise UserError("Unknown sponsor objective.")
+            edits[progress[(si, oi)]] = Raw(pack(int(check_number(value, 0, 2_000_000_000, "Progress"))))
         if body.get("rewardItems"):
             shop = gear_list(save, SHOP) or []
             slot_of = {g["id"]: g["slot"] for _, g, _ in shop}
@@ -1470,25 +1475,25 @@ def income_edits(save, body):
                 try:
                     si, oi = (int(x) for x in str(key).split(":"))
                 except ValueError:
-                    raise UserError("Ukendt sponsormål.")
+                    raise UserError("Unknown sponsor objective.")
                 if (si, oi) not in items:
-                    raise UserError("Ukendt udstyrsbelønning.")
+                    raise UserError("Unknown item reward.")
                 want_slot, path = items[(si, oi)]
                 item_id = str(value)
                 if slot_of.get(item_id) != want_slot:
-                    raise UserError("Det valgte udstyr passer ikke til denne belønningsplads.")
+                    raise UserError("The selected item does not match this reward slot.")
                 edits[path] = Raw(pack(item_id))
     if body.get("prizes"):
         allowed = {r["key"] for r in tournaments(save)}
         for key, value in body["prizes"].items():
             if int(key) not in allowed:
-                raise UserError("Ukendt turnering.")
-            edits[(TOURNAMENTS, int(key), TOUR_PRIZE)] = Raw(pack(int(check_number(value, 0, 2_000_000_000, "Præmie"))))
+                raise UserError("Unknown tournament.")
+            edits[(TOURNAMENTS, int(key), TOUR_PRIZE)] = Raw(pack(int(check_number(value, 0, 2_000_000_000, "Prize pool"))))
     return edits
 
 
 def map_training(save, team_index=None):
-    """{felt: {kort: plads i kortet}} og listen til siden, eller (None, []) hvis det ser anderledes ud end ventet."""
+    """{field: {map: index in map}} and list for the UI, or (None, []) if the format is unexpected."""
     team = save.team(team_index)
     where = {}
     for f in T_MAP_TRAINING:
@@ -1499,7 +1504,7 @@ def map_training(save, team_index=None):
             return None, []
         where[f] = {kv[j].value: j + 1 for j in range(0, len(kv), 2)}
     kv = team[T_MAP_TRAINING[0]].value
-    shown = [{"key": kv[j].value, "name": MAP_NAMES[kv[j].value] if 0 <= kv[j].value < len(MAP_NAMES) else f"Kort {kv[j].value}",
+    shown = [{"key": kv[j].value, "name": MAP_NAMES[kv[j].value] if 0 <= kv[j].value < len(MAP_NAMES) else f"Map {kv[j].value}",
               "value": round(kv[j + 1].value, 1)} for j in range(0, len(kv), 2)]
     return where, sorted(shown, key=lambda m: m["key"])
 
@@ -1509,13 +1514,13 @@ def map_edits(save, body, team_index=None, field_name="maps"):
         return {}
     where, _ = map_training(save, team_index)
     if where is None:
-        raise UserError("Kortkendskabet ser anderledes ud end ventet, så det kan ikke rettes.")
+        raise UserError("Map training has an unexpected format and cannot be edited.")
     edits = {}
     for key, value in body[field_name].items():
         k = int(key)
-        v = float(check_number(value, 0, 100, "Kortkendskab"))
+        v = float(check_number(value, 0, 100, "Map training"))
         if k not in where[T_MAP_TRAINING[0]]:
-            raise UserError("Ukendt kort.")
+            raise UserError("Unknown map.")
         for f in T_MAP_TRAINING:
             if k in where[f]:
                 edits[save.team_path(f, team_index) + (where[f][k],)] = Raw(pack(v))
@@ -1565,14 +1570,14 @@ def api_gear_stock_best(store, save, body):
             have_ids.add(g["id"])
             added += 1
     if not added:
-        raise UserError("Du ejer allerede det bedste udstyr på alle pladser.")
+        raise UserError("You already own the best item in every slot.")
     return {"backup": store.write(save, body.get("stamp"), {(OWNED,): Raw(pack(have))}), "added": added}
 
 
 def gear_sections(save):
     shop, owned, equipped = (gear_list(save, s) for s in (SHOP, OWNED, EQUIPPED))
     if not shop or owned is None or equipped is None:
-        raise UserError("Udstyret ser anderledes ud end ventet (måske har du ikke åbnet butikken i spillet endnu).")
+        raise UserError("Gear has an unexpected format (you may need to open the shop in game at least once).")
     return shop, owned, equipped
 
 
@@ -1595,7 +1600,7 @@ def gear_edits(save, body):
         have_ids = {g["id"] for _, g, _ in owned}
         for slot, item_id in body["gear"].items():
             if str(item_id) not in catalogue or catalogue[str(item_id)][0]["slot"] != int(slot):
-                raise UserError("Den ting findes ikke i butikken til den plads.")
+                raise UserError("That item does not exist in the shop for this slot.")
             g, node = catalogue[str(item_id)]
             raw = raw_of(data, node)
             for w in worn:
@@ -1614,16 +1619,16 @@ def gear_edits(save, body):
         keys = {i for i, _, _ in shop}
         for key, value in body["shopPrices"].items():
             if int(key) not in keys:
-                raise UserError("Ukendt ting i butikken.")
-            edits[(SHOP, int(key), I_PRICE)] = Raw(pack(int(check_number(value, 0, 2_000_000_000, "Pris"))))
+                raise UserError("Unknown shop item.")
+            edits[(SHOP, int(key), I_PRICE)] = Raw(pack(int(check_number(value, 0, 2_000_000_000, "Price"))))
     if body.get("gearBoost"):
         if body.get("gear"):
-            raise UserError("Gem dit valg af udstyr først, og forstærk bagefter.")
-        factor = float(check_number(body["gearBoost"].get("factor"), 1, 5, "Forstærkning (×)"))
+            raise UserError("Save your gear selection first, then apply the bonus boost.")
+        factor = float(check_number(body["gearBoost"].get("factor"), 1, 5, "Bonus boost (×)"))
         _, owned, equipped = gear_sections(save)
         worn_ids = {g["id"] for _, g, _ in equipped}
         before = len(edits)
-        # Kun dine egne kopier (i brug + lager) ændres; butikkens katalog røres ikke.
+        # Only your own copies (equipped + owned) are modified; the shop catalogue is untouched.
         for section, items in ((EQUIPPED, equipped), (OWNED, owned)):
             for i, g, node in items:
                 if g["id"] not in worn_ids:
@@ -1633,20 +1638,20 @@ def gear_edits(save, body):
                     if idx < len(v) and v[idx].kind == "float" and v[idx].value > 0.0005:
                         edits[(section, i, idx)] = Raw(pack(float(min(v[idx].value * factor, 100.0))))
         if len(edits) == before:
-            raise UserError("Dit udstyr i brug har ingen stat-bonusser at forstærke.")
+            raise UserError("Your equipped gear has no stat bonuses to boost.")
     return edits
 
 
-# ---------------------------------------------------------------- potentiale, krav, transfers, ERS, achievements, overblik
+# ---------------------------------------------------------------- potential, flags, transfers, ERS, achievements, overview
 def potential_edits(save, p, value):
-    """Ret spillerens potentiale / loft (10-100 % -> 0.1-1.0 i felterne 62, 65 og 58)."""
+    """Edit player potential / ceiling (10-100 % -> 0.1-1.0 in fields 62, 65 and 58)."""
     if p["staff"]:
-        raise UserError("Potentiale findes kun på spillere.")
+        raise UserError("Potential only applies to players.")
     base = (p["s"], p["i"])
     f = save.doc.record(*base).value
     if len(f) <= P_FIXED_POTENTIAL or f[P_FIXED_POTENTIAL].kind != "float":
-        raise UserError("Spillerens potentiale ser anderledes ud end ventet, så det kan ikke rettes.")
-    v = float(check_number(value, 10, 100, "Potentiale / loft (%)") / 100.0)
+        raise UserError("This player's potential has an unexpected format and cannot be edited.")
+    v = float(check_number(value, 10, 100, "Potential / Ceiling (%)") / 100.0)
     raw = Raw(pack(v))
     edits = {base + (P_FIXED_POTENTIAL,): raw}
     for idx in (P_POTENTIAL, P_CEILING):
@@ -1656,7 +1661,7 @@ def potential_edits(save, p, value):
 
 
 def player_flags(save, p):
-    """Status for transferønske, lønkrav, transferlås og pension (kun spillere)."""
+    """Status for transfer requests, wage demands, transfer lock and retirement (players only)."""
     if p["staff"]:
         return None
     f = save.doc.record(p["s"], p["i"]).value
@@ -1669,7 +1674,7 @@ def player_flags(save, p):
     wage_quote = f[P_WAGE_QUOTE].value if f[P_WAGE_QUOTE].kind == "int" else 0
     return {
         "wantsTransfer": wants,
-        "transferReason": TRANSFER_REASONS.get(reason_id, f"Årsag {reason_id}") if reason_id else "",
+        "transferReason": TRANSFER_REASONS.get(reason_id, f"Reason {reason_id}") if reason_id else "",
         "transferExpiry": read_date(f[P_TRANSFER_EXPIRY]),
         "wageDemand": wage_pending or wage_penalty or wage_quote > 0,
         "wagePending": wage_pending,
@@ -1691,7 +1696,7 @@ def clear_flags_edits(save, p, what):
     if len(f) <= P_TRANSFER_LOCK:
         return {}
     if what not in ("transfer", "wage", "lock", "retire", "unretire", "all"):
-        raise UserError("Ukendt handling.")
+        raise UserError("Unknown action.")
     edits = {}
     if what in ("transfer", "all"):
         if (f[P_WANTS_TRANSFER].kind == "bool" and f[P_WANTS_TRANSFER].value) or read_date(f[P_TRANSFER_EXPIRY]) \
@@ -1743,12 +1748,12 @@ def api_clear_flags(store, save, body):
     p = save.person(body.get("ref", ""))
     edits = clear_flags_edits(save, p, str(body.get("what", "")))
     if not edits:
-        raise UserError("Der var intet at nulstille for denne spiller.")
+        raise UserError("There was nothing to clear for this player.")
     return {"backup": store.write(save, body.get("stamp"), edits), "ref": p["ref"]}
 
 
 def map_entries(save, section, value_kind):
-    """{nøgle: (værdi-indeks i kortet, værdi-node)} eller None hvis sektionen ser anderledes ud."""
+    """{key: (value index in map, value node)} or None if section format is unexpected."""
     if section >= len(save.doc.top) - 1:
         return None
     node = save.doc.section(section)
@@ -1764,9 +1769,9 @@ def map_entries(save, section, value_kind):
 
 
 def transfer_sections(save):
-    """Læs og kontrollér transferlistens sektioner (6, 36, 38, 45, 55, 56)."""
+    """Read and validate transfer list sections (6, 36, 38, 45, 55, 56)."""
     if PRICELIST_LOANS >= len(save.doc.top) - 1:
-        raise UserError("Transferlisten findes ikke i dette gemte spil.")
+        raise UserError("Transfer list was not found in this save file.")
     plist = save.doc.section(PRICELIST)
     loans_node = save.doc.section(PRICELIST_LOANS)
     frozen = map_entries(save, PRICELIST_FROZEN, "int")
@@ -1774,7 +1779,7 @@ def transfer_sections(save):
     asking = map_entries(save, PRICELIST_ASKING, "int")
     added = map_entries(save, PRICELIST_ADDED, "ext")
     if plist.kind != "array" or any(x.kind != "str" for x in plist.value) or frozen is None:
-        raise UserError("Transferlisten ser anderledes ud end ventet, så den kan ikke læses.")
+        raise UserError("The transfer list has an unexpected format and cannot be read.")
     loans = {x.value for x in loans_node.value if x.kind == "str"} if loans_node.kind == "array" else set()
     return [x.value for x in plist.value], frozen, original or {}, asking or {}, added or {}, loans
 
@@ -1796,7 +1801,7 @@ def api_transfers(save):
         orig = original[nick][1].value if nick in original else None
         rows.append({
             "nick": nick, "ref": p["ref"] if p else "", "team": p["team"] if p else "",
-            "teamName": save.team_name_of(p["team"]) if p and p["team"] else "Fri",
+            "teamName": save.team_name_of(p["team"]) if p and p["team"] else "Free",
             "rating": p["rating"] if p else 0, "role": role, "loan": nick in loans,
             "price": price, "originalPrice": orig,
             "added": read_date(added[nick][1]) if nick in added else None,
@@ -1812,8 +1817,8 @@ def transfer_edits(save, body):
     edits = {}
     for nick, value in body["transferPrices"].items():
         if nick not in frozen:
-            raise UserError(f"Spilleren '{nick}' står ikke på transferlisten.")
-        price = int(check_number(value, 0, 2_000_000_000, f"Transferpris for {nick}"))
+            raise UserError(f"Player '{nick}' is not on the transfer list.")
+        price = int(check_number(value, 0, 2_000_000_000, f"Transfer price for {nick}"))
         raw = Raw(pack(price))
         edits[(PRICELIST_FROZEN, frozen[nick][0])] = raw
         if nick in original:
@@ -1850,8 +1855,8 @@ def ers_edits(save, body, team_index=None):
         return {}
     _, team_path, standings_path = team_ers(save, team_index)
     if team_path is None:
-        raise UserError("ERS-point ser anderledes ud end ventet, så de kan ikke rettes.")
-    v = float(check_number(body["ers"], 0, 3000, "ERS-point"))
+        raise UserError("ERS points have an unexpected format and cannot be edited.")
+    v = float(check_number(body["ers"], 0, 3000, "ERS Points"))
     edits = {team_path: Raw(pack(v))}
     if standings_path is not None:
         edits[standings_path] = Raw(pack(int(round(v))))
@@ -1859,12 +1864,12 @@ def ers_edits(save, body, team_index=None):
 
 
 def achievements_info(save):
-    """({navn: sti til current}, liste til siden) for Steam-achievements i sektion 41."""
+    """({name: path to current}, list for UI) for Steam achievements in section 41."""
     if ACHIEVEMENTS >= len(save.doc.top) - 1:
-        raise UserError("Achievements findes ikke i dette gemte spil.")
+        raise UserError("Achievements were not found in this save file.")
     node = save.doc.section(ACHIEVEMENTS)
     if node.kind != "map":
-        raise UserError("Achievements ser anderledes ud end ventet.")
+        raise UserError("Achievements have an unexpected format.")
     kv = node.value
     paths, rows = {}, []
     for j in range(0, len(kv), 2):
@@ -1896,7 +1901,7 @@ def achievement_edits(save, body):
     edits = {}
     for name, value in body["achievements"].items():
         if name not in paths:
-            raise UserError(f"Ukendt achievement: {name}")
+            raise UserError(f"Unknown achievement: {name}")
         edits[paths[name]] = Raw(pack(int(check_number(value, 0, 2_000_000_000, name))))
     return edits
 
@@ -1965,7 +1970,7 @@ def api_overview(save):
         st_val = f[13].value[0].value if 13 in f and f[13].kind == "array" and f[13].value and f[13].value[0].kind == "int" else 4
         players.append({
             "ref": p["ref"], "nick": p["nick"], "team": p["team"],
-            "teamName": save.team_name_of(p["team"]) if p["team"] else "Fri",
+            "teamName": save.team_name_of(p["team"]) if p["team"] else "Free",
             "country": text_or_empty(f[5]) if 5 in f else "",
             "age": age_on(birth, save.game_date),
             "role": roles_map.get(f[18].value, "") if 18 in f and f[18].kind == "int" else "",
@@ -1989,7 +1994,7 @@ def api_overview(save):
         birth = read_date(f[10]) if 10 in f else None
         staff_rows.append({
             "ref": p["ref"], "nick": p["nick"], "role": p["role"], "team": p["team"],
-            "teamName": save.team_name_of(p["team"]) if p["team"] else "Fri",
+            "teamName": save.team_name_of(p["team"]) if p["team"] else "Free",
             "country": text_or_empty(f[5]) if 5 in f else "",
             "age": age_on(birth, save.game_date),
             "rating": p["rating"], "wage": contract_wage(f.get(11)), "free": p["free"],
@@ -2041,11 +2046,11 @@ def lineup_edits(save, nicks, team_index=None):
     team = save.team(team_index)
     squad = [x.value for x in team[T_SQUAD].value if x.kind == "str"]
     if not isinstance(nicks, list) or any(not isinstance(x, str) for x in nicks):
-        raise UserError("Ugyldig startopstilling.")
+        raise UserError("Invalid starting lineup.")
     chosen = list(dict.fromkeys(nicks))
     expected = min(5, len(squad))
     if len(chosen) != expected or any(x not in squad for x in chosen):
-        raise UserError(f"Vælg præcis {expected} spillere fra truppen til startopstillingen.")
+        raise UserError(f"Select exactly {expected} players from the squad for the starting lineup.")
     edits = {save.team_path(T_LINEUP, team_index): Raw(pack(chosen))}
     chosen_set = set(chosen)
     for nick in squad:
@@ -2071,13 +2076,13 @@ def api_lineup(store, save, body):
     tag = body.get("teamTag")
     ti = save.team_by_tag.get(tag) if tag else save.team_idx
     if ti is None:
-        raise UserError("Ukendt hold.")
+        raise UserError("Unknown team.")
     edits = lineup_edits(save, body.get("starters"), ti)
     return {"backup": store.write(save, body.get("stamp"), edits)}
 
 
 def rebuild_map(data, node, updates=None, remove=None):
-    """Genbyg en MessagePack-map og genbrug uændrede poster byte for byte."""
+    """Rebuild a MessagePack map, reusing unchanged entries byte-for-byte."""
     remove = set(remove or ())
     updates = dict(updates or {})
     entries = {}
@@ -2096,17 +2101,17 @@ def rebuild_map(data, node, updates=None, remove=None):
 
 
 def api_transfer_add(store, save, body):
-    """Sæt en spiller på transferlisten (salg eller leje) med valgfri pris."""
+    """Add a player to the transfer list (sale or loan) at any price."""
     p = save.person(body.get("ref", ""))
     if p["staff"]:
-        raise UserError("Kun spillere kan sættes på transferlisten.")
+        raise UserError("Only players can be placed on the transfer list.")
     if p["free"]:
-        raise UserError("Frie spillere kan ikke sættes på transferlisten – hent dem direkte i stedet.")
+        raise UserError("Free agents cannot be placed on the transfer list — sign them directly instead.")
     nick = p["id"]
     names, frozen, original, _, _, loans = transfer_sections(save)
     if nick in names or nick in frozen:
-        raise UserError(f"{nick} står allerede på transferlisten.")
-    price = int(check_number(body.get("price", 0), 0, 2_000_000_000, "Pris"))
+        raise UserError(f"{nick} is already on the transfer list.")
+    price = int(check_number(body.get("price", 0), 0, 2_000_000_000, "Price"))
     loan = bool(body.get("loan"))
     data = save.doc.data
     plist_node = save.doc.section(PRICELIST)
@@ -2118,7 +2123,7 @@ def api_transfer_add(store, save, body):
     if loan:
         loans_node = save.doc.section(PRICELIST_LOANS)
         if loans_node.kind != "array":
-            raise UserError("Lejelisten ser anderledes ud end ventet.")
+            raise UserError("The loan list has an unexpected format.")
         edits[(PRICELIST_LOANS,)] = Raw(pack([raw_of(data, x) for x in loans_node.value] + [nick]))
     else:
         orig_node = save.doc.section(PRICELIST_ORIGINAL)
@@ -2128,11 +2133,11 @@ def api_transfer_add(store, save, body):
 
 
 def api_transfer_remove(store, save, body):
-    """Fjern en spiller fra transferlisten (og tilhørende pris-/datokort)."""
+    """Remove a player from the transfer list (and associated price/date maps)."""
     nick = str(body.get("nick", "")).strip()
     names, frozen, original, asking, added, loans = transfer_sections(save)
     if nick not in names and nick not in frozen:
-        raise UserError(f"Spilleren '{nick}' står ikke på transferlisten.")
+        raise UserError(f"Player '{nick}' is not on the transfer list.")
     data = save.doc.data
     edits = {}
     plist_node = save.doc.section(PRICELIST)
@@ -2181,52 +2186,52 @@ def career_edits(save, body):
     edits = {}
     if "undismissable" in c:
         if "undismissable" not in cur:
-            raise UserError("Indstillingen 'Kan ikke fyres' findes ikke i dette gemte spil.")
+            raise UserError("The 'Undismissable manager' setting was not found in this save file.")
         edits[(UNDISMISSABLE,)] = Raw(pack(bool(c["undismissable"])))
     if "compatriotsOnly" in c:
         if "compatriotsOnly" not in cur:
-            raise UserError("Indstillingen 'Kun landsmænd' findes ikke i dette gemte spil.")
+            raise UserError("The 'Compatriots only' setting was not found in this save file.")
         edits[(COMPATRIOTS_ONLY,)] = Raw(pack(bool(c["compatriotsOnly"])))
     if "freezeAiMonths" in c:
         if "freezeAiMonths" not in cur:
-            raise UserError("AI-transferfrys findes ikke i dette gemte spil.")
-        edits[(FREEZE_AI_MONTHS,)] = Raw(pack(int(check_number(c["freezeAiMonths"], 0, 24, "AI-transferfrys (måneder)"))))
+            raise UserError("AI transfer freeze was not found in this save file.")
+        edits[(FREEZE_AI_MONTHS,)] = Raw(pack(int(check_number(c["freezeAiMonths"], 0, 24, "AI transfer freeze (months)"))))
     if "nextLoanDate" in c:
         if "nextLoanDate" not in cur:
-            raise UserError("Leje-ventetid findes ikke i dette gemte spil.")
+            raise UserError("Loan request cooldown was not found in this save file.")
         val = str(c["nextLoanDate"] or "").strip()
         if not val:
             edits[(NEXT_LOAN_DATE,)] = EMPTY_DATE_RAW
         else:
-            edits[(NEXT_LOAN_DATE,)] = encode_field("date", None, val, "Næste leje-forespørgsel")
+            edits[(NEXT_LOAN_DATE,)] = encode_field("date", None, val, "Next loan request date")
     if c.get("clearReleasedBans") and cur.get("releasedBans", 0) > 0:
         edits[(RELEASED_BANS,)] = Raw(pack([]))
     if c.get("resetBankruptcy"):
         if "bankruptcy" not in cur:
-            raise UserError("Konkursdata ser anderledes ud end ventet.")
+            raise UserError("Bankruptcy data has an unexpected format.")
         edits.update({(BANKRUPTCY, 0): Raw(pack(0)), (BANKRUPTCY, 1): EMPTY_DATE_RAW, (BANKRUPTCY, 2): Raw(pack(False))})
     if c.get("resetInactivity"):
         g = save.doc.section(GLOBALS).value
         if "inactivity" not in cur or not g or g[0].kind != "ext":
-            raise UserError("Inaktivitetsdata ser anderledes ud end ventet.")
-        # Sidste kamp = dagens dato i spillet, så nedtællingen starter forfra.
+            raise UserError("Inactivity data has an unexpected format.")
+        # Last match = today's in-game date so the countdown restarts.
         edits.update({(INACTIVITY, 0): Raw(pack(0)), (INACTIVITY, 1): raw_of(save.doc.data, g[0]),
                       (INACTIVITY, 2): Raw(pack(False))})
     if "lawsuitInterval" in c or c.get("resetLawsuits"):
         if "lawsuit" not in cur:
-            raise UserError("Retssagsdata ser anderledes ud end ventet.")
+            raise UserError("Lawsuit data has an unexpected format.")
         if "lawsuitInterval" in c:
-            edits[(LAWSUIT, 1)] = Raw(pack(int(check_number(c["lawsuitInterval"], 1, 3650, "Dage mellem retssager"))))
+            edits[(LAWSUIT, 1)] = Raw(pack(int(check_number(c["lawsuitInterval"], 1, 3650, "Days between lawsuits"))))
         if c.get("resetLawsuits"):
             edits.update({(LAWSUIT, 0): Raw(pack(0)), (LAWSUIT, 2): Raw(pack(0))})
     return edits
 
 
 def api_training_overview(save):
-    """Samlet oversigt over hele holdets træningsplan på tværs af alle trænere (sektion 23)."""
+    """Team-wide training plan matrix across all trainers (section 23)."""
     entries = training_entries(save)
     if entries is None:
-        raise UserError("Træningsplanen ser anderledes ud end ventet.")
+        raise UserError("The training plan has an unexpected format.")
     trainers, seen_t = [], set()
     for e in entries:
         tid = e[0]
@@ -2257,30 +2262,30 @@ def api_training_overview(save):
 
 
 def team_training_edits(save, body):
-    """Opdatér flere spilleres træningsplaner på én gang. teamTraining: {'nick::trainer_id': [picks]}."""
+    """Update multiple players' training plans at once. teamTraining: {'nick::trainer_id': [picks]}."""
     wanted = body.get("teamTraining")
     if not wanted:
         return {}
     entries = training_entries(save)
     if entries is None:
-        raise UserError("Træningsplanen ser anderledes ud end ventet.")
+        raise UserError("The training plan has an unexpected format.")
     squad = {x.value for x in save.team()[T_SQUAD].value if x.kind == "str"}
     for key, picks in wanted.items():
         if "::" not in str(key):
-            raise UserError("Ugyldig træningsændring.")
+            raise UserError("Invalid training change.")
         nick, tid = str(key).split("::", 1)
         if nick not in squad:
-            raise UserError(f"Spilleren '{nick}' er ikke på dit hold.")
+            raise UserError(f"Player '{nick}' is not on your team.")
         flag = trainer_flag(save, tid)
         if flag not in TRAINERS:
-            raise UserError("Ukendt træner.")
+            raise UserError("Unknown trainer.")
         options, default_count, _ = TRAINERS[flag]
         mine = next((e for e in entries if e[0] == tid and e[1] == nick), None)
         need = len(mine[2]) if mine else default_count
         picks = [int(x) for x in picks]
         if len(picks) != need or len(set(picks)) != len(picks) or any(k not in options for k in picks):
-            what = "1 attribut" if need == 1 else f"{need} forskellige attributter"
-            raise UserError(f"Vælg {what} for {nick} hos {save.by_id[tid]['nick']}.")
+            what = "1 attribute" if need == 1 else f"{need} different attributes"
+            raise UserError(f"Select {what} for {nick} under {save.by_id[tid]['nick']}.")
         if mine:
             mine[2], mine[3] = picks, None
         else:
@@ -2290,10 +2295,10 @@ def team_training_edits(save, body):
 
 
 def api_team_detail(save, tag):
-    """Læs alle redigerbare felter på et valgfrit hold (blandt alle 534 hold)."""
+    """Read all editable fields of any team (among all 534 teams)."""
     ti = save.team_by_tag.get(tag)
     if ti is None:
-        raise UserError("Ukendt hold.")
+        raise UserError("Unknown team.")
     team = save.team(ti)
     fields = [field_info(save, key, team[index], label, kind)
               for key, (index, label, kind) in CLUB_FIELDS.items()
@@ -2316,7 +2321,7 @@ def any_team_edits(save, body):
         return {}
     ti = save.team_by_tag.get(tag)
     if ti is None:
-        raise UserError("Ukendt hold.")
+        raise UserError("Unknown team.")
     team = save.team(ti)
     edits = {}
     for key, value in (body.get("teamFields") or {}).items():
@@ -2324,18 +2329,18 @@ def any_team_edits(save, body):
             edits.update(ers_edits(save, {"ers": value}, ti))
             continue
         if key not in CLUB_FIELDS:
-            raise UserError("Ukendt felt på holdet.")
+            raise UserError("Unknown team field.")
         index, label, kind = CLUB_FIELDS[key]
         expected = "int" if kind in ("int100", "int10k") else "str"
         if team[index].kind != expected:
-            raise UserError(f"{label} ser anderledes ud end ventet, så det kan ikke rettes.")
+            raise UserError(f"{label} has an unexpected format and cannot be edited.")
         edits[save.team_path(index, ti)] = encode_field(kind, team[index], value, label, save, limit=200)
     for key, value in (body.get("teamBudgets") or {}).items():
         if key not in TEAM_BUDGETS:
-            raise UserError("Ukendt holdbudget.")
+            raise UserError("Unknown team budget.")
         idx, label = TEAM_BUDGETS[key]
         if team[idx].kind != "int":
-            raise UserError(f"{label} ser anderledes ud end ventet.")
+            raise UserError(f"{label} has an unexpected format.")
         edits[save.team_path(idx, ti)] = Raw(pack(int(check_number(value, 0, 2_000_000_000, label))))
     edits.update(map_edits(save, body, ti, "teamMaps"))
     return edits
@@ -2369,14 +2374,14 @@ def make_server(store, port=0):
         def handle_api(self, body):
             url = urlparse(self.path)
             q = {k: v[0] for k, v in parse_qs(url.query).items()}
-            # Kun denne pc, og kun siden med den rigtige nøgle.
+            # Only this PC, and only a page with the right token.
             if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
-                return self.reply(403, {"error": "Forkert adresse."})
+                return self.reply(403, {"error": "Invalid address."})
             if url.path == "/" and body is None:
                 with open(os.path.join(HERE, "editor.html"), "rb") as f:
                     return self.reply(200, f.read(), "text/html; charset=utf-8")
             if self.headers.get("X-Token") != TOKEN:
-                return self.reply(403, {"error": "Åbn editoren via linket fra terminalen."})
+                return self.reply(403, {"error": "Open the editor using the link printed in the terminal."})
             if url.path == "/api/ping":
                 self.server.alive()
                 return self.reply(200, {"ok": True})
@@ -2429,12 +2434,12 @@ def make_server(store, port=0):
                         if store.current is save:  # siden skal kende filens nye tidsstempel
                             result["stamp"] = str(save.stamp)
                     else:
-                        return self.reply(404, {"error": "Findes ikke."})
+                        return self.reply(404, {"error": "Not found."})
                 self.reply(200, result)
             except (UserError, updater.UpdateError) as e:
                 self.reply(400, {"error": str(e)})
             except Exception as e:
-                self.reply(500, {"error": f"Uventet fejl: {type(e).__name__}: {e}. Intet er gemt."})
+                self.reply(500, {"error": f"Unexpected error: {type(e).__name__}: {e}. Nothing was saved."})
 
         def update(self, body, q):
             """GET: version info, release notes and news. POST {action: "install"} or {checkUpdates: bool}."""
@@ -2464,7 +2469,7 @@ def make_server(store, port=0):
             try:
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
             except (ValueError, json.JSONDecodeError):
-                return self.reply(400, {"error": "Ugyldig forespørgsel."})
+                return self.reply(400, {"error": "Invalid request."})
             self.handle_api(body if isinstance(body, dict) else {})
 
     class Server(ThreadingHTTPServer):
@@ -2562,19 +2567,19 @@ if __name__ == "__main__":
     if not test_root and already_running():
         address = f"http://127.0.0.1:{PORT}/#{TOKEN}"
         if sys.stdout:
-            print("Editoren kører allerede – åbner:", address, flush=True)
+            print("The editor is already running — opening:", address, flush=True)
         open_browser(address)
         sys.exit(0)
-    # Testkopier får en tilfældig port, så de aldrig forveksles med den rigtige editor.
+    # Test copies get a random port so they can never be confused with the real editor.
     try:
         store = Store(test_root) if test_root else Store(initial_save_dir(), real=True)
         server = make_server(store, 0 if test_root else PORT)
     except OSError:
-        sys.exit("Editoren kører allerede (port 8765 er optaget). Luk den gamle med Ctrl+C først.")
+        sys.exit("The editor is already running (port 8765 is in use). Close the existing window or press Ctrl+C first.")
     address = f"http://127.0.0.1:{server.server_port}/#{TOKEN}"
     if sys.stdout:
-        print("Editoren kører. Åbn:", address, flush=True)
-        print("Luk den igen med Ctrl+C.", flush=True)
+        print("EM26 Save Editor is running. Open:", address, flush=True)
+        print("Close the editor window or press Ctrl+C to stop.", flush=True)
     if not test_root:
         server.auto_close = True
         if not no_browser:

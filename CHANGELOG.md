@@ -2,6 +2,11 @@
 
 All notable changes to the EM26 Save Editor. The newest version is at the top.
 
+## Unreleased
+
+### Changed
+- Translated the entire editor UI, error messages, and console output to English.
+
 ## 0.9.0 – first public preview
 
 ### Added
