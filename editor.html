@@ -1,0 +1,2521 @@
+<!DOCTYPE html>
+<html lang="da" data-theme="cyan">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save-editor – Esports Manager 2026</title>
+<style>
+  :root, [data-theme="cyan"] {
+    --bg: #080b12;
+    --bg-glow1: rgba(34, 211, 238, .11);
+    --bg-glow2: rgba(59, 130, 246, .09);
+    --sidebar: #0d121d;
+    --panel: #121927;
+    --panel2: #182235;
+    --card-inner: rgba(8, 11, 18, .45);
+    --input: #0b101a;
+    --line: rgba(148, 163, 184, .14);
+    --line-strong: rgba(148, 163, 184, .26);
+    --line-top: rgba(255, 255, 255, .07);
+    --text: #f1f5f9;
+    --muted: #8b9bb4;
+    --accent: #06b6d4;
+    --accent2: #3b82f6;
+    --accent-hover: #22d3ee;
+    --accent-soft: rgba(6, 182, 212, .15);
+    --accent-ring: rgba(34, 211, 238, .25);
+    --accent-text: #67e8f9;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --footer-bg: rgba(9, 13, 22, .92);
+    --shadow: 0 8px 28px rgba(0, 0, 0, .28);
+    --scheme: dark;
+  }
+  [data-theme="pink"] {
+    --bg: #0b0d1a;
+    --bg-glow1: rgba(236, 72, 153, .13);
+    --bg-glow2: rgba(139, 92, 246, .10);
+    --sidebar: #101426;
+    --panel: #161c34;
+    --panel2: #1d2647;
+    --card-inner: rgba(10, 12, 24, .46);
+    --input: #0e1224;
+    --line: rgba(165, 180, 252, .14);
+    --line-strong: rgba(165, 180, 252, .26);
+    --line-top: rgba(255, 255, 255, .07);
+    --text: #f5f7ff;
+    --muted: #98a2cc;
+    --accent: #ec4899;
+    --accent2: #8b5cf6;
+    --accent-hover: #f472b6;
+    --accent-soft: rgba(236, 72, 153, .16);
+    --accent-ring: rgba(236, 72, 153, .26);
+    --accent-text: #f9a8d4;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --footer-bg: rgba(11, 13, 26, .92);
+    --shadow: 0 8px 28px rgba(0, 0, 0, .3);
+    --scheme: dark;
+  }
+  [data-theme="emerald"] {
+    --bg: #070d0c;
+    --bg-glow1: rgba(16, 185, 129, .12);
+    --bg-glow2: rgba(20, 184, 166, .08);
+    --sidebar: #0c1413;
+    --panel: #111d1b;
+    --panel2: #172926;
+    --card-inner: rgba(7, 13, 12, .48);
+    --input: #0a1211;
+    --line: rgba(148, 196, 184, .14);
+    --line-strong: rgba(148, 196, 184, .26);
+    --line-top: rgba(255, 255, 255, .06);
+    --text: #ecfdf5;
+    --muted: #86a79f;
+    --accent: #10b981;
+    --accent2: #14b8a6;
+    --accent-hover: #34d399;
+    --accent-soft: rgba(16, 185, 129, .16);
+    --accent-ring: rgba(16, 185, 129, .26);
+    --accent-text: #6ee7b7;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --footer-bg: rgba(7, 13, 12, .93);
+    --shadow: 0 8px 28px rgba(0, 0, 0, .3);
+    --scheme: dark;
+  }
+  [data-theme="light"] {
+    --bg: #f1f5f9;
+    --bg-glow1: rgba(37, 99, 235, .07);
+    --bg-glow2: rgba(6, 182, 212, .06);
+    --sidebar: #ffffff;
+    --panel: #ffffff;
+    --panel2: #f1f5f9;
+    --card-inner: #f8fafc;
+    --input: #ffffff;
+    --line: rgba(15, 23, 42, .10);
+    --line-strong: rgba(15, 23, 42, .18);
+    --line-top: rgba(255, 255, 255, .9);
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent2: #0284c7;
+    --accent-hover: #1d4ed8;
+    --accent-soft: rgba(37, 99, 235, .10);
+    --accent-ring: rgba(37, 99, 235, .20);
+    --accent-text: #1d4ed8;
+    --ok: #059669;
+    --warn: #d97706;
+    --bad: #dc2626;
+    --footer-bg: rgba(255, 255, 255, .94);
+    --shadow: 0 4px 18px rgba(15, 23, 42, .06);
+    --scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 82% -8%, var(--bg-glow1), transparent 44%),
+                radial-gradient(circle at 12% 108%, var(--bg-glow2), transparent 42%),
+                var(--bg);
+    background-attachment: fixed;
+    color: var(--text);
+    font: 14px/1.48 "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  input, select, button, textarea {
+    font: inherit;
+    color: var(--text);
+    background: var(--input);
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    padding: 8px 11px;
+    color-scheme: var(--scheme);
+    transition: border-color .15s, background .15s, box-shadow .15s, transform .08s, color .15s;
+  }
+  input:focus, select:focus, textarea:focus, button:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-ring);
+  }
+  textarea { width: 100%; min-height: 86px; resize: vertical; }
+  input[type=color] { padding: 3px; height: 38px; cursor: pointer; }
+  input[type=checkbox] { accent-color: var(--accent); cursor: pointer; }
+  input[type=range] { padding: 0; border: 0; background: transparent; accent-color: var(--accent); cursor: pointer; }
+  input[type=range]:focus { box-shadow: none; }
+
+  button {
+    cursor: pointer;
+    background: var(--panel2);
+    border-color: var(--line-strong);
+    font-weight: 500;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); filter: brightness(1.06); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-color: transparent;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 4px 14px var(--accent-ring);
+  }
+  button.primary:hover:not(:disabled) { filter: brightness(1.1); border-color: transparent; }
+  button.danger { background: rgba(248, 113, 113, .11); border-color: rgba(248, 113, 113, .42); color: var(--bad); }
+  button.danger:hover:not(:disabled) { background: rgba(248, 113, 113, .22); border-color: var(--bad); }
+  button.small { padding: 4px 9px; font-size: 12px; border-radius: 7px; }
+  button.link { background: none; border: 0; padding: 0; color: var(--text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  button.link:hover { color: var(--accent-text); background: none; filter: none; }
+  button:disabled { opacity: .42; cursor: default; box-shadow: none; filter: none; }
+
+  /* Layout */
+  .app { display: grid; grid-template-columns: 284px 1fr; min-height: 100vh; }
+  aside {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--sidebar);
+    border-right: 1px solid var(--line);
+    padding: 16px 12px 92px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .brandRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 4px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brandBadge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: .04em;
+    box-shadow: 0 4px 14px var(--accent-ring);
+    flex-shrink: 0;
+  }
+  .brandTitle { font-weight: 700; font-size: 15px; line-height: 1.15; }
+  .brandSub { font-size: 11px; color: var(--muted); }
+
+  /* Theme switcher dots */
+  .themeBar { display: flex; gap: 6px; align-items: center; }
+  .swatch {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border-radius: 99px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
+  }
+  .swatch.on { border-color: var(--text); transform: scale(1.12); }
+  .swatch[data-set-theme="cyan"] { background: linear-gradient(135deg, #06b6d4, #3b82f6); }
+  .swatch[data-set-theme="pink"] { background: linear-gradient(135deg, #ec4899, #8b5cf6); }
+  .swatch[data-set-theme="emerald"] { background: linear-gradient(135deg, #10b981, #14b8a6); }
+  .swatch[data-set-theme="light"] { background: linear-gradient(135deg, #ffffff, #94a3b8); }
+
+  .slotBox { display: flex; flex-direction: column; gap: 4px; }
+  .slotBox label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em; margin: 0 6px; }
+  .slotBox select { width: 100%; background: var(--panel); border-color: var(--line); font-weight: 600; font-size: 13px; }
+
+  .navGroup { display: flex; flex-direction: column; gap: 2px; }
+  .navCat {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 4px 8px 4px;
+    opacity: .85;
+  }
+  aside button.nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    width: 100%;
+    padding: 7.5px 10px;
+    border-radius: 9px;
+    color: var(--text);
+    opacity: .86;
+    font-weight: 500;
+  }
+  aside button.nav:hover { background: var(--accent-soft); opacity: 1; border-color: transparent; filter: none; }
+  aside button.nav.on {
+    background: var(--accent-soft);
+    border-color: var(--accent-ring);
+    color: var(--accent-text);
+    opacity: 1;
+    font-weight: 600;
+  }
+  aside button.nav svg { width: 16px; height: 16px; flex-shrink: 0; opacity: .88; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  aside button.nav small { margin-left: auto; color: var(--muted); font-weight: 400; font-size: 11.5px; }
+
+  .rosterBox {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rosterBox select, .rosterBox input { width: 100%; padding: 6.5px 10px; font-size: 13px; background: var(--panel); }
+  #lists h2 { font-size: 10px; letter-spacing: .1em; color: var(--muted); margin: 10px 8px 3px; text-transform: uppercase; }
+
+  /* Main content */
+  main {
+    padding: 26px 32px 102px;
+    min-width: 0;
+    max-width: 1340px;
+    width: 100%;
+  }
+  .pageHead {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: .03em;
+    box-shadow: 0 6px 18px var(--accent-ring);
+    flex-shrink: 0;
+  }
+  h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
+  .sub { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+  .hint { color: var(--muted); margin: 0 0 14px; font-size: 13px; line-height: 1.5; }
+  label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 5px; font-weight: 600; }
+
+  /* KPI Strip */
+  .kpiGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpiCard {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-top: 1px solid var(--line-top);
+    border-radius: 12px;
+    padding: 13px 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpiCard .kpiLabel { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+  .kpiCard .kpiVal { font-size: 20px; font-weight: 700; margin-top: 4px; letter-spacing: -.01em; }
+  .kpiCard .kpiSub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Tabs (pill style) */
+  .tabs {
+    display: inline-flex;
+    gap: 4px;
+    background: var(--sidebar);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 4px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .tabs button {
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    padding: 7px 14px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .tabs button:hover { color: var(--text); background: var(--accent-soft); filter: none; }
+  .tabs button.on {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 3px 10px var(--accent-ring);
+  }
+
+  /* Panels & cards */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-top: 1px solid var(--line-top);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .panel.accent {
+    border-color: var(--accent-ring);
+    background: linear-gradient(180deg, var(--accent-soft), var(--panel) 62%);
+  }
+  .panel.subtle { background: var(--panel); padding: 12px 16px; }
+  h3.section {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: var(--muted);
+    margin: 4px 0 12px;
+    text-transform: uppercase;
+  }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .grid input, .grid select { width: 100%; }
+  .wide { grid-column: 1 / -1; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .groupHead { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  .groupHead h3 { margin: 0; flex: 1; }
+
+  /* Stat cards with live color coding */
+  .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 16px; align-items: start; }
+  .statCard {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-top: 1px solid var(--line-top);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .statCard h3 { font-size: 11px; letter-spacing: .1em; color: var(--muted); margin: 0; text-transform: uppercase; }
+  .avgPill {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .stat { display: grid; grid-template-columns: 1fr 86px 66px; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .stat:last-child { margin-bottom: 0; }
+  .stat label, .budget label { margin: 0; color: var(--text); font-size: 13px; font-weight: 500; }
+  .stat input[type=number] { padding: 4px 7px; width: 100%; text-align: right; font-weight: 700; }
+  .stat.tier-elite input[type=number] { color: var(--accent-text); border-color: var(--accent-ring); }
+  .stat.tier-high input[type=number] { color: var(--ok); }
+  .stat.tier-mid input[type=number] { color: var(--text); }
+  .stat.tier-low input[type=number] { color: var(--warn); }
+  .stat.new label::after { content: " (ny)"; color: var(--warn); font-size: 11px; font-weight: 600; }
+
+  /* Budgets */
+  .budget { display: grid; grid-template-columns: 125px 1fr 150px; gap: 12px; align-items: center; margin-bottom: 12px; }
+  .budget:last-child { margin-bottom: 0; }
+  .total { font-size: 24px; font-weight: 700; width: 250px; letter-spacing: -.01em; }
+
+  /* Gear & sponsor cards */
+  .slotCard {
+    background: var(--card-inner);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 12px;
+  }
+  .slotCard select { width: 100%; }
+  .sponsorCard {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-top: 1px solid var(--line-top);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .chipBar { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-ring);
+    color: var(--accent-text);
+  }
+
+  /* Map pool toggle pills */
+  .mapPoolGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .mapTile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--card-inner);
+    border: 1px solid var(--line);
+    color: var(--text);
+    cursor: pointer;
+    margin: 0;
+    font-weight: 500;
+  }
+  .mapTile.on { border-color: rgba(52, 211, 153, .55); background: rgba(52, 211, 153, .11); }
+
+  /* Tables & lists */
+  .tableWrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--line); }
+  table.list { width: 100%; border-collapse: collapse; }
+  table.list th, table.list td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.list thead th {
+    background: var(--card-inner);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    cursor: pointer;
+    user-select: none;
+  }
+  table.list th.sort { color: var(--accent-text); }
+  table.list tbody tr:last-child td { border-bottom: 0; }
+  table.list tbody tr:hover td { background: var(--accent-soft); }
+  table.list tr.clickable { cursor: pointer; }
+  table.list tr.mine td { background: var(--accent-soft); }
+  table.list input[type=number] { padding: 5px 8px; width: 126px; }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .tag.warn { border-color: rgba(251, 191, 36, .48); color: var(--warn); background: rgba(251, 191, 36, .11); }
+  .tag.bad { border-color: rgba(248, 113, 113, .48); color: var(--bad); background: rgba(248, 113, 113, .11); }
+  .tag.ok { border-color: rgba(52, 211, 153, .48); color: var(--ok); background: rgba(52, 211, 153, .11); }
+  .tag.info { border-color: var(--accent-ring); color: var(--accent-text); background: var(--accent-soft); }
+
+  .ratPill {
+    display: inline-block;
+    min-width: 34px;
+    text-align: center;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 12px;
+    background: var(--panel2);
+  }
+  .ratPill.hi { background: var(--accent-soft); color: var(--accent-text); }
+  .ratPill.good { background: rgba(52, 211, 153, .14); color: var(--ok); }
+
+  .flagRow, .backup {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .flagRow:last-child, .backup:last-child { border-bottom: 0; }
+  .changed { border-color: var(--warn) !important; box-shadow: 0 0 0 2px rgba(251, 191, 36, .22); }
+
+  /* Footer save bar */
+  footer {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    left: 284px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 12px 32px;
+    background: var(--footer-bg);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+    z-index: 20;
+  }
+  #status { flex: 1; font-size: 13px; word-break: break-word; }
+  #status.error { color: var(--bad); font-weight: 500; }
+  #status.ok { color: var(--ok); font-weight: 500; }
+  #dirtyBadge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, .15);
+    border: 1px solid rgba(251, 191, 36, .45);
+    color: var(--warn);
+  }
+
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+    main { padding: 18px 16px 96px; }
+    footer { left: 0; padding: 10px 16px; }
+    .budget { grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brandRow">
+      <div class="brand">
+        <div class="brandBadge">EM26</div>
+        <div>
+          <div class="brandTitle">Save-editor</div>
+          <div class="brandSub">Esports Manager 2026</div>
+        </div>
+      </div>
+      <div class="themeBar" title="Skift farvetema">
+        <button class="swatch" data-set-theme="cyan" aria-label="Cyan tema" title="Esports Cyan"></button>
+        <button class="swatch" data-set-theme="pink" aria-label="Pink tema" title="Klub-Neon (Pink)"></button>
+        <button class="swatch" data-set-theme="emerald" aria-label="Smaragd tema" title="Taktisk Smaragd"></button>
+        <button class="swatch" data-set-theme="light" aria-label="Lyst tema" title="Dagslys"></button>
+      </div>
+    </div>
+
+    <div class="slotBox">
+      <label for="slot">Gemt spil</label>
+      <select id="slot"></select>
+    </div>
+
+    <div class="navGroup">
+      <div class="navCat">Klub &amp; hold</div>
+      <button class="nav" id="goOverview"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Overblik</button>
+      <button class="nav" id="goFinances"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 18h20M12 3 3 8v2h18V8z"/></svg>Klub &amp; økonomi</button>
+      <button class="nav" id="goTraining"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Træningsplan</button>
+      <button class="nav" id="goBulk"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Hele holdet</button>
+    </div>
+
+    <div class="navGroup">
+      <div class="navCat">Marked &amp; indkomst</div>
+      <button class="nav" id="goTransfers"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/><path d="M18 7l-3 3M6 17l3-3"/></svg>Transferliste</button>
+      <button class="nav" id="goIncome"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 0 1-12 0zM6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3"/></svg>Sponsorer &amp; præmier</button>
+      <button class="nav" id="goGear"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="14" width="4" height="6" rx="2"/><rect x="18" y="14" width="4" height="6" rx="2"/></svg>Udstyr &amp; butik</button>
+    </div>
+
+    <div class="navGroup">
+      <div class="navCat">Opret &amp; system</div>
+      <button class="nav" id="goCreate"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>Ny spiller</button>
+      <button class="nav" id="goStaff"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5"/></svg>Ny staff</button>
+      <button class="nav" id="goAchievements"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>Achievements</button>
+      <button class="nav" id="goBackups"><svg viewBox="0 0 24 24"><path d="M4 7a8 8 0 1 1-1 7"/><path d="M4 3v4h4M12 8v5l3 2"/></svg>Backups</button>
+    </div>
+
+    <div class="rosterBox">
+      <div class="navCat" style="margin-top:0">Hurtig valg af person</div>
+      <select id="scope" aria-label="Vis persongruppe">
+        <option value="team">Mit hold</option>
+        <option value="free">Frie spillere (bedste først)</option>
+        <option value="freestaff">Fri staff</option>
+        <option value="all">Alle</option>
+      </select>
+      <input id="search" placeholder="Søg efter navn…" aria-label="Søg efter navn">
+      <div id="lists"></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="pageHead">
+      <div class="avatar" id="pageAvatar" hidden></div>
+      <div>
+        <h1 id="title">Indlæser…</h1>
+        <div class="sub" id="subtitle"></div>
+      </div>
+    </div>
+
+    <!-- PERSON -->
+    <div id="personView" hidden>
+      <div class="kpiGrid" id="personKpis"></div>
+      <div class="panel accent" id="signPanel" hidden>
+        <p class="hint" id="signText"></p>
+        <div class="row" id="signForm" style="margin-bottom:0">
+          <label for="signEnd" style="margin:0">Kontrakt til</label>
+          <input id="signEnd" type="date">
+          <label for="signWage" style="margin:0">Løn pr. måned ($)</label>
+          <input id="signWage" type="number" min="0" step="100" value="3000" style="width:120px">
+          <button class="primary" id="signButton">Hent til mit hold</button>
+        </div>
+      </div>
+      <div class="tabs" id="tabs">
+        <button data-tab="stats" class="on">Attributes</button>
+        <button data-tab="contract">Kontrakt &amp; skifte</button>
+        <button data-tab="profile">Profil</button>
+        <button data-tab="training" id="trainingTab">Træning</button>
+      </div>
+      <div id="stats">
+        <div class="panel subtle">
+          <div class="row" style="margin:0">
+            <label for="allValue" style="margin:0">Sæt alle stats til</label>
+            <input id="allValue" type="number" min="1" max="20" step="0.1" value="20" style="width:84px">
+            <button id="allApply" type="button">Udfyld</button>
+            <button id="copyAllStats" type="button">Kopiér alle</button>
+            <button id="pasteAllStats" type="button" disabled>Indsæt alle</button>
+            <span style="flex:1"></span>
+            <label for="addSelect" style="margin:0">Tilføj stat</label>
+            <select id="addSelect"></select>
+            <button id="addButton" type="button">Tilføj</button>
+          </div>
+        </div>
+        <div class="columns" id="statColumns"></div>
+      </div>
+      <div id="contract" hidden>
+        <div class="panel">
+          <h3 class="section" style="margin-top:0">Kontrakt</h3>
+          <div class="grid" id="contractGrid"></div>
+        </div>
+        <div class="panel" id="flagsBox" hidden>
+          <h3 class="section" style="margin-top:0">Transferønske, lønkrav &amp; pension</h3>
+          <div id="flagsList"></div>
+        </div>
+        <div class="panel" id="moveBox" hidden>
+          <h3 class="section" style="margin-top:0">Flyt til et andet hold</h3>
+          <p class="hint">Flyt personen direkte til et valgfrit hold i spillet med ny kontrakt.</p>
+          <div class="row" style="margin-bottom:0">
+            <input id="moveSearch" placeholder="Søg efter hold…" aria-label="Søg målhold" style="width:170px">
+            <select id="moveTeam" aria-label="Vælg målhold" style="min-width:210px"></select>
+            <input id="moveEnd" type="date" aria-label="Kontrakt slut">
+            <input id="moveWage" type="number" min="0" step="100" value="3000" style="width:120px" aria-label="Løn pr. måned ($)">
+            <button id="moveButton" type="button">Flyt til hold</button>
+          </div>
+        </div>
+        <div class="panel" id="releaseBox" hidden>
+          <p class="hint" id="releaseText"></p>
+          <button id="releaseButton" class="danger">Gør fri agent</button>
+        </div>
+      </div>
+      <div id="profile" hidden>
+        <div class="panel grid" id="profileGrid"></div>
+        <p class="hint">Et nyt kaldenavn skiftes automatisk alle de steder i det gemte spil, hvor personen omtales ved det.</p>
+      </div>
+      <div id="training" hidden>
+        <p class="hint">Hvilke attributter spilleren træner hos hver træner, som på Training-skærmen i spillet.</p>
+        <div class="columns" id="trainingGrid"></div>
+      </div>
+    </div>
+
+    <!-- KLUB & ØKONOMI -->
+    <div id="financesView" hidden>
+      <div class="kpiGrid" id="clubKpis"></div>
+      <div class="tabs" id="finTabs">
+        <button data-sub="finEconomy" class="on">Økonomi &amp; løn</button>
+        <button data-sub="finClub">Klub &amp; startopstilling</button>
+        <button data-sub="finMaps">Kort &amp; map pool</button>
+        <button data-sub="finCareer">Karriereindstillinger</button>
+      </div>
+
+      <div id="finEconomy">
+        <div class="panel accent">
+          <div class="row" style="margin:0; align-items:end">
+            <div><label for="total">Klubbens penge i alt ($)</label><input id="total" class="total" type="number" min="0" step="1000"></div>
+            <div><label for="pot">Forskellen lægges i / trækkes fra</label><select id="pot"></select></div>
+          </div>
+          <p class="hint" style="margin:10px 0 0">Klubbens penge er de 5 budgetter herunder lagt sammen. Retter du totalen, justeres det valgte budget automatisk.</p>
+        </div>
+        <div class="panel" id="budgets"></div>
+        <div class="panel">
+          <div class="groupHead">
+            <h3 class="section" style="margin:0">Lønninger pr. måned</h3>
+            <span class="tag info" id="wageTotal"></span>
+          </div>
+          <div class="grid" id="wageGrid"></div>
+        </div>
+        <div class="panel" id="postingsPanel">
+          <h3 class="section" style="margin-top:0">Seneste regnskabsposteringer</h3>
+          <div class="tableWrap">
+            <table class="list">
+              <thead><tr><th>Dato</th><th>Type</th><th>Beskrivelse</th><th>Beløb ($)</th></tr></thead>
+              <tbody id="postingsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="finClub" hidden>
+        <div class="panel">
+          <h3 class="section" style="margin-top:0">Kluboplysninger, PR, ERS &amp; veto-kort</h3>
+          <div class="grid" id="clubGrid"></div>
+          <p class="hint" style="margin:12px 0 0">PR-rating (0–100) er klubbens omdømme. ERS-point bruges på verdensranglisten (spillet kan genberegne dem efter næste kamp/opdatering).</p>
+        </div>
+        <div class="panel">
+          <h3 class="section" style="margin-top:0">Startopstilling &amp; bænk</h3>
+          <p class="hint">Vælg hvilke 5 spillere der starter. Spillere i startopstillingen får nulstillet bænk-tid.</p>
+          <div id="lineupList"></div>
+          <div class="row" style="margin:12px 0 0">
+            <span class="sub" id="lineupCount" style="margin:0"></span>
+            <button id="lineupSave" type="button" class="primary" disabled>Gem startopstilling</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="finMaps" hidden>
+        <div class="panel">
+          <h3 class="section" style="margin-top:0">Holdets kortkendskab (0–100)</h3>
+          <div class="row">
+            <label for="mapAll" style="margin:0">Sæt alle kort til</label>
+            <input id="mapAll" type="number" min="0" max="100" value="100" style="width:90px">
+            <button id="mapApply" type="button">Udfyld</button>
+          </div>
+          <div class="grid" id="mapGrid"></div>
+        </div>
+        <div class="panel" id="mapPoolPanel">
+          <h3 class="section" style="margin-top:0">Spillets aktive Map Pool (7 kort)</h3>
+          <p class="hint">Vælg hvilke 7 kort der er i spillets aktive turnerings-map-pool (f.eks. få Overpass eller Train med).</p>
+          <div class="mapPoolGrid" id="mapPoolGrid"></div>
+          <div class="row" style="margin:14px 0 0">
+            <span class="sub" id="mapPoolCount" style="margin:0"></span>
+            <button id="mapPoolSave" type="button" class="primary" disabled>Gem map pool</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="finCareer" hidden>
+        <div class="panel">
+          <h3 class="section" style="margin-top:0">Karriereindstillinger</h3>
+          <p class="hint">Ændr karrierens regler og ventetider direkte i det gemte spil.</p>
+          <div class="grid" id="careerGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPONSORER & PRÆMIER -->
+    <div id="incomeView" hidden>
+      <div class="tabs" id="incTabs">
+        <button data-sub="incMine" class="on">Dine sponsorer</button>
+        <button data-sub="incShop">Tegn ny sponsor</button>
+        <button data-sub="incTours">Turneringspræmier</button>
+      </div>
+
+      <div id="incMine">
+        <p class="hint">Ret pengebelønning, skift udstyrsbelønning (f.eks. til 5★), sæt fremgangen tæt på målet ("Mål − 1"), eller opsig en sponsor for at tegne en stærkere.</p>
+        <div id="sponsorList"></div>
+      </div>
+
+      <div id="incShop" hidden>
+        <div class="panel">
+          <div class="row">
+            <input id="spSearch" placeholder="Søg efter sponsor eller type…" aria-label="Søg efter sponsor" style="flex:1; min-width:180px">
+            <select id="spTier" aria-label="Tier">
+              <option value="all">Alle tiers</option>
+              <option value="4" selected>Tier 4 (størst)</option>
+              <option value="3">Tier 3</option>
+              <option value="2">Tier 2</option>
+              <option value="1">Tier 1</option>
+              <option value="0">Tier 0</option>
+            </select>
+            <span class="sub" id="spCount" style="margin:0 0 0 auto"></span>
+          </div>
+          <div class="tableWrap">
+            <table class="list">
+              <thead><tr><th>Sponsor</th><th>Tier</th><th>Type</th><th>Mål</th><th>Penge i alt ($)</th><th>Udstyr</th><th></th></tr></thead>
+              <tbody id="spBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="incTours" hidden>
+        <div class="panel">
+          <div class="row">
+            <input id="tourSearch" placeholder="Søg efter turnering eller land…" aria-label="Søg efter turnering" style="flex:1; min-width:200px">
+            <label for="tourPercent" style="margin:0">Sæt viste præmier til</label>
+            <input id="tourPercent" type="number" min="0" max="10000" value="200" style="width:86px"> %
+            <button id="tourApply" type="button">af nu</button>
+          </div>
+          <div class="grid" id="tourGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UDSTYR & BUTIK -->
+    <div id="gearView" hidden>
+      <div class="tabs" id="gearTabs">
+        <button data-sub="gearEquip" class="on">Udstyr i brug &amp; bonusser</button>
+        <button data-sub="gearShop">Priser i butikken</button>
+      </div>
+
+      <div id="gearEquip">
+        <div class="panel accent">
+          <div class="row" style="margin-bottom:10px">
+            <button id="gearBest" type="button" class="primary">Vælg det bedste på alle pladser</button>
+            <button id="gearStockBest" type="button">Læg top-udstyr i lageret gratis</button>
+          </div>
+          <div id="gearTotals" class="chipBar"></div>
+          <div class="row" style="margin-top:10px; align-items:flex-end">
+            <div><label for="gearBoost">Forstærk bonusser på udstyr i brug (×1–5)</label>
+              <input id="gearBoost" type="number" min="1" max="5" step="0.1" value="1" style="width:110px"></div>
+            <small class="sub">Ganger stat-bonusserne på det udstyr, du bruger nu (også kopien i lageret). Butikken ændres ikke. Vælg udstyr og gem først.</small>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="grid" id="gearGrid"></div>
+        </div>
+      </div>
+
+      <div id="gearShop" hidden>
+        <div class="panel">
+          <div class="row">
+            <input id="shopSearch" placeholder="Søg efter ting, mærke eller plads…" aria-label="Søg i butikken" style="flex:1; min-width:200px">
+            <label for="shopPercent" style="margin:0">Sæt de viste priser til</label>
+            <input id="shopPercent" type="number" min="0" max="1000" value="0" style="width:80px"> %
+            <button id="shopApply" type="button">af nu</button>
+          </div>
+          <div class="grid" id="shopGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANSFERLISTE -->
+    <div id="transfersView" hidden>
+      <div class="panel accent">
+        <h3 class="section" style="margin-top:0">Sæt en spiller på transferlisten</h3>
+        <div class="row" style="margin:0">
+          <input id="trAddSearch" placeholder="Søg efter spiller…" aria-label="Søg spiller til transferliste" style="width:190px">
+          <select id="trAddSelect" aria-label="Vælg spiller" style="min-width:220px"></select>
+          <select id="trAddLoan" aria-label="Salg eller leje">
+            <option value="0">Til salg</option>
+            <option value="1">Til leje</option>
+          </select>
+          <input id="trAddPrice" type="number" min="0" step="1000" value="10000" style="width:130px" aria-label="Pris ($)">
+          <button id="trAddBtn" type="button" class="primary">Sæt på listen</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="row">
+          <input id="trSearch" placeholder="Søg efter spiller eller hold…" aria-label="Søg på transferlisten" style="flex:1; min-width:180px">
+          <select id="trType" aria-label="Type">
+            <option value="all">Salg og leje</option>
+            <option value="sale">Kun salg</option>
+            <option value="loan">Kun leje</option>
+          </select>
+          <select id="trSort" aria-label="Sortér">
+            <option value="price_desc">Pris: høj til lav</option>
+            <option value="price_asc">Pris: lav til høj</option>
+            <option value="rating_desc">Omdømme: høj til lav</option>
+            <option value="nick_asc">Navn: A-Å</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="trPercent" style="margin:0">Sæt de viste priser til</label>
+          <input id="trPercent" type="number" min="0" max="1000" value="10" style="width:80px"> %
+          <button id="trApply" type="button">af nu</button>
+          <span class="sub" id="trCount" style="margin:0 0 0 auto"></span>
+        </div>
+        <div class="tableWrap">
+          <table class="list">
+            <thead><tr><th>Spiller</th><th>Hold</th><th>Rolle</th><th>Omdømme</th><th>Type</th><th>På liste fra</th><th>Pris ($)</th><th></th></tr></thead>
+            <tbody id="trBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRÆNINGSPLAN -->
+    <div id="trainingView" hidden>
+      <p class="hint">Samlet træningsplan for alle spillere på dit hold. Ret fokus for flere spillere på én gang, og tryk Gem ændringer.</p>
+      <div class="panel">
+        <div class="tableWrap">
+          <table class="list">
+            <thead id="trainHead"></thead>
+            <tbody id="trainBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- REDIGÉR HOLD -->
+    <div id="teamView" hidden>
+      <div class="row" style="margin-bottom:12px">
+        <button id="teamBack" type="button">← Tilbage til Overblik</button>
+      </div>
+      <div class="tabs" id="teamTabs">
+        <button data-sub="teamInfo" class="on">Hold &amp; budgetter</button>
+        <button data-sub="teamMapsTab">Kortkendskab</button>
+        <button data-sub="teamSquadTab">Startopstilling &amp; trup</button>
+      </div>
+      <div id="teamInfo">
+        <div class="panel">
+          <h3 class="section" style="margin-top:0">Holdoplysninger</h3>
+          <div class="grid" id="teamFieldsGrid"></div>
+        </div>
+        <div class="panel">
+          <h3 class="section" style="margin-top:0">Holdets budgetter</h3>
+          <div class="grid" id="teamBudgetsGrid"></div>
+        </div>
+      </div>
+      <div id="teamMapsTab" hidden>
+        <div class="panel">
+          <div class="row">
+            <label for="teamMapAll" style="margin:0">Sæt alle kort til</label>
+            <input id="teamMapAll" type="number" min="0" max="100" value="100" style="width:90px">
+            <button id="teamMapApply" type="button">Udfyld</button>
+          </div>
+          <div class="grid" id="teamMapsGrid"></div>
+        </div>
+      </div>
+      <div id="teamSquadTab" hidden>
+        <div class="panel">
+          <div id="teamLineupList"></div>
+          <div class="row" style="margin:12px 0 0">
+            <span class="sub" id="teamLineupCount" style="margin:0"></span>
+            <button id="teamLineupSave" type="button" class="primary" disabled>Gem startopstilling</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENTS -->
+    <div id="achievementsView" hidden>
+      <p class="hint">Fremgang for spillets Steam-achievements. Nogle (som Financial Cushion) opdateres automatisk fra klubbens tal. Brug "Mål − 1", hvis Steam udløser ved næste handling i spillet.</p>
+      <div class="panel">
+        <div class="tableWrap">
+          <table class="list">
+            <thead><tr><th>Achievement</th><th>Status</th><th>Fremgang</th><th>Mål</th><th>Hurtigvalg</th></tr></thead>
+            <tbody id="achBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERBLIK -->
+    <div id="overviewView" hidden>
+      <div class="tabs" id="ovTabs">
+        <button data-ov="players" class="on">Spillere</button>
+        <button data-ov="teams">Hold</button>
+        <button data-ov="staff">Staff</button>
+      </div>
+      <div class="panel">
+        <div class="row" id="ovFilters">
+          <input id="ovSearch" placeholder="Søg efter navn, hold eller land…" aria-label="Søg i overblik" style="flex:1; min-width:200px">
+          <select id="ovPlayerFilter" aria-label="Spillerfilter">
+            <option value="all">Alle spillere</option>
+            <option value="free">Frie agenter</option>
+            <option value="signed">På hold</option>
+            <option value="mine">Mit hold</option>
+            <option value="transfer">Har transferønske</option>
+            <option value="locked">Transferlåst</option>
+            <option value="injured">Skadet / syg / ferie</option>
+            <option value="willRetire">Varslet pension</option>
+            <option value="retired">Pensioneret</option>
+          </select>
+          <select id="ovPlayerRole" aria-label="Rollefilter">
+            <option value="all">Alle roller</option>
+            <option value="AWPer">AWPer</option>
+            <option value="Rifler">Rifler</option>
+            <option value="IGL">Kun IGL</option>
+          </select>
+          <select id="ovStaffFilter" aria-label="Staff-status" hidden>
+            <option value="all">Al staff</option>
+            <option value="free">Kun fri staff</option>
+            <option value="mine">Mit hold</option>
+          </select>
+          <select id="ovStaffRole" aria-label="Staff-rolle" hidden></select>
+          <span class="sub" id="ovCount" style="margin:0 0 0 auto"></span>
+        </div>
+        <div class="tableWrap">
+          <table class="list">
+            <thead id="ovHead"></thead>
+            <tbody id="ovBody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px"><button id="ovMore" type="button" hidden>Vis 100 flere</button></div>
+      </div>
+    </div>
+
+    <!-- HELE HOLDET -->
+    <div id="bulkView" hidden>
+      <p class="hint">Ret alle på dit hold på én gang. Felter, du lader stå på "uændret", bliver ikke rørt.</p>
+      <div class="panel">
+        <div class="grid">
+          <div><label for="bScope">Hvem</label><select id="bScope">
+            <option value="players">Alle spillere</option><option value="staff">Al staff</option><option value="all">Alle</option></select></div>
+          <div><label for="bStats">Sæt alle stats til (1–20)</label><input id="bStats" type="number" min="1" max="20" step="0.1" placeholder="uændret"></div>
+          <div><label for="bMood">Humør</label><select id="bMood"></select></div>
+          <div><label for="bStatus">Status</label><select id="bStatus"></select></div>
+          <div><label for="bTitle">Ry (kun spillere)</label><select id="bTitle"></select></div>
+          <div><label for="bEnd">Forlæng kontrakter til</label><input id="bEnd" type="date"></div>
+          <div><label for="bWage">Løn pr. måned ($)</label><input id="bWage" type="number" min="0" step="100" placeholder="uændret"></div>
+          <div><label for="bPotential">Potentiale / loft (%) (kun spillere)</label><input id="bPotential" type="number" min="10" max="100" step="1" placeholder="uændret"></div>
+        </div>
+        <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px">
+          <label style="color:var(--text); margin:0"><input type="checkbox" id="bMissing" style="width:auto; margin-right:8px">
+            Tilføj også de stats, som rollen bruger, men personen mangler</label>
+          <label style="color:var(--text); margin:0"><input type="checkbox" id="bClearFlags" style="width:auto; margin-right:8px">
+            Fjern også transferønsker, lønkrav, transferlås og pensionsplaner (kun spillere)</label>
+        </div>
+        <div style="margin-top:16px"><button class="primary" id="bulkButton">Ret hele holdet</button></div>
+      </div>
+    </div>
+
+    <!-- NY SPILLER -->
+    <div id="createView" hidden>
+      <p class="hint">Editoren tager en ukendt fri spiller uden rigtigt navn, giver vedkommende dine oplysninger og henter spilleren direkte til dit hold.</p>
+      <div class="panel">
+        <div class="grid">
+          <div><label for="cNick">Kaldenavn *</label><input id="cNick" maxlength="30"></div>
+          <div><label for="cFirst">Fornavn</label><input id="cFirst"></div>
+          <div><label for="cLast">Efternavn</label><input id="cLast"></div>
+          <div><label for="cBirth">Fødselsdato</label><input id="cBirth" type="date"></div>
+          <div><label for="cRole">Rolle</label><select id="cRole"><option value="2">Rifler</option><option value="1">AWPer</option></select></div>
+          <div><label for="cRole2">Rolle 2</label><select id="cRole2"><option value="0">None</option><option value="1">Support</option><option value="2">Lurker</option><option value="8">Sniper</option></select></div>
+          <div><label for="cEnd">Kontrakt til</label><input id="cEnd" type="date"></div>
+          <div><label for="cWage">Løn pr. måned ($)</label><input id="cWage" type="number" min="0" step="100" value="3000"></div>
+          <div><label for="cStats">Alle stats (1–20)</label><input id="cStats" type="number" min="1" max="20" step="0.1" placeholder="behold spillerens"></div>
+        </div>
+        <div style="margin-top:16px"><button class="primary" id="createButton">Opret spiller</button></div>
+      </div>
+    </div>
+
+    <!-- NY STAFF -->
+    <div id="staffView" hidden>
+      <p class="hint">Editoren tager en fri person i den valgte rolle og henter personen direkte til dit hold. Roller, du allerede har, kan ikke vælges.</p>
+      <div class="panel">
+        <div class="grid">
+          <div><label for="sRole">Rolle *</label><select id="sRole"></select></div>
+          <div><label for="sFirst">Fornavn *</label><input id="sFirst"></div>
+          <div><label for="sLast">Efternavn</label><input id="sLast"></div>
+          <div><label for="sNick">Navn i spillet (valgfrit)</label><input id="sNick" maxlength="30" placeholder="Fornavn og efternavn"></div>
+          <div><label for="sBirth">Fødselsdato</label><input id="sBirth" type="date"></div>
+          <div><label for="sEnd">Kontrakt til</label><input id="sEnd" type="date"></div>
+          <div><label for="sWage">Løn pr. måned ($)</label><input id="sWage" type="number" min="0" step="100" value="3000"></div>
+          <div><label for="sStats">Alle stats (1–20)</label><input id="sStats" type="number" min="1" max="20" step="0.1" placeholder="behold personens"></div>
+        </div>
+        <div style="margin-top:16px"><button class="primary" id="staffButton">Opret staff</button></div>
+      </div>
+    </div>
+
+    <!-- BACKUPS -->
+    <div id="backupView" hidden>
+      <p class="hint">Hver gang editoren gemmer, tager den automatisk en backup først. Når du gendanner, tages der også backup af den nuværende fil først.</p>
+      <div class="panel" id="backupList"></div>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <span id="status" role="status"></span>
+  <span id="dirtyBadge" hidden></span>
+  <button id="cancel">Fortryd</button>
+  <button id="save" class="primary" disabled title="Gem ændringer (Ctrl+S)">Gem ændringer</button>
+</footer>
+
+<script>
+"use strict";
+const token = location.hash.slice(1);
+const $ = id => document.getElementById(id);
+const VIEWS = ["personView", "overviewView", "transfersView", "trainingView", "teamView", "achievementsView", "createView", "staffView", "bulkView", "financesView", "incomeView", "gearView", "backupView"];
+const NAV = { goOverview: "overviewView", goTransfers: "transfersView", goFinances: "financesView", goTraining: "trainingView", goIncome: "incomeView", goAchievements: "achievementsView", goGear: "gearView", goCreate: "createView", goStaff: "staffView", goBulk: "bulkView", goBackups: "backupView" };
+const ROLES = { 1: "Coach", 2: "Physiotherapist", 4: "Scout", 8: "Psychologist", 16: "Analyst", 32: "PR Manager", 64: "CFO", 128: "Lawyer", 256: "Event Manager" };
+const MOODS = "Crushed Burnout Irritated Depressed Nervous Focused Calm Happy Motivated Charged".split(" ");
+const STATUSES = "Injured Sick Vacation OnEvent Active".split(" ");
+const TITLES = "NoName Novice Competitor Prodigy Decent Sensation WorldStar Superstar WorldElite Legend".split(" ");
+const MAP_NAMES = ["Dust II", "Inferno", "Mirage", "Nuke", "Overpass", "Ancient", "Train", "Anubis", "Cache"];
+let stamp = "", view = "personView", current = null, currentTeamTag = "", edits, defaultEnd = "", takenRoles = [];
+
+function applyTheme(name) {
+  const valid = ["cyan", "pink", "emerald", "light"].includes(name) ? name : "cyan";
+  document.documentElement.dataset.theme = valid;
+  try { localStorage.setItem("em26_theme", valid); } catch {}
+  for (const b of document.querySelectorAll("[data-set-theme]"))
+    b.classList.toggle("on", b.dataset.setTheme === valid);
+}
+for (const b of document.querySelectorAll("[data-set-theme]"))
+  b.onclick = () => applyTheme(b.dataset.setTheme);
+try { applyTheme(localStorage.getItem("em26_theme") || "cyan"); } catch { applyTheme("cyan"); }
+
+function el(tag, props, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+function status(text, kind = "") { $("status").textContent = text; $("status").className = kind; }
+async function api(path, params = {}, body) {
+  const url = "/api/" + path + "?" + new URLSearchParams({ slot: $("slot").value, ...params });
+  let res;
+  try {
+    res = await fetch(url, { method: body ? "POST" : "GET", headers: { "X-Token": token }, body: body && JSON.stringify(body) });
+  } catch {
+    throw new Error("Editoren kører ikke. Start den igen, og genindlæs siden. Intet er gemt.");
+  }
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error);
+  if (body && data.stamp) stamp = data.stamp;
+  return data;
+}
+const guard = fn => async (...args) => {
+  try { await fn(...args); } catch (e) { status(e.message, "error"); }
+};
+const editCount = () => Object.values(edits).reduce((n, g) => n + Object.keys(g).length, 0);
+const dirty = () => editCount() > 0;
+function refreshSave() {
+  const n = editCount();
+  $("save").disabled = !n;
+  $("dirtyBadge").hidden = !n;
+  if (n) $("dirtyBadge").textContent = n === 1 ? "1 ugemt ændring" : `${n} ugemte ændringer`;
+}
+function clearEdits() {
+  edits = { fields: {}, stats: {}, addStats: {}, budgets: {}, club: {}, wages: {}, training: {}, rewards: {}, goalProgress: {}, rewardItems: {}, prizes: {}, gear: {}, gearBoost: {}, shopPrices: {}, maps: {}, transferPrices: {}, achievements: {}, career: {}, teamTraining: {}, teamFields: {}, teamBudgets: {}, teamMaps: {} };
+  refreshSave();
+}
+const mayLeave = () => !dirty() || confirm("Du har ændringer, der ikke er gemt. Kassér dem?");
+
+function track(input, group, key, original, value, allowEmpty = false) {
+  const same = String(value) === String(original);
+  if ((!allowEmpty && value === "") || same) delete edits[group][key]; else edits[group][key] = value;
+  input.classList.toggle("changed", key in edits[group]);
+  refreshSave();
+}
+
+function wireSubTabs(tabBarId) {
+  const bar = $(tabBarId);
+  for (const btn of bar.children) {
+    btn.onclick = () => {
+      for (const other of bar.children) {
+        other.classList.toggle("on", other === btn);
+        $(other.dataset.sub).hidden = other !== btn;
+      }
+    };
+  }
+}
+
+function kpiCard(label, value, sub = "") {
+  return el("div", { className: "kpiCard" },
+    el("div", { className: "kpiLabel" }, label),
+    el("div", { className: "kpiVal" }, value),
+    sub ? el("div", { className: "kpiSub" }, sub) : "");
+}
+
+function setAvatar(text) {
+  const box = $("pageAvatar");
+  if (!text) { box.hidden = true; return; }
+  const clean = text.trim();
+  const parts = clean.split(/\s+/);
+  const abbr = parts.length > 1 ? (parts[0][0] + parts[1][0]) : clean.slice(0, 2);
+  box.textContent = abbr.toUpperCase();
+  box.hidden = false;
+}
+
+function show(name) {
+  view = name;
+  for (const v of VIEWS) $(v).hidden = v !== name;
+  if (name !== "personView" && name !== "teamView") setAvatar("");
+  mark();
+}
+function mark() {
+  for (const b of $("lists").querySelectorAll("button"))
+    b.classList.toggle("on", view === "personView" && !!current && b.dataset.ref === current.ref);
+  for (const [id, name] of Object.entries(NAV)) $(id).classList.toggle("on", view === name);
+}
+
+async function loadPeople() {
+  const scope = $("scope").value;
+  const data = await api("people", { q: $("search").value, scope });
+  stamp = data.stamp;
+  defaultEnd = data.defaultEnd;
+  takenRoles = data.takenRoles;
+  const label = p => p.staff ? p.role : (p.free ? "fri" : p.team);
+  const groups = [["Spillere", data.people.filter(p => !p.staff)], ["Staff", data.people.filter(p => p.staff)]];
+  $("lists").replaceChildren(...groups.flatMap(([title, people]) => people.length ? [
+    el("h2", {}, title),
+    ...people.map(p => {
+      const extra = scope === "team" && !$("search").value ? (p.staff ? p.role : "") : label(p);
+      const button = el("button", { className: "nav", onclick: guard(() => pick(p.ref)) },
+        el("span", {}, p.nick + (p.me ? " (dig)" : "")), el("small", {}, extra || ""));
+      button.dataset.ref = p.ref;
+      return button;
+    })] : []));
+  if (!data.people.length) $("lists").append(el("p", { className: "hint", style: "margin:8px" }, "Ingen fundet."));
+  mark();
+  return data.people;
+}
+
+async function pick(ref, force = false) {
+  if (!force && !mayLeave()) return;
+  current = await api("person", { ref });
+  clearEdits();
+  show("personView");
+  renderPerson();
+  status("");
+}
+
+function fieldBox(f, group = "fields") {
+  const numeric = f.kind === "number" || f.kind === "select" || f.kind === "money" || f.kind === "percent" || f.kind === "int100" || f.kind === "int10k";
+  const id = group + "_" + f.key;
+  const type = numeric ? "number" : { date: "date", color: "color" }[f.kind] || "text";
+  const input = f.options
+    ? el("select", { id }, ...f.options.map(([value, text]) => el("option", { value }, text)))
+    : f.kind === "longtext" ? el("textarea", { id }) : el("input", { id, type });
+  if (f.kind === "percent") { input.min = 10; input.max = 100; input.step = 1; }
+  if (f.kind === "int100") { input.min = 0; input.max = 100; input.step = 1; }
+  if (f.kind === "int10k") { input.min = 0; input.max = 10000; input.step = 1; }
+  input.value = f.kind === "color" ? String(f.value).toLowerCase() : f.value ?? "";
+  input.oninput = () => {
+    const value = numeric && input.value !== "" ? Number(input.value) : f.kind === "color" ? input.value.toUpperCase() : input.value;
+    track(input, group, f.key, f.value, value, f.kind === "vetomap");
+  };
+  return el("div", { className: f.kind === "longtext" ? "wide" : "" }, el("label", { htmlFor: id }, f.label), input);
+}
+
+function renderTraining() {
+  $("trainingTab").hidden = !current.training.length;
+  if ($("trainingTab").hidden && $("trainingTab").classList.contains("on")) $("tabs").children[0].click();
+  $("trainingGrid").replaceChildren(...current.training.map(t => {
+    const picks = t.picks.length ? [...t.picks] : t.options.slice(0, t.count).map(o => o[0]);
+    const selects = picks.map((value, i) => {
+      const select = el("select", { style: "width:100%", ariaLabel: `${t.role} fokus ${i + 1}` }, ...t.options.map(([key, name]) => el("option", { value: key }, name)));
+      select.value = value;
+      select.onchange = () => {
+        const now = selects.map(s => Number(s.value));
+        const same = t.picks.length && now.every((v, k) => v === t.picks[k]);
+        if (same) delete edits.training[t.trainer]; else edits.training[t.trainer] = now;
+        for (const s of selects) s.classList.toggle("changed", !same);
+        refreshSave();
+      };
+      return select;
+    });
+    const note = t.picks.length ? [] : [el("p", { className: "hint" }, "Ingen plan hos denne træner endnu. Vælg og gem for at lave én.")];
+    return el("div", { className: "statCard" }, el("h3", { style: "margin-bottom:10px" }, `${t.role} · ${t.name}`), ...note,
+      ...selects.map((s, i) => el("div", { style: "margin-bottom:8px" }, el("label", {}, `Fokus ${i + 1}`), s)));
+  }));
+}
+
+function statTier(v) {
+  const n = Number(v);
+  if (n >= 17) return "tier-elite";
+  if (n >= 13) return "tier-high";
+  if (n >= 9) return "tier-mid";
+  return "tier-low";
+}
+
+function statRow(s, kind, onUpdate) {
+  const number = el("input", { id: "s_" + s.key, type: "number", min: 0, max: 20, step: 0.1, value: s.value });
+  const range = el("input", { type: "range", min: 0, max: 20, step: 0.1, value: s.value, ariaLabel: s.name });
+  const label = el("label", { htmlFor: number.id }, s.name);
+  const box = el("div", { className: "stat " + statTier(s.value) }, label, range, number);
+  const set = (value, from) => {
+    if (from !== number) number.value = value;
+    if (from !== range && value !== "") range.value = value;
+    box.classList.remove("tier-elite", "tier-high", "tier-mid", "tier-low");
+    box.classList.add(statTier(value === "" ? 0 : value));
+    if (kind === "have") track(number, "stats", s.key, s.value, value === "" ? "" : Number(value));
+    else {
+      const add = value !== "" && (kind === "added" || Number(value) > 0);
+      if (add) edits.addStats[s.key] = Number(value); else delete edits.addStats[s.key];
+      number.classList.toggle("changed", add);
+      box.classList.toggle("new", add);
+      refreshSave();
+    }
+    if (onUpdate) onUpdate();
+  };
+  if (kind === "missing") label.append(" ", el("small", { className: "sub" }, "(mangler)"));
+  number.oninput = () => set(number.value, number);
+  range.oninput = () => set(range.value, range);
+  box.set = set;
+  box.dataset.stat = s.key;
+  if (kind !== "have") set(s.value);
+  return box;
+}
+
+const copied = {};
+let copiedAll = null;
+function copyAllStats() {
+  const values = {};
+  for (const box of $("statColumns").querySelectorAll(".stat")) {
+    const input = box.querySelector("input[type=number]");
+    if (input.value !== "" && Number(input.value) > 0) values[box.dataset.stat] = Number(input.value);
+  }
+  if (!Object.keys(values).length) return status(`${current.nick} har ingen stats at kopiere.`, "error");
+  copiedAll = { ref: current.ref, nick: current.nick, role: current.role, values };
+  renderStats();
+  status(`Kopierede alle ${Object.keys(values).length} stats fra ${current.nick}. Vælg en anden person, og tryk "Indsæt alle (${current.nick})".`, "ok");
+}
+function pasteAllStats() {
+  if (!copiedAll) return;
+  const usable = new Set([...current.stats.map(s => String(s.key)), ...current.missing.filter(m => m.suggested).map(m => String(m.key))]);
+  const keys = Object.keys(copiedAll.values).filter(k => usable.has(k));
+  const skipped = Object.keys(copiedAll.values).length - keys.length;
+  if (!keys.length) return status(`${current.nick} bruger ingen af de kopierede stats.`, "error");
+  renderStats();
+  for (const k of keys) $("statColumns").querySelector(`.stat[data-stat="${k}"]`).set(copiedAll.values[k]);
+  status(`Satte ${keys.length} stats fra ${copiedAll.nick} ind` + (skipped ? ` (${skipped} sprunget over)` : "") + ". Tryk Gem ændringer.", "ok");
+}
+function copyStats(group, boxes) {
+  const values = {};
+  for (const box of boxes) {
+    const input = box.querySelector("input[type=number]");
+    if (input.value !== "" && Number(input.value) > 0) values[box.dataset.stat] = Number(input.value);
+  }
+  if (!Object.keys(values).length) return status(`${current.nick} har ingen ${group}-stats at kopiere.`, "error");
+  copied[group] = { ref: current.ref, nick: current.nick, values };
+  renderStats();
+  status(`Kopierede ${Object.keys(values).length} ${group}-stats fra ${current.nick}.`, "ok");
+}
+function pasteStats(group) {
+  const from = copied[group];
+  if (!from) return;
+  const usable = new Set([...current.stats.map(s => String(s.key)), ...current.missing.filter(m => m.suggested).map(m => String(m.key))]);
+  const keys = Object.keys(from.values).filter(k => usable.has(k));
+  const skipped = Object.keys(from.values).length - keys.length;
+  if (!keys.length) return status(`${current.nick} bruger ingen af de kopierede stats.`, "error");
+  renderStats();
+  for (const k of keys) $("statColumns").querySelector(`.stat[data-stat="${k}"]`).set(from.values[k]);
+  status(`Satte ${keys.length} ${group}-stats fra ${from.nick} ind` + (skipped ? ` (${skipped} sprunget over)` : "") + ". Tryk Gem ændringer.", "ok");
+}
+
+function renderStats() {
+  const rows = [
+    ...current.stats.map(s => [s, "have"]),
+    ...current.missing.filter(m => m.suggested || m.key in edits.addStats).map(m =>
+      m.key in edits.addStats ? [{ ...m, value: edits.addStats[m.key] }, m.suggested ? "missing" : "added"] : [{ ...m, value: 0 }, "missing"]),
+  ];
+  $("statColumns").replaceChildren(...["Technical", "Mental", "Physical"].map(group => {
+    const mine = rows.filter(([s]) => s.group === group);
+    const avgPill = el("span", { className: "avgPill" }, "");
+    let boxes = [];
+    const refreshAvg = () => {
+      const nums = boxes.map(b => Number(b.querySelector("input[type=number]").value)).filter(v => !Number.isNaN(v) && v > 0);
+      avgPill.textContent = nums.length ? "snit " + (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1) : "";
+      avgPill.hidden = !nums.length;
+    };
+    boxes = mine.map(([s, kind]) => statRow(s, kind, refreshAvg));
+    refreshAvg();
+    const copy = el("button", { type: "button", className: "small", title: `Kopiér ${current.nick}s ${group}-stats` }, "Kopiér");
+    copy.onclick = () => copyStats(group, boxes);
+    const from = copied[group];
+    const paste = el("button", { type: "button", className: "small", disabled: !from || from.ref === current.ref,
+      title: from ? `Sæt ${from.nick}s ${group}-stats ind her` : "Kopiér først fra en anden person" }, from ? `Indsæt (${from.nick})` : "Indsæt");
+    paste.onclick = () => pasteStats(group);
+    if (!mine.length && !from) return el("div", { className: "statCard" }, el("h3", {}, group), el("p", { className: "hint", style: "margin:8px 0 0" }, "Ingen stats i denne gruppe."));
+    return el("div", { className: "statCard" }, el("div", { className: "groupHead" }, el("h3", {}, group), avgPill, copy, paste), ...boxes);
+  }));
+  for (const [key, value] of Object.entries(edits.stats)) $("statColumns").querySelector(`.stat[data-stat="${key}"]`)?.set(value);
+  const left = current.missing.filter(m => !m.suggested && !(m.key in edits.addStats));
+  $("addSelect").replaceChildren(...left.map(m => el("option", { value: m.key }, m.name)));
+  $("addButton").disabled = !left.length;
+  $("pasteAllStats").disabled = !copiedAll || copiedAll.ref === current.ref;
+  $("pasteAllStats").textContent = copiedAll ? `Indsæt alle (${copiedAll.nick})` : "Indsæt alle";
+}
+
+function renderFlags() {
+  const fl = current.flags;
+  $("flagsBox").hidden = !fl;
+  if (!fl) return;
+  const rows = [];
+  const row = (label, badge, kind, action, btnText) => el("div", { className: "flagRow" },
+    el("div", {}, el("span", { className: "tag " + kind }, badge), " ", label),
+    action ? el("button", { type: "button", className: "small", onclick: guard(() => clearFlag(action, btnText)) }, btnText) : "");
+  if (fl.wantsTransfer) {
+    const info = [fl.transferReason, fl.transferExpiry && `udløber ${fl.transferExpiry}`].filter(Boolean).join(" · ");
+    rows.push(row(info || "Spilleren vil væk fra klubben", "Transferønske", "bad", "transfer", "Fjern transferønske"));
+  }
+  if (fl.wageDemand) {
+    const parts = [fl.wagePending && "afventer forhandling", fl.wagePenalty && "straf for ignoreret krav",
+      fl.wageQuote > 0 && `krav: $${fl.wageQuote.toLocaleString("da-DK")}`].filter(Boolean).join(" · ");
+    rows.push(row(parts, "Lønkrav", "warn", "wage", "Nulstil lønkrav"));
+  }
+  if (fl.transferLock) rows.push(row(`Låst mod transfer til ${fl.transferLock}`, "Transferlås", "warn", "lock", "Fjern transferlås"));
+  if (fl.willRetire) rows.push(row(fl.retireDate ? `Planlægger pension ${fl.retireDate}` : "Har varslet pension", "Varslet pension", "bad", "retire", "Stop pensionsplan"));
+  if (fl.retired) rows.push(row("Spilleren står som pensioneret", "Pensioneret", "bad", "unretire", "Gør aktiv igen"));
+  if (!rows.length) rows.push(el("p", { className: "hint", style: "margin:0" }, "Alt ser fint ud – ingen transferønsker, lønkrav, transferlås eller pensionsplaner."));
+  $("flagsList").replaceChildren(...rows);
+}
+
+async function clearFlag(what, label) {
+  if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
+  status("Opdaterer…");
+  const result = await api("clearFlags", {}, { stamp, ref: current.ref, what });
+  await afterWrite(result, current.ref);
+  status(`${label} udført for ${current.nick}. Backup: ${result.backup}`, "ok");
+}
+
+function renderPerson() {
+  setAvatar(current.nick);
+  $("title").textContent = current.nick;
+  $("subtitle").textContent = [current.staff ? current.role : "Spiller", current.free ? "Fri agent" : current.teamName].filter(Boolean).join(" · ");
+  const fMap = Object.fromEntries(current.fields.map(f => [f.key, f]));
+  const kpis = [];
+  if (fMap.reputation) kpis.push(kpiCard("Omdømme", fMap.reputation.value, fMap.title ? TITLES[fMap.title.value] || "" : ""));
+  if (fMap.potential) kpis.push(kpiCard("Potentiale / loft", fMap.potential.value + " %"));
+  if (fMap.wage) kpis.push(kpiCard("Månedsløn", "$" + Number(fMap.wage.value).toLocaleString("da-DK"), fMap.end ? `til ${fMap.end.value}` : ""));
+  if (fMap.mood) kpis.push(kpiCard("Humør & status", MOODS[fMap.mood.value] || "–", fMap.status ? STATUSES[fMap.status.value] || "" : ""));
+  $("personKpis").replaceChildren(...kpis);
+  $("personKpis").hidden = !kpis.length;
+
+  const who = current.staff ? "personen" : "spilleren";
+  $("signPanel").hidden = current.mine;
+  if (!current.mine) {
+    $("signForm").hidden = !!current.signBlock;
+    $("signText").textContent = current.signBlock || (current.free
+      ? `${current.nick} har ikke noget hold. Hent ${who} til dit hold med en ny kontrakt fra ${current.gameDate}.`
+      : `${current.nick} spiller for ${current.teamName}. Henter du ${who}, flyttes ${who} direkte til dit hold fra ${current.gameDate}.`);
+    $("signEnd").value = defaultEnd;
+    $("signEnd").min = current.gameDate;
+  }
+  $("moveBox").hidden = current.me || !current.teams?.length;
+  if (!$("moveBox").hidden) {
+    const fillMove = () => {
+      const q = $("moveSearch").value.trim().toLowerCase();
+      const opts = current.teams.filter(([tag, name]) => tag !== current.team && (!q || `${name} ${tag}`.toLowerCase().includes(q)));
+      $("moveTeam").replaceChildren(...opts.slice(0, 80).map(([tag, name]) => el("option", { value: tag }, `${name} (${tag})`)));
+      $("moveButton").disabled = !opts.length;
+    };
+    $("moveSearch").value = "";
+    $("moveSearch").oninput = fillMove;
+    $("moveEnd").value = defaultEnd;
+    $("moveEnd").min = current.gameDate;
+    fillMove();
+  }
+  $("releaseBox").hidden = current.free || current.me;
+  $("releaseButton").hidden = !!current.releaseBlock;
+  $("releaseText").textContent = current.releaseBlock || (current.mine
+    ? `Fjern ${current.nick} fra dit hold. ${current.staff ? "Personen" : "Spilleren"} bliver fri agent uden kontrakt.`
+    : `Fritstil ${current.nick} fra ${current.teamName}. ${current.staff ? "Personen" : "Spilleren"} bliver fri agent uden kontrakt.`);
+  $("contractGrid").replaceChildren(...current.fields.filter(f => f.tab === "contract").map(f => fieldBox(f)));
+  if (!$("contractGrid").children.length) $("contractGrid").append(el("p", { className: "hint", style: "margin:0" }, "Ingen kontraktfelter for denne person."));
+  $("profileGrid").replaceChildren(...current.fields.filter(f => f.tab === "profile").map(f => fieldBox(f)));
+  renderFlags();
+  renderStats();
+  renderTraining();
+}
+
+function renderLineupEditor(listEl, countEl, saveBtn, rows, teamTag, reloadFn) {
+  const need = Math.min(5, rows.length);
+  const orig = new Set(rows.filter(r => r.starter).map(r => r.nick));
+  const checks = [];
+  const update = () => {
+    const picked = checks.filter(c => c.checked).map(c => c.value);
+    const same = picked.length === orig.size && picked.every(n => orig.has(n));
+    countEl.textContent = `Startopstilling: ${picked.length} af ${need} valgt`;
+    saveBtn.disabled = same || picked.length !== need;
+  };
+  listEl.replaceChildren(...rows.map(r => {
+    const cb = el("input", { type: "checkbox", value: r.nick, checked: r.starter, style: "width:auto; margin-right:8px" });
+    cb.onchange = update;
+    checks.push(cb);
+    const name = r.ref ? el("button", { type: "button", className: "link", onclick: guard(() => pick(r.ref)) }, r.nick) : r.nick;
+    const badge = el("span", { className: "tag " + (r.starter ? "ok" : "") }, r.starter ? "Starter" : "Bænk");
+    const relBtn = teamTag && r.ref ? el("button", { type: "button", className: "small danger", onclick: guard(async () => {
+      if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
+      if (!confirm(`Fritstil ${r.nick} fra holdet?`)) return;
+      status("Fritstiller…");
+      const res = await api("release", {}, { stamp, ref: r.ref, anyTeam: true });
+      await reloadFn();
+      status(`${r.nick} er nu fri agent. Backup: ${res.backup}`, "ok");
+    }) }, "Fritstil") : "";
+    return el("div", { className: "flagRow" },
+      el("div", {}, cb, name, " ", el("small", { className: "sub" }, [r.role, r.igl && "IGL", `Omdømme ${r.rating}`].filter(Boolean).join(" · "))),
+      el("div", { style: "display:flex; gap:8px; align-items:center" }, badge, relBtn));
+  }));
+  if (!rows.length) listEl.append(el("p", { className: "hint", style: "margin:0" }, "Ingen spillere i truppen."));
+  saveBtn.onclick = guard(async () => {
+    const starters = checks.filter(c => c.checked).map(c => c.value);
+    status("Gemmer startopstilling…");
+    const result = await api("lineup", {}, { stamp, starters, teamTag: teamTag || undefined });
+    await reloadFn();
+    status("Startopstilling gemt. Backup: " + result.backup, "ok");
+  });
+  update();
+}
+
+function moneyInput(id, group, key, original) {
+  const input = el("input", { id, type: "number", min: 0, step: 1000, value: original });
+  input.oninput = () => track(input, group, key, original, input.value === "" ? "" : Number(input.value));
+  return input;
+}
+
+async function openFinances() {
+  if (!mayLeave()) return;
+  const data = await api("finances");
+  clearEdits();
+  show("financesView");
+  $("title").textContent = "Klub & økonomi";
+  $("subtitle").textContent = data.team + (data.rank ? ` · VRS/ERS #${data.rank}` : "");
+  const values = Object.fromEntries(data.budgets.map(b => [b.key, b.value]));
+  const sum = () => Object.values(values).reduce((a, b) => a + b, 0);
+  const wages = Object.fromEntries(data.wages.map(w => [w.ref, w.value]));
+  const wageSum = () => Object.values(wages).reduce((a, b) => a + b, 0);
+  const prObj = data.club.find(f => f.key === "pr");
+  const kpiMoney = kpiCard("Klubbens penge", "$" + sum().toLocaleString("da-DK"));
+  const kpiWages = kpiCard("Lønninger / md.", "$" + wageSum().toLocaleString("da-DK"), `${data.wages.length} ansatte`);
+  const kpiRank = kpiCard("Verdensrang & ERS", data.rank ? "#" + data.rank : "–", data.ers != null ? `${Math.round(data.ers)} ERS` : "");
+  const kpiPr = kpiCard("PR-rating", prObj ? `${prObj.value} / 100` : "–", "Klubbens omdømme");
+  $("clubKpis").replaceChildren(kpiMoney, kpiWages, kpiRank, kpiPr);
+  const refreshClubKpis = () => {
+    kpiMoney.querySelector(".kpiVal").textContent = "$" + sum().toLocaleString("da-DK");
+    kpiWages.querySelector(".kpiVal").textContent = "$" + wageSum().toLocaleString("da-DK");
+  };
+
+  const showTotal = () => { if (document.activeElement !== $("total")) $("total").value = sum(); refreshClubKpis(); };
+  const setters = {};
+  $("budgets").replaceChildren(...data.budgets.map(b => {
+    const number = el("input", { id: "b_" + b.key, type: "number", min: 0, step: 1000, value: b.value });
+    const range = el("input", { type: "range", min: 0, max: Math.max(5000000, b.value), step: 1000, value: b.value, ariaLabel: b.label });
+    const set = (value, from) => {
+      if (from !== number) number.value = value;
+      if (from !== range) { range.max = Math.max(range.max, value); range.value = value; }
+      values[b.key] = Number(value);
+      showTotal();
+      track(number, "budgets", b.key, b.value, value === "" ? "" : Number(value));
+    };
+    setters[b.key] = set;
+    number.oninput = () => set(number.value, number);
+    range.oninput = () => set(range.value, range);
+    return el("div", { className: "budget" }, el("label", { htmlFor: number.id }, b.label), range, number);
+  }));
+  $("pot").replaceChildren(...data.budgets.map(b => el("option", { value: b.key }, b.label)));
+  $("pot").value = "transfers";
+  $("total").value = sum();
+  $("total").oninput = () => {
+    if ($("total").value === "") return;
+    const key = $("pot").value;
+    const amount = Number($("total").value) - (sum() - values[key]);
+    if (amount < 0) return status(`Budgettet ${$("pot").selectedOptions[0].text} kan ikke blive negativt.`, "error");
+    status("");
+    setters[key](amount);
+  };
+  $("total").onblur = () => { $("total").value = sum(); };
+  $("total").classList.remove("changed");
+
+  const wageTotal = () => {
+    $("wageTotal").textContent = "I alt $" + wageSum().toLocaleString("da-DK") + " / md.";
+    refreshClubKpis();
+  };
+  $("wageGrid").replaceChildren(...data.wages.map(w => {
+    const input = el("input", { id: "w_" + w.ref, type: "number", min: 0, step: 100, value: w.value });
+    input.oninput = () => {
+      wages[w.ref] = Number(input.value) || 0;
+      wageTotal();
+      track(input, "wages", w.ref, w.value, input.value === "" ? "" : Number(input.value));
+    };
+    return el("div", {}, el("label", { htmlFor: input.id }, w.nick + " ", el("small", { className: "sub" }, w.role)), input);
+  }));
+  wageTotal();
+
+  const postings = data.postings || [];
+  $("postingsPanel").hidden = !postings.length;
+  $("postingsBody").replaceChildren(...postings.map(p => el("tr", {},
+    el("td", {}, p.date || "–"),
+    el("td", {}, el("span", { className: "tag" }, p.type || "Andet")),
+    el("td", { style: "white-space:normal" }, p.text || "–"),
+    el("td", { style: p.amount > 0 ? "color:var(--ok); font-weight:600" : p.amount < 0 ? "color:var(--bad); font-weight:600" : "" },
+      (p.amount > 0 ? "+" : "") + "$" + p.amount.toLocaleString("da-DK")))));
+
+  const clubFields = [...data.club];
+  if (data.ers !== null && data.ers !== undefined) {
+    clubFields.push({ key: "ers", label: "ERS-point (0–3000)", kind: "number", value: data.ers });
+  }
+  $("clubGrid").replaceChildren(...clubFields.map(f => {
+    const box = fieldBox(f, "club");
+    if (f.key === "ers") { const inp = box.querySelector("input"); inp.min = 0; inp.max = 3000; inp.step = 1; }
+    return box;
+  }));
+  renderLineupEditor($("lineupList"), $("lineupCount"), $("lineupSave"), data.lineup || [], null, openFinances);
+
+  const mapInputs = data.maps.map(m => {
+    const input = el("input", { id: "m_" + m.key, type: "number", min: 0, max: 100, step: 0.1, value: m.value });
+    input.oninput = () => track(input, "maps", m.key, m.value, input.value === "" ? "" : Number(input.value));
+    return input;
+  });
+  $("mapGrid").replaceChildren(...data.maps.map((m, i) => el("div", {}, el("label", { htmlFor: mapInputs[i].id }, m.name), mapInputs[i])));
+  $("mapApply").onclick = () => {
+    const v = Number($("mapAll").value);
+    if (!(v >= 0 && v <= 100)) return status("Skriv et tal fra 0 til 100.", "error");
+    for (const input of mapInputs) { input.value = v; input.oninput(); }
+  };
+
+  const mp = data.mapPool;
+  $("mapPoolPanel").hidden = !Array.isArray(mp);
+  if (Array.isArray(mp)) {
+    const origMp = new Set(mp);
+    const mpChecks = [];
+    const updateMp = () => {
+      const picked = mpChecks.filter(c => c.checked).map(c => Number(c.value));
+      const same = picked.length === origMp.size && picked.every(k => origMp.has(k));
+      for (const c of mpChecks) c.parentElement.classList.toggle("on", c.checked);
+      $("mapPoolCount").textContent = `Aktiv map pool: ${picked.length} af 7 kort valgt`;
+      $("mapPoolSave").disabled = same || picked.length !== 7;
+    };
+    $("mapPoolGrid").replaceChildren(...MAP_NAMES.map((name, idx) => {
+      const cb = el("input", { type: "checkbox", value: idx, checked: origMp.has(idx), style: "width:auto" });
+      cb.onchange = updateMp;
+      mpChecks.push(cb);
+      return el("label", { className: "mapTile" + (origMp.has(idx) ? " on" : "") }, cb, name);
+    }));
+    $("mapPoolSave").onclick = guard(async () => {
+      const maps = mpChecks.filter(c => c.checked).map(c => Number(c.value));
+      status("Gemmer aktiv map pool…");
+      const res = await api("mapPool", {}, { stamp, maps });
+      await openFinances();
+      status("Aktiv map pool gemt. Backup: " + res.backup, "ok");
+    });
+    updateMp();
+  }
+
+  const c = data.career || {};
+  const cBoxes = [];
+  const makeBool = (key, label) => {
+    const cb = el("input", { id: "c_" + key, type: "checkbox", checked: !!c[key], style: "width:auto; margin-right:8px" });
+    cb.onchange = () => {
+      if (cb.checked === !!c[key]) delete edits.career[key]; else edits.career[key] = cb.checked;
+      cb.classList.toggle("changed", key in edits.career);
+      refreshSave();
+    };
+    return el("div", {}, el("label", { htmlFor: cb.id, style: "color:var(--text); padding-top:8px" }, cb, label));
+  };
+  if ("undismissable" in c) cBoxes.push(makeBool("undismissable", "Kan ikke fyres som manager"));
+  if ("compatriotsOnly" in c) cBoxes.push(makeBool("compatriotsOnly", "Kun spillere fra samme land"));
+  if ("freezeAiMonths" in c) {
+    const inp = el("input", { id: "c_freeze", type: "number", min: 0, max: 24, step: 1, value: c.freezeAiMonths });
+    inp.oninput = () => track(inp, "career", "freezeAiMonths", c.freezeAiMonths, inp.value === "" ? "" : Number(inp.value));
+    cBoxes.push(el("div", {}, el("label", { htmlFor: inp.id }, "AI-transferfrys ved start (måneder)"), inp));
+  }
+  if ("nextLoanDate" in c) {
+    const inp = el("input", { id: "c_loan", type: "date", value: c.nextLoanDate });
+    const setLoan = v => {
+      if (v === c.nextLoanDate) delete edits.career.nextLoanDate; else edits.career.nextLoanDate = v;
+      inp.classList.toggle("changed", "nextLoanDate" in edits.career);
+      refreshSave();
+    };
+    inp.oninput = () => setLoan(inp.value);
+    const clr = el("button", { type: "button", className: "small", style: "margin-top:6px", onclick: () => { inp.value = ""; setLoan(""); } }, "Fjern ventetid");
+    cBoxes.push(el("div", {}, el("label", { htmlFor: inp.id }, "Næste leje-forespørgsel tilladt fra"), inp, c.nextLoanDate ? clr : ""));
+  }
+  if ((c.releasedBans || 0) > 0) {
+    const cb = el("input", { id: "c_bans", type: "checkbox", style: "width:auto; margin-right:8px" });
+    cb.onchange = () => { if (cb.checked) edits.career.clearReleasedBans = true; else delete edits.career.clearReleasedBans; refreshSave(); };
+    cBoxes.push(el("div", {}, el("label", { htmlFor: cb.id, style: "color:var(--text); padding-top:8px" }, cb, `Ryd blokering på ${c.releasedBans} fritstillede spillere`)));
+  }
+  const flagBox = (key, label, note) => {
+    const cb = el("input", { id: "c_" + key, type: "checkbox", style: "width:auto; margin-right:8px" });
+    cb.onchange = () => { if (cb.checked) edits.career[key] = true; else delete edits.career[key]; refreshSave(); };
+    return el("div", {}, el("label", { htmlFor: cb.id, style: "color:var(--text); padding-top:8px" }, cb, label),
+      el("small", { className: "sub", style: "display:block" }, note));
+  };
+  if (c.bankruptcy) {
+    const b = c.bankruptcy;
+    cBoxes.push(flagBox("resetBankruptcy", "Nulstil konkurs-advarsler",
+      `Nu: trin ${b.stage}${b.date ? ", sidste advarsel " + b.date : ""}${b.ended ? ", karrieren er slut" : ""}.`));
+  }
+  if (c.inactivity) {
+    const a = c.inactivity;
+    cBoxes.push(flagBox("resetInactivity", "Nulstil inaktivitet (sidste kamp = i dag)",
+      `Nu: trin ${a.stage}, sidste officielle kamp ${a.date || "ukendt"}${a.ended ? ", karrieren er slut" : ""}.`));
+  }
+  if (c.lawsuit) {
+    const l = c.lawsuit;
+    cBoxes.push(flagBox("resetLawsuits", "Nulstil retssags-nedtælling",
+      `Nu: ${l.daysSince} dage siden sidste sag, næste efter ${l.interval} dage, ${l.thisYear} sager i år${l.pending ? `, ${l.pending} afventer dom` : ""}.`));
+    const inp = el("input", { id: "c_lawint", type: "number", min: 1, max: 3650, step: 1, value: l.interval });
+    inp.oninput = () => track(inp, "career", "lawsuitInterval", l.interval, inp.value === "" ? "" : Number(inp.value));
+    cBoxes.push(el("div", {}, el("label", { htmlFor: inp.id }, "Dage mellem retssager"), inp));
+  }
+  $("careerGrid").replaceChildren(...cBoxes);
+  status("");
+}
+
+async function openIncome() {
+  if (!mayLeave()) return;
+  const data = await api("income");
+  clearEdits();
+  show("incomeView");
+  $("title").textContent = "Sponsorer & præmier";
+  $("subtitle").textContent = `${data.team} · ${data.sponsors.length} sponsorer · ${data.tournaments.length} turneringer`;
+  $("sponsorList").replaceChildren(...data.sponsors.map(s => el("div", { className: "sponsorCard" },
+    el("div", { className: "groupHead" },
+      el("div", { style: "flex:1; display:flex; align-items:center; gap:8px; flex-wrap:wrap" },
+        el("b", { style: "font-size:15px" }, s.name),
+        el("span", { className: "tag info" }, `Tier ${s.tier}`),
+        s.type ? el("span", { className: "tag" }, s.type) : ""),
+      el("button", { type: "button", className: "small danger", onclick: guard(async () => {
+        if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
+        if (!confirm(`Opsig sponsoren ${s.name}?`)) return;
+        status("Opsiger sponsor…");
+        const res = await api("sponsorDrop", {}, { stamp, sponsorId: s.id });
+        clearEdits();
+        await openIncome();
+        status(`${res.name} er opsagt. Backup: ${res.backup}`, "ok");
+      }) }, "Opsig")),
+    el("div", { className: "grid" }, ...s.goals.map((g, i) => {
+      const state = g.paid ? "udbetalt" : g.done ? "nået" : "i gang";
+      const label = el("label", {}, `Mål ${i + 1} `, el("span", { className: "tag " + (g.paid ? "ok" : g.done ? "warn" : "") }, state));
+      let rewardEl;
+      if (g.reward === "money") {
+        rewardEl = moneyInput("r_" + g.key, "rewards", g.key, g.value);
+        rewardEl.disabled = g.paid;
+        label.htmlFor = rewardEl.id;
+      } else {
+        const opts = data.gearBySlot?.[String(g.slot)] || [];
+        const sel = el("select", { id: "ri_" + g.key, disabled: g.paid },
+          ...opts.map(o => el("option", { value: o.id, selected: o.id === g.value }, o.label)));
+        if (!opts.some(o => o.id === g.value)) sel.prepend(el("option", { value: g.value, selected: true }, g.itemLabel || g.value));
+        sel.onchange = () => track(sel, "rewardItems", g.key, g.value, sel.value);
+        label.htmlFor = sel.id;
+        rewardEl = sel;
+      }
+      const progParts = [];
+      if (g.current !== null && g.target !== null) {
+        const pIn = el("input", { type: "number", min: 0, step: 1, value: g.current, disabled: g.paid, style: "width:92px", ariaLabel: `Fremgang mål ${i + 1}` });
+        pIn.oninput = () => track(pIn, "goalProgress", g.key, g.current, pIn.value === "" ? "" : Number(pIn.value));
+        const setP = v => { pIn.value = v; pIn.oninput(); };
+        const nearBtn = !g.paid && g.target > 1 ? el("button", { type: "button", className: "small", onclick: () => setP(g.target - 1) }, "Mål − 1") : "";
+        const doneBtn = !g.paid ? el("button", { type: "button", className: "small", onclick: () => setP(g.target) }, "Mål") : "";
+        const resetBtn = (g.paid || g.done) ? el("button", { type: "button", className: "small", onclick: guard(async () => {
+          if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
+          status("Nulstiller mål…");
+          const res = await api("sponsorResetGoal", {}, { stamp, key: g.key });
+          clearEdits();
+          await openIncome();
+          status("Målet er nulstillet. Backup: " + res.backup, "ok");
+        }) }, "Nulstil") : "";
+        progParts.push(el("div", { style: "display:flex; gap:6px; align-items:center; margin-top:6px; flex-wrap:wrap" },
+          el("small", { className: "sub" }, "Fremgang:"), pIn, el("small", { className: "sub" }, `/ ${g.target}`), nearBtn, doneBtn, resetBtn));
+      }
+      return el("div", {}, label, rewardEl, ...progParts);
+    })))));
+  if (!data.sponsors.length) $("sponsorList").append(el("div", { className: "panel" }, el("p", { className: "hint", style: "margin:0" }, "Dit hold har ingen sponsorer endnu. Brug fanen 'Tegn ny sponsor'.")));
+
+  const avail = data.availableSponsors || [];
+  const renderAvail = () => {
+    const q = $("spSearch").value.trim().toLowerCase();
+    const tier = $("spTier").value;
+    const list = avail.filter(s => {
+      if (tier !== "all" && String(s.tier) !== tier) return false;
+      if (q && !`${s.name} ${s.type}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    $("spCount").textContent = `Viser ${Math.min(list.length, 60)} af ${list.length}`;
+    $("spBody").replaceChildren(...list.slice(0, 60).map(s => {
+      const btn = el("button", { type: "button", className: "small" + (s.typeTaken ? "" : " primary"), disabled: s.typeTaken,
+        onclick: guard(async () => {
+          if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
+          status(`Tegner ${s.name}…`);
+          const res = await api("sponsorSign", {}, { stamp, sponsorId: s.id });
+          clearEdits();
+          await openIncome();
+          status(`${res.name} er nu sponsor for dit hold. Backup: ${res.backup}`, "ok");
+        }) }, s.typeTaken ? "Type optaget" : "Tegn");
+      return el("tr", {},
+        el("td", {}, el("b", {}, s.name)),
+        el("td", {}, el("span", { className: "tag info" }, `Tier ${s.tier}`)),
+        el("td", {}, s.type || "–"),
+        el("td", {}, s.goals),
+        el("td", {}, "$" + s.moneyTotal.toLocaleString("da-DK")),
+        el("td", {}, s.itemsCount ? `${s.itemsCount} stk.` : "–"),
+        el("td", {}, btn));
+    }));
+    if (!list.length) $("spBody").append(el("tr", {}, el("td", { colSpan: 7, className: "hint" }, "Ingen ledige sponsorer matcher søgningen.")));
+  };
+  $("spSearch").value = "";
+  $("spSearch").oninput = renderAvail;
+  $("spTier").onchange = renderAvail;
+  renderAvail();
+
+  const rows = data.tournaments.map(t => {
+    const input = moneyInput("t_" + t.key, "prizes", t.key, t.value);
+    const box = el("div", {}, el("label", { htmlFor: input.id }, t.name + " ", el("small", { className: "sub" }, t.place)), input);
+    box.dataset.name = (t.name + " " + t.place).toLowerCase();
+    box.input = input;
+    box.orig = t.value;
+    return box;
+  });
+  $("tourGrid").replaceChildren(...rows);
+  $("tourSearch").value = "";
+  $("tourSearch").oninput = () => {
+    const q = $("tourSearch").value.toLowerCase();
+    for (const r of rows) r.hidden = !r.dataset.name.includes(q);
+  };
+  $("tourApply").onclick = () => {
+    const pct = Number($("tourPercent").value);
+    if (!(pct >= 0 && pct <= 10000)) return status("Skriv en procent fra 0 til 10000.", "error");
+    let n = 0;
+    for (const r of rows) if (!r.hidden) { r.input.value = Math.round(r.orig * pct / 100); r.input.oninput(); n++; }
+    status(`Satte præmiepuljen for ${n} viste turneringer til ${pct} %. Tryk Gem ændringer.`, "ok");
+  };
+  status("");
+}
+
+async function openGear() {
+  if (!mayLeave()) return;
+  const data = await api("gear");
+  clearEdits();
+  show("gearView");
+  $("title").textContent = "Udstyr & butik";
+  $("subtitle").textContent = `Du ejer ${data.owned} ting · ${data.shop.length} varer i butikken`;
+  const stars = n => "★".repeat(Math.floor(n)) + (n % 1 >= 0.5 ? "½" : "");
+  const bySlot = {}, byId = {};
+  for (const g of data.shop) { (bySlot[g.slot] ||= []).push(g); byId[g.id] = g; }
+  for (const list of Object.values(bySlot)) list.sort((a, b) => b.stars - a.stars || b.price - a.price);
+  const fmtBonuses = b => Object.entries(b || {}).map(([k, v]) => `+${v.toFixed(2)} ${k}`).join(", ") || "Ingen stat-bonus";
+  const allSelects = [];
+  // Udstyret i brug kan være forstærket, så dets egne bonusser vises i stedet for butikkens.
+  const bonusOf = (s, id) => id === s.equipped ? s.bonuses : byId[id]?.bonuses;
+  const updateTotals = () => {
+    const totals = {};
+    for (const sel of allSelects) {
+      for (const [k, v] of Object.entries(bonusOf(sel.slotInfo, sel.value) || {})) totals[k] = (totals[k] || 0) + v;
+    }
+    const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+    if (!entries.length) {
+      $("gearTotals").replaceChildren(el("span", { className: "sub" }, "Intet udstyr med stat-bonusser valgt endnu."));
+    } else {
+      $("gearTotals").replaceChildren(
+        el("span", { className: "sub", style: "width:100%; margin-bottom:2px" }, "Samlede stat-bonusser fra udstyr i brug:"),
+        ...entries.map(([k, v]) => el("span", { className: "chip" }, `+${v.toFixed(2)} ${k}`)));
+    }
+  };
+  const selects = data.slots.filter(s => bySlot[s.slot]).map(s => {
+    const select = el("select", { id: "g_" + s.slot },
+      ...bySlot[s.slot].map(g => el("option", { value: g.id, selected: g.id === s.equipped },
+        `${g.name} (${g.brand}) ${stars(g.stars) || "–"} · $${g.price.toLocaleString("da-DK")}`)));
+    if (!bySlot[s.slot].some(g => g.id === s.equipped)) select.prepend(el("option", { value: "", selected: true }, s.equipped || "(intet)"));
+    select.slotInfo = s;
+    const note = el("small", { className: "sub", style: "display:block; margin-top:6px" }, fmtBonuses(bonusOf(s, select.value)));
+    select.onchange = () => {
+      track(select, "gear", s.slot, s.equipped, select.value);
+      note.textContent = fmtBonuses(bonusOf(s, select.value));
+      updateTotals();
+    };
+    select.best = () => { select.value = bySlot[s.slot][0].id; select.onchange(); };
+    allSelects.push(select);
+    return el("div", { className: "slotCard" }, el("label", { htmlFor: select.id }, s.label), select, note);
+  });
+  $("gearGrid").replaceChildren(...selects);
+  updateTotals();
+  $("gearBest").onclick = () => { for (const sel of allSelects) sel.best(); };
+  const boost = $("gearBoost");
+  boost.value = 1;
+  boost.classList.remove("changed");
+  boost.oninput = () => {
+    const f = Number(boost.value);
+    if (boost.value === "" || f === 1) delete edits.gearBoost.factor; else edits.gearBoost.factor = f;
+    boost.classList.toggle("changed", "factor" in edits.gearBoost);
+    refreshSave();
+  };
+  $("gearStockBest").onclick = guard(async () => {
+    if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
+    status("Lægger top-udstyr i lageret…");
+    const res = await api("gearStockBest", {}, { stamp });
+    clearEdits();
+    await openGear();
+    status(`Lagde ${res.added} stk. top-udstyr i dit lager gratis. Backup: ${res.backup}`, "ok");
+  });
+  const label = Object.fromEntries(data.slots.map(s => [s.slot, s.label]));
+  const rows = data.shop.slice().sort((a, b) => a.slot - b.slot || a.stars - b.stars).map(g => {
+    const input = moneyInput("p_" + g.key, "shopPrices", g.key, g.price);
+    input.step = 1;
+    const box = el("div", {}, el("label", { htmlFor: input.id }, g.name + " ", el("small", { className: "sub" }, `${label[g.slot] || ""} ${stars(g.stars)}`)), input);
+    box.dataset.name = `${g.name} ${g.brand} ${label[g.slot] || ""} ${g.id}`.toLowerCase();
+    box.input = input;
+    box.price = g.price;
+    return box;
+  });
+  $("shopGrid").replaceChildren(...rows);
+  $("shopSearch").value = "";
+  $("shopSearch").oninput = () => {
+    const q = $("shopSearch").value.toLowerCase();
+    for (const r of rows) r.hidden = !r.dataset.name.includes(q);
+  };
+  $("shopApply").onclick = () => {
+    const pct = Number($("shopPercent").value);
+    if (!(pct >= 0 && pct <= 1000)) return status("Skriv en procent fra 0 til 1000.", "error");
+    for (const r of rows) if (!r.hidden) { r.input.value = Math.round(r.price * pct / 100); r.input.oninput(); }
+  };
+  status("");
+}
+
+function openStaff() {
+  if (!mayLeave()) return;
+  clearEdits();
+  show("staffView");
+  $("title").textContent = "Ny staff";
+  $("subtitle").textContent = "Bliver hentet direkte til dit hold";
+  const keep = $("sRole").value;
+  $("sRole").replaceChildren(...Object.entries(ROLES).map(([value, name]) => {
+    const taken = takenRoles.includes(name);
+    return el("option", { value, disabled: taken }, name + (taken ? " (har du allerede)" : ""));
+  }));
+  const free = [...$("sRole").options].find(o => !o.disabled && (!keep || o.value === keep)) || [...$("sRole").options].find(o => !o.disabled);
+  if (free) $("sRole").value = free.value;
+  $("staffButton").disabled = !free;
+  $("sEnd").value = $("sEnd").value || defaultEnd;
+  status(free ? "" : "Du har allerede staff i alle roller. Fjern en under Kontrakt først.");
+}
+
+async function createStaff() {
+  if (!$("sFirst").value.trim() && !$("sNick").value.trim()) throw new Error("Skriv et navn.");
+  status("Opretter staff…");
+  const result = await api("createStaff", {}, {
+    stamp, role: Number($("sRole").value), first: $("sFirst").value, last: $("sLast").value, nick: $("sNick").value,
+    birth: $("sBirth").value, end: $("sEnd").value, wage: Number($("sWage").value), stats: $("sStats").value,
+  });
+  for (const id of ["sFirst", "sLast", "sNick", "sBirth"]) $(id).value = "";
+  $("scope").value = "team";
+  $("search").value = "";
+  await afterWrite(result, result.ref);
+  status("Staff er oprettet og hentet til dit hold.", "ok");
+}
+
+function openBulk() {
+  if (!mayLeave()) return;
+  clearEdits();
+  show("bulkView");
+  $("title").textContent = "Hele holdet";
+  $("subtitle").textContent = "Masse-ændringer på spillere og staff";
+  const options = list => [el("option", { value: "" }, "uændret"), ...list.map((name, i) => el("option", { value: i }, name))];
+  if (!$("bMood").options.length) {
+    $("bMood").replaceChildren(...options(MOODS));
+    $("bStatus").replaceChildren(...options(STATUSES));
+    $("bTitle").replaceChildren(...options(TITLES));
+  }
+  status("");
+}
+
+async function bulk() {
+  const body = { stamp, scope: $("bScope").value, stats: $("bStats").value, mood: $("bMood").value, status: $("bStatus").value,
+    title: $("bTitle").value, end: $("bEnd").value, wage: $("bWage").value, potential: $("bPotential").value,
+    addMissing: $("bMissing").checked, clearFlags: $("bClearFlags").checked };
+  if (body.stats === "" && body.mood === "" && body.status === "" && body.title === "" && body.end === ""
+      && body.wage === "" && body.potential === "" && !body.clearFlags)
+    throw new Error("Vælg mindst én ting, der skal ændres.");
+  if (!confirm(`Ret ${$("bScope").selectedOptions[0].text.toLowerCase()} på dit hold?`)) return;
+  status("Retter hele holdet…");
+  const result = await api("team", {}, body);
+  await loadPeople();
+  status(`${result.count} personer er rettet. Backup: ${result.backup}`, "ok");
+}
+
+async function openTransfers() {
+  if (!mayLeave()) return;
+  const data = await api("transfers");
+  clearEdits();
+  show("transfersView");
+  $("title").textContent = "Transferliste";
+  $("subtitle").textContent = `${data.count} spillere på listen (${data.count - data.loans} til salg · ${data.loans} til leje)`;
+  const inputs = new Map();
+  const render = () => {
+    const q = $("trSearch").value.trim().toLowerCase();
+    const type = $("trType").value;
+    const sort = $("trSort").value;
+    let list = data.rows.filter(r => {
+      if (type === "sale" && r.loan) return false;
+      if (type === "loan" && !r.loan) return false;
+      if (q && !`${r.nick} ${r.teamName} ${r.team} ${r.loan ? "leje" : "salg"}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const sorters = {
+      price_desc: (a, b) => b.price - a.price || a.nick.localeCompare(b.nick),
+      price_asc: (a, b) => a.price - b.price || a.nick.localeCompare(b.nick),
+      rating_desc: (a, b) => b.rating - a.rating || b.price - a.price,
+      nick_asc: (a, b) => a.nick.localeCompare(b.nick),
+    };
+    list.sort(sorters[sort] || sorters.price_desc);
+    $("trCount").textContent = `Viser ${list.length} af ${data.rows.length}`;
+    $("trBody").replaceChildren(...list.map(r => {
+      let input = inputs.get(r.nick);
+      if (!input) {
+        input = el("input", { type: "number", min: 0, step: 1000, value: r.price, ariaLabel: `Pris for ${r.nick}` });
+        input.oninput = () => track(input, "transferPrices", r.nick, r.price, input.value === "" ? "" : Number(input.value));
+        inputs.set(r.nick, input);
+      }
+      const nameCell = r.ref
+        ? el("button", { type: "button", className: "link", onclick: guard(() => pick(r.ref)) }, r.nick)
+        : r.nick;
+      const rmBtn = el("button", { type: "button", className: "small danger", onclick: guard(async () => {
+        if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
+        if (!confirm(`Fjern ${r.nick} fra transferlisten?`)) return;
+        status("Fjerner fra transferlisten…");
+        const res = await api("transferRemove", {}, { stamp, nick: r.nick });
+        clearEdits();
+        await openTransfers();
+        status(`${r.nick} er fjernet fra transferlisten. Backup: ${res.backup}`, "ok");
+      }) }, "Fjern");
+      return el("tr", {},
+        el("td", {}, nameCell),
+        el("td", {}, r.teamName),
+        el("td", {}, r.role || "–"),
+        el("td", {}, el("span", { className: "ratPill " + (r.rating >= 80 ? "hi" : r.rating >= 60 ? "good" : "") }, r.rating)),
+        el("td", {}, el("span", { className: "tag " + (r.loan ? "warn" : "info") }, r.loan ? "Leje" : "Salg")),
+        el("td", {}, r.added || "–"),
+        el("td", {}, input),
+        el("td", {}, rmBtn));
+    }));
+    if (!list.length) $("trBody").append(el("tr", {}, el("td", { colSpan: 8, className: "hint" }, "Ingen spillere matcher søgningen.")));
+  };
+  const listed = new Set(data.rows.map(r => r.nick));
+  const fillAddSelect = async () => {
+    const q = $("trAddSearch").value.trim();
+    const res = await api("people", { q, scope: "all" });
+    const cands = res.people.filter(p => !p.staff && !p.free && !listed.has(p.nick));
+    $("trAddSelect").replaceChildren(...cands.map(p => el("option", { value: p.ref }, `${p.nick} (${p.team})`)));
+    if (!cands.length) $("trAddSelect").append(el("option", { value: "" }, q ? "Ingen match" : "Søg efter en spiller…"));
+    $("trAddBtn").disabled = !cands.length;
+  };
+  let addTimer;
+  $("trAddSearch").oninput = () => { clearTimeout(addTimer); addTimer = setTimeout(guard(fillAddSelect), 250); };
+  $("trAddBtn").onclick = guard(async () => {
+    const ref = $("trAddSelect").value;
+    if (!ref) return status("Vælg en spiller først.", "error");
+    if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
+    status("Sætter på transferlisten…");
+    const res = await api("transferAdd", {}, { stamp, ref, price: Number($("trAddPrice").value), loan: $("trAddLoan").value === "1" });
+    clearEdits();
+    await openTransfers();
+    status(`${res.nick} er sat på transferlisten. Backup: ${res.backup}`, "ok");
+  });
+  await fillAddSelect();
+  $("trSearch").value = "";
+  $("trType").value = "all";
+  $("trSort").value = "price_desc";
+  $("trSearch").oninput = render;
+  $("trType").onchange = render;
+  $("trSort").onchange = render;
+  $("trApply").onclick = () => {
+    const pct = Number($("trPercent").value);
+    if (!(pct >= 0 && pct <= 1000)) return status("Skriv en procent fra 0 til 1000.", "error");
+    const q = $("trSearch").value.trim().toLowerCase();
+    const type = $("trType").value;
+    let n = 0;
+    for (const r of data.rows) {
+      if (type === "sale" && r.loan) continue;
+      if (type === "loan" && !r.loan) continue;
+      if (q && !`${r.nick} ${r.teamName} ${r.team} ${r.loan ? "leje" : "salg"}`.toLowerCase().includes(q)) continue;
+      const inp = inputs.get(r.nick);
+      if (inp) { inp.value = Math.round(r.price * pct / 100); inp.oninput(); n++; }
+    }
+    status(`Satte prisen for ${n} viste spillere til ${pct} %. Tryk Gem ændringer.`, "ok");
+  };
+  render();
+  status("");
+}
+
+async function openTraining() {
+  if (!mayLeave()) return;
+  const data = await api("training");
+  clearEdits();
+  show("trainingView");
+  $("title").textContent = "Træningsplan";
+  $("subtitle").textContent = `${data.team} · ${data.players.length} spillere · ${data.trainers.length} trænere`;
+  $("trainHead").replaceChildren(el("tr", {},
+    el("th", {}, "Spiller"),
+    ...data.trainers.map(t => el("th", {}, `${t.role} (${t.name})`))));
+  $("trainBody").replaceChildren(...data.players.map(p => {
+    const nameCell = p.ref ? el("button", { type: "button", className: "link", onclick: guard(() => pick(p.ref)) }, p.nick) : p.nick;
+    const cols = data.trainers.map(t => {
+      const orig = p.plans[t.trainer] || [];
+      const picks = orig.length ? [...orig] : t.options.slice(0, t.count).map(o => o[0]);
+      const key = `${p.nick}::${t.trainer}`;
+      const selects = picks.map((val, i) => {
+        const sel = el("select", { style: "padding:5px 7px; margin:2px 4px 2px 0", ariaLabel: `${p.nick} ${t.role} fokus ${i + 1}` },
+          ...t.options.map(([k, n]) => el("option", { value: k }, n)));
+        sel.value = val;
+        sel.onchange = () => {
+          const now = selects.map(s => Number(s.value));
+          const same = orig.length && now.every((v, k) => v === orig[k]);
+          if (same) delete edits.teamTraining[key]; else edits.teamTraining[key] = now;
+          for (const s of selects) s.classList.toggle("changed", !same);
+          refreshSave();
+        };
+        return sel;
+      });
+      return el("td", { style: "white-space:normal" }, ...selects);
+    });
+    return el("tr", {},
+      el("td", {}, nameCell, " ", el("span", { className: "tag " + (p.starter ? "ok" : "") }, p.starter ? "Starter" : "Bænk")),
+      ...cols);
+  }));
+  if (!data.trainers.length) $("trainBody").replaceChildren(el("tr", {}, el("td", { className: "hint" }, "Dit hold har ingen trænere med en træningsplan endnu.")));
+  status("");
+}
+
+async function openTeam(tag) {
+  if (!mayLeave()) return;
+  const data = await api("teamDetail", { tag });
+  currentTeamTag = data.tag;
+  clearEdits();
+  show("teamView");
+  setAvatar(data.tag || data.name);
+  $("title").textContent = data.name;
+  $("subtitle").textContent = [data.tag, data.rank && `VRS/ERS #${data.rank}`, `Styrke ${data.rating.toFixed(1)}`].filter(Boolean).join(" · ");
+  const fields = [...data.fields];
+  if (data.ers !== null && data.ers !== undefined) {
+    fields.push({ key: "ers", label: "ERS-point (0–3000)", kind: "number", value: data.ers });
+  }
+  $("teamFieldsGrid").replaceChildren(...fields.map(f => {
+    const box = fieldBox(f, "teamFields");
+    if (f.key === "ers") { const inp = box.querySelector("input"); inp.min = 0; inp.max = 3000; inp.step = 1; }
+    return box;
+  }));
+  $("teamBudgetsGrid").replaceChildren(...data.budgets.map(b => {
+    const inp = moneyInput("tb_" + b.key, "teamBudgets", b.key, b.value);
+    return el("div", {}, el("label", { htmlFor: inp.id }, b.label), inp);
+  }));
+  const mapInputs = data.maps.map(m => {
+    const inp = el("input", { id: "tm_" + m.key, type: "number", min: 0, max: 100, step: 0.1, value: m.value });
+    inp.oninput = () => track(inp, "teamMaps", m.key, m.value, inp.value === "" ? "" : Number(inp.value));
+    return inp;
+  });
+  $("teamMapsGrid").replaceChildren(...data.maps.map((m, i) => el("div", {}, el("label", { htmlFor: mapInputs[i].id }, m.name), mapInputs[i])));
+  $("teamMapApply").onclick = () => {
+    const v = Number($("teamMapAll").value);
+    if (!(v >= 0 && v <= 100)) return status("Skriv et tal fra 0 til 100.", "error");
+    for (const inp of mapInputs) { inp.value = v; inp.oninput(); }
+  };
+  renderLineupEditor($("teamLineupList"), $("teamLineupCount"), $("teamLineupSave"), data.lineup || [], data.tag, () => openTeam(data.tag));
+  status("");
+}
+
+async function openAchievements() {
+  if (!mayLeave()) return;
+  const data = await api("achievements");
+  clearEdits();
+  show("achievementsView");
+  $("title").textContent = "Achievements";
+  const doneCount = data.rows.filter(r => r.done).length;
+  $("subtitle").textContent = `${doneCount} af ${data.rows.length} opnået`;
+  $("achBody").replaceChildren(...data.rows.map(r => {
+    const input = el("input", { type: "number", min: 0, step: 1, value: r.current, ariaLabel: `Fremgang for ${r.name}` });
+    input.oninput = () => track(input, "achievements", r.name, r.current, input.value === "" ? "" : Number(input.value));
+    const setVal = v => { input.value = v; input.oninput(); };
+    const btns = [el("button", { type: "button", className: "small", onclick: () => setVal(r.target) }, "Sæt til mål")];
+    if (r.target > 1) btns.push(" ", el("button", { type: "button", className: "small", onclick: () => setVal(r.target - 1) }, "Mål − 1"));
+    return el("tr", {},
+      el("td", { style: "white-space:normal" }, el("b", {}, r.name), r.hint ? el("div", { className: "sub", style: "font-size:12px" }, r.hint) : ""),
+      el("td", {}, el("span", { className: "tag " + (r.done ? "ok" : "") }, r.done ? "Opnået" : "I gang")),
+      el("td", {}, input),
+      el("td", {}, r.target.toLocaleString("da-DK")),
+      el("td", {}, ...btns));
+  }));
+  status("");
+}
+
+let ovData = null, ovTab = "players", ovLimit = 100, ovTeamTag = "";
+const ovSort = { players: { key: "rating", dir: -1 }, teams: { key: "ers", dir: -1 }, staff: { key: "rating", dir: -1 } };
+async function openOverview() {
+  if (!mayLeave()) return;
+  status("Indlæser overblik…");
+  ovData = await api("overview");
+  clearEdits();
+  show("overviewView");
+  $("title").textContent = "Overblik";
+  $("subtitle").textContent = `${ovData.players.length.toLocaleString("da-DK")} spillere · ${ovData.teams.length} hold · ${ovData.staff.length.toLocaleString("da-DK")} staff`;
+  if (!$("ovStaffRole").options.length) {
+    $("ovStaffRole").replaceChildren(
+      el("option", { value: "all" }, "Alle roller"),
+      ...Object.values({ ...ROLES, 512: "CEO" }).map(r => el("option", { value: r }, r)));
+  }
+  ovTeamTag = "";
+  ovLimit = 100;
+  renderOverview();
+  status("");
+}
+function renderOverview() {
+  if (!ovData) return;
+  for (const b of $("ovTabs").children) b.classList.toggle("on", b.dataset.ov === ovTab);
+  $("ovPlayerFilter").hidden = ovTab !== "players";
+  $("ovPlayerRole").hidden = ovTab !== "players";
+  $("ovStaffFilter").hidden = ovTab !== "staff";
+  $("ovStaffRole").hidden = ovTab !== "staff";
+  const q = $("ovSearch").value.trim().toLowerCase();
+  const st = ovSort[ovTab];
+  const cmp = (a, b) => {
+    const va = a[st.key], vb = b[st.key];
+    if (va == null && vb == null) return 0;
+    if (va == null) return 1;
+    if (vb == null) return -1;
+    return (typeof va === "string" ? va.localeCompare(vb) : va - vb) * st.dir;
+  };
+  const makeHead = cols => $("ovHead").replaceChildren(el("tr", {}, ...cols.map(([key, label]) => {
+    const arrow = key && st.key === key ? (st.dir > 0 ? " ▲" : " ▼") : "";
+    const th = el("th", { className: key && st.key === key ? "sort" : "" }, label + arrow);
+    if (key) th.onclick = () => { st.dir = st.key === key ? -st.dir : (key === "nick" || key === "name" || key === "rank" ? 1 : -1); st.key = key; ovLimit = 100; renderOverview(); };
+    return th;
+  })));
+  let rows = [];
+  if (ovTab === "players") {
+    const pf = $("ovPlayerFilter").value, pr = $("ovPlayerRole").value;
+    rows = ovData.players.filter(p => {
+      if (ovTeamTag && p.team !== ovTeamTag) return false;
+      if (pf === "free" && !p.free) return false;
+      if (pf === "signed" && p.free) return false;
+      if (pf === "mine" && p.team !== ovData.myTag) return false;
+      if (pf === "transfer" && !p.wantsTransfer) return false;
+      if (pf === "locked" && !p.transferLock) return false;
+      if (pf === "injured" && p.status === 4) return false;
+      if (pf === "willRetire" && !p.willRetire) return false;
+      if (pf === "retired" && !p.retired) return false;
+      if (pr === "IGL" && !p.igl) return false;
+      if (pr !== "all" && pr !== "IGL" && p.role !== pr) return false;
+      if (q && !`${p.nick} ${p.teamName} ${p.team} ${p.country}`.toLowerCase().includes(q)) return false;
+      return true;
+    }).sort(cmp);
+    makeHead([["nick", "Spiller"], ["teamName", "Hold"], ["country", "Land"], ["age", "Alder"], ["role", "Rolle"],
+      ["rating", "Omdømme"], ["titleId", "Ry"], ["potential", "Potentiale"], ["wage", "Løn ($)"], ["", "Status"]]);
+    const shown = rows.slice(0, ovLimit);
+    $("ovBody").replaceChildren(...shown.map(p => {
+      const tags = [];
+      if (p.igl) tags.push(el("span", { className: "tag ok" }, "IGL"));
+      if (p.status != null && p.status !== 4) tags.push(el("span", { className: "tag bad" }, STATUSES[p.status] || "Skadet"));
+      if (p.wantsTransfer) tags.push(el("span", { className: "tag bad" }, "Vil væk"));
+      if (p.transferLock) tags.push(el("span", { className: "tag warn" }, "Låst"));
+      if (p.willRetire) tags.push(el("span", { className: "tag bad" }, "Varslet pension"));
+      if (p.retired) tags.push(el("span", { className: "tag bad" }, "Pensioneret"));
+      return el("tr", { className: "clickable" + (p.team === ovData.myTag ? " mine" : ""), onclick: guard(() => pick(p.ref)) },
+        el("td", {}, el("b", {}, p.nick)), el("td", {}, p.teamName), el("td", {}, p.country || "–"),
+        el("td", {}, p.age ?? "–"), el("td", {}, p.role || "–"),
+        el("td", {}, el("span", { className: "ratPill " + (p.rating >= 80 ? "hi" : p.rating >= 60 ? "good" : "") }, p.rating)),
+        el("td", {}, p.title || "–"), el("td", {}, p.potential != null ? p.potential + " %" : "–"),
+        el("td", {}, p.wage ? "$" + p.wage.toLocaleString("da-DK") : "–"), el("td", {}, ...tags));
+    }));
+  } else if (ovTab === "teams") {
+    rows = ovData.teams.filter(t => !q || `${t.name} ${t.tag} ${t.country}`.toLowerCase().includes(q)).sort(cmp);
+    makeHead([["rank", "Rang"], ["name", "Hold"], ["country", "Land"], ["rating", "Styrke"],
+      ["pr", "PR"], ["ers", "ERS"], ["squad", "Spillere"], ["budget", "Transferbudget ($)"], ["", ""]]);
+    const shown = rows.slice(0, ovLimit);
+    $("ovBody").replaceChildren(...shown.map(t => {
+      const editBtn = el("button", { type: "button", className: "small", onclick: guard(e => { e.stopPropagation(); return openTeam(t.tag); }) }, "Redigér");
+      return el("tr", {
+        className: "clickable" + (t.mine ? " mine" : ""),
+        onclick: () => { ovTab = "players"; ovTeamTag = t.tag; $("ovSearch").value = ""; $("ovPlayerFilter").value = "all"; $("ovPlayerRole").value = "all"; ovLimit = 100; renderOverview(); status(`Viser spillere på ${t.name}.`); }
+      },
+        el("td", {}, t.rank < 9999 ? "#" + t.rank : "–"), el("td", {}, el("b", {}, t.name), " ", el("small", { className: "sub" }, t.tag)),
+        el("td", {}, t.country || "–"),
+        el("td", {}, el("span", { className: "ratPill " + (t.rating >= 17 ? "hi" : t.rating >= 13 ? "good" : "") }, t.rating.toFixed(1))),
+        el("td", {}, t.pr),
+        el("td", {}, Math.round(t.ers)), el("td", {}, t.squad),
+        el("td", {}, "$" + t.budget.toLocaleString("da-DK")), el("td", {}, editBtn));
+    }));
+  } else {
+    const sf = $("ovStaffFilter").value, sr = $("ovStaffRole").value;
+    rows = ovData.staff.filter(s => {
+      if (sf === "free" && !s.free) return false;
+      if (sf === "mine" && s.team !== ovData.myTag) return false;
+      if (sr !== "all" && s.role !== sr) return false;
+      if (q && !`${s.nick} ${s.teamName} ${s.team} ${s.country} ${s.role}`.toLowerCase().includes(q)) return false;
+      return true;
+    }).sort(cmp);
+    makeHead([["nick", "Navn"], ["role", "Rolle"], ["teamName", "Hold"], ["country", "Land"],
+      ["age", "Alder"], ["rating", "Omdømme"], ["wage", "Løn ($)"]]);
+    const shown = rows.slice(0, ovLimit);
+    $("ovBody").replaceChildren(...shown.map(s => el("tr", {
+      className: "clickable" + (s.team === ovData.myTag ? " mine" : ""), onclick: guard(() => pick(s.ref))
+    },
+      el("td", {}, el("b", {}, s.nick)), el("td", {}, s.role || "–"), el("td", {}, s.teamName),
+      el("td", {}, s.country || "–"), el("td", {}, s.age ?? "–"),
+      el("td", {}, el("span", { className: "ratPill " + (s.rating >= 80 ? "hi" : s.rating >= 60 ? "good" : "") }, s.rating)),
+      el("td", {}, s.wage ? "$" + s.wage.toLocaleString("da-DK") : "–"))));
+  }
+  const teamNote = ovTab === "players" && ovTeamTag ? ` på ${ovTeamTag}` : "";
+  $("ovCount").textContent = `Viser ${Math.min(rows.length, ovLimit).toLocaleString("da-DK")} af ${rows.length.toLocaleString("da-DK")}${teamNote}`;
+  $("ovMore").hidden = rows.length <= ovLimit;
+  if (!rows.length) $("ovBody").append(el("tr", {}, el("td", { colSpan: 10, className: "hint" }, "Ingen fundet.")));
+}
+
+async function openBackups() {
+  if (!mayLeave()) return;
+  const rows = await api("backups");
+  clearEdits();
+  show("backupView");
+  $("title").textContent = "Backups";
+  $("subtitle").textContent = $("slot").selectedOptions[0]?.text || "";
+  $("backupList").replaceChildren(...rows.map(r => el("div", { className: "backup" },
+    el("div", {}, el("b", {}, r.time || r.file), " ",
+      el("small", { className: "sub" }, [r.gameDate && "spildato " + r.gameDate, r.size + " MB", r.first && "original før første rettelse"].filter(Boolean).join(" · "))),
+    el("button", { onclick: guard(() => restore(r)) }, "Gendan"))));
+  if (!rows.length) $("backupList").append(el("p", { className: "hint", style: "margin:0" }, "Der er ingen backups endnu. De oprettes automatisk ved første gem."));
+  status("");
+}
+
+async function restore(r) {
+  if (!confirm(`Læg backuppen fra ${r.time} tilbage?\n\nDet gemte spil, som det ser ud nu, bliver taget som backup først.`)) return;
+  status("Gendanner…");
+  const result = await api("restore", {}, { file: r.file });
+  await loadPeople();
+  await openBackups();
+  status("Backuppen er lagt tilbage. Ny backup: " + result.backup, "ok");
+}
+
+async function release() {
+  if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
+  if (!confirm(`Gør ${current.nick} til fri agent?`)) return;
+  status("Fritstiller…");
+  const result = await api("release", {}, { stamp, ref: current.ref, anyTeam: !current.mine });
+  await afterWrite(result, result.ref);
+  status(`${current.nick} er nu fri agent. Backup: ${result.backup}`, "ok");
+}
+
+async function movePerson() {
+  const tag = $("moveTeam").value;
+  if (!tag) return status("Vælg et målhold først.", "error");
+  const teamLabel = $("moveTeam").selectedOptions[0]?.text || tag;
+  if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
+  status("Flytter…");
+  const result = await api("move", {}, { stamp, ref: current.ref, team: tag, end: $("moveEnd").value, wage: Number($("moveWage").value) });
+  await afterWrite(result, result.ref);
+  status(`${current.nick} er flyttet til ${teamLabel}. Backup: ${result.backup}`, "ok");
+}
+
+function openCreate() {
+  if (!mayLeave()) return;
+  clearEdits();
+  show("createView");
+  $("title").textContent = "Ny spiller";
+  $("subtitle").textContent = "Bliver hentet direkte til dit hold";
+  $("cEnd").value = $("cEnd").value || defaultEnd;
+  status("");
+}
+
+async function afterWrite(result, ref) {
+  clearEdits();
+  await loadPeople();
+  await pick(ref, true);
+  status("Gemt. Backup: " + result.backup, "ok");
+}
+
+async function save() {
+  status("Gemmer…");
+  $("save").disabled = true;
+  try {
+    const result = await api("save", {}, { stamp, ref: view === "personView" ? current.ref : null, teamTag: view === "teamView" ? currentTeamTag : null, ...edits });
+    if (view === "personView") await afterWrite(result, current.ref);
+    else if (view === "teamView") { clearEdits(); await openTeam(currentTeamTag); status("Gemt. Backup: " + result.backup, "ok"); }
+    else { clearEdits(); await ({ incomeView: openIncome, gearView: openGear, transfersView: openTransfers, achievementsView: openAchievements, trainingView: openTraining }[view] || openFinances)(); status("Gemt. Backup: " + result.backup, "ok"); }
+  } finally { refreshSave(); }
+}
+
+async function sign() {
+  if (dirty() && !confirm("Ændringer, der ikke er gemt, kasseres. Fortsæt?")) return;
+  status("Henter…");
+  const result = await api("sign", {}, { stamp, ref: current.ref, end: $("signEnd").value, wage: Number($("signWage").value) });
+  $("scope").value = "team";
+  $("search").value = "";
+  await afterWrite(result, result.ref);
+}
+
+async function create() {
+  if (!$("cNick").value.trim()) throw new Error("Skriv et kaldenavn.");
+  status("Opretter spiller…");
+  const result = await api("create", {}, {
+    stamp, nick: $("cNick").value, first: $("cFirst").value, last: $("cLast").value, birth: $("cBirth").value,
+    role: Number($("cRole").value), role2: Number($("cRole2").value), end: $("cEnd").value, wage: Number($("cWage").value),
+    stats: $("cStats").value,
+  });
+  for (const id of ["cNick", "cFirst", "cLast", "cBirth"]) $(id).value = "";
+  $("scope").value = "team";
+  $("search").value = "";
+  await afterWrite(result, result.ref);
+  status("Spilleren er oprettet og hentet til dit hold.", "ok");
+}
+
+async function openSlot() {
+  current = null;
+  ovData = null;
+  clearEdits();
+  $("search").value = "";
+  $("scope").value = "team";
+  status("Indlæser gemt spil…");
+  const people = await loadPeople();
+  const first = people.find(p => p.me) || people[0];
+  if (first) await pick(first.ref, true); else await openFinances();
+}
+
+for (const button of $("tabs").children) button.onclick = () => {
+  for (const other of $("tabs").children) {
+    other.classList.toggle("on", other === button);
+    $(other.dataset.tab).hidden = other !== button;
+  }
+};
+wireSubTabs("finTabs");
+wireSubTabs("incTabs");
+wireSubTabs("gearTabs");
+wireSubTabs("teamTabs");
+
+let timer;
+$("search").oninput = () => { clearTimeout(timer); timer = setTimeout(guard(loadPeople), 300); };
+$("scope").onchange = guard(loadPeople);
+$("slot").onchange = guard(openSlot);
+$("goOverview").onclick = guard(openOverview);
+$("goTransfers").onclick = guard(openTransfers);
+$("goFinances").onclick = guard(openFinances);
+$("goTraining").onclick = guard(openTraining);
+$("teamBack").onclick = guard(openOverview);
+$("goCreate").onclick = openCreate;
+$("goBackups").onclick = guard(openBackups);
+$("goStaff").onclick = openStaff;
+$("goIncome").onclick = guard(openIncome);
+$("goAchievements").onclick = guard(openAchievements);
+$("goGear").onclick = guard(openGear);
+$("goBulk").onclick = openBulk;
+$("copyAllStats").onclick = copyAllStats;
+$("pasteAllStats").onclick = pasteAllStats;
+for (const b of $("ovTabs").children) b.onclick = () => { ovTab = b.dataset.ov; ovTeamTag = ""; ovLimit = 100; renderOverview(); };
+$("ovSearch").oninput = () => { ovTeamTag = ""; ovLimit = 100; renderOverview(); };
+$("ovPlayerFilter").onchange = () => { ovTeamTag = ""; ovLimit = 100; renderOverview(); };
+$("ovPlayerRole").onchange = () => { ovLimit = 100; renderOverview(); };
+$("ovStaffFilter").onchange = () => { ovLimit = 100; renderOverview(); };
+$("ovStaffRole").onchange = () => { ovLimit = 100; renderOverview(); };
+$("ovMore").onclick = () => { ovLimit += 100; renderOverview(); };
+$("staffButton").onclick = guard(createStaff);
+$("bulkButton").onclick = guard(bulk);
+$("releaseButton").onclick = guard(release);
+$("moveButton").onclick = guard(movePerson);
+$("createButton").onclick = guard(create);
+$("signButton").onclick = guard(sign);
+$("addButton").onclick = () => {
+  const key = Number($("addSelect").value);
+  if (Number.isNaN(key)) return;
+  edits.addStats[key] = 10;
+  renderStats();
+  refreshSave();
+};
+$("allApply").onclick = () => {
+  const value = Number($("allValue").value);
+  if (!(value >= 1 && value <= 20)) return status("Vælg en værdi fra 1 til 20.", "error");
+  for (const box of $("statColumns").querySelectorAll(".stat")) box.set(value);
+};
+$("save").onclick = guard(save);
+$("cancel").onclick = guard(async () => {
+  clearEdits();
+  if (view === "personView" && current) await pick(current.ref, true);
+  else if (view === "financesView") await openFinances();
+  else if (view === "incomeView") await openIncome();
+  else if (view === "gearView") await openGear();
+  else if (view === "transfersView") await openTransfers();
+  else if (view === "achievementsView") await openAchievements();
+  else if (view === "trainingView") await openTraining();
+  else if (view === "teamView" && currentTeamTag) await openTeam(currentTeamTag);
+  status("Ændringer fortrudt.");
+});
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    if (dirty() && !$("save").disabled) guard(save)();
+  }
+});
+
+clearEdits();
+guard(async () => {
+  const slots = await api("slots");
+  $("slot").replaceChildren(...slots.map(s => el("option", { value: s.id }, `${s.team} – ${s.nick}`)));
+  if (!slots.length) throw new Error("Fandt ingen gemte spil.");
+  await openSlot();
+})();
+</script>
+</body>
+</html>
