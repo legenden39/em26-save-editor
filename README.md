@@ -19,8 +19,7 @@ game is running.
 - **Sponsors and prizes:** sign or drop sponsors, objective progress and rewards, tournament prize pools.
 - **Gear and shop:** equip any item, stock the best gear for free, boost gear bonuses, change shop prices.
 - **Overview:** searchable, sortable tables of all players, teams and staff; edit any team.
-- Team-wide training plan, bulk edits for the whole squad, and achievement progress in the save (Steam itself
-  only unlocks an achievement when the game counts it).
+- Team-wide training plan and bulk edits for the whole squad.
 - **Safety:** automatic backup before every save, one-click restore, and a check of the whole file before it is
   written.
 
