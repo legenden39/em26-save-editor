@@ -1113,7 +1113,11 @@
       </div>
 
       <div id="incMine">
-        <p class="hint">Edit money rewards, upgrade item rewards (e.g. to 5★), set progress close to completion ("Target − 1"), or drop a sponsor to sign a stronger one.</p>
+        <div class="row" style="margin-bottom:12px">
+          <p class="hint" style="margin:0; flex:1; min-width:220px">Edit money rewards, upgrade item rewards (e.g. to 5★), complete or claim objectives, or drop a sponsor to sign a stronger one.</p>
+          <button id="spCompleteAllBtn" type="button" class="small">Complete all objectives</button>
+          <button id="spClaimAllBtn" type="button" class="small primary">Claim all rewards</button>
+        </div>
         <div id="sponsorList"></div>
       </div>
 
@@ -2713,9 +2717,36 @@ async function openIncome() {
   show("incomeView");
   $("title").textContent = "Sponsors & Prizes";
   $("subtitle").textContent = `${data.team} · ${data.sponsors.length} sponsors · ${data.tournaments.length} tournaments`;
+  const anyUnpaid = data.sponsors.some(s => s.goals.some(g => !g.paid));
+  const anyIncomplete = data.sponsors.some(s => s.goals.some(g => !g.paid && (!g.done || (g.target !== null && g.current !== g.target))));
+  $("spCompleteAllBtn").disabled = !anyIncomplete;
+  $("spClaimAllBtn").disabled = !anyUnpaid;
+  $("spCompleteAllBtn").onclick = guard(async () => {
+    if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+    status("Completing all sponsor objectives…");
+    const res = await api("sponsorCompleteAll", {}, { stamp });
+    clearEdits();
+    await openIncome();
+    status(`Marked ${res.count} sponsor objective${res.count === 1 ? "" : "s"} completed. A backup was made first.`, "ok");
+  });
+  $("spClaimAllBtn").onclick = guard(async () => {
+    if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+    if (!confirm("Claim all unpaid sponsor rewards now?\n\nMoney rewards are added to your Unallocated budget and gear rewards are added to your inventory. A backup is made first.")) return;
+    status("Claiming all sponsor rewards…");
+    const res = await api("sponsorClaim", {}, { stamp });
+    clearEdits();
+    await openIncome();
+    const parts = [`Claimed ${res.claimed} objective${res.claimed === 1 ? "" : "s"}`];
+    if (res.moneyAdded) parts.push(`+$${res.moneyAdded.toLocaleString("en-US")}`);
+    if (res.itemsAdded) parts.push(`+${res.itemsAdded} gear item${res.itemsAdded === 1 ? "" : "s"}`);
+    status(parts.join(" · ") + ". A backup was made first.", "ok");
+  });
+
   $("sponsorList").replaceChildren(...data.sponsors.map(s => {
     const spCustom = hasCustomAsset("Sponsors", [s.id, s.name]);
     const refreshSp = () => openIncome();
+    const spUnpaid = s.goals.some(g => !g.paid);
+    const spIncomplete = s.goals.some(g => !g.paid && (!g.done || (g.target !== null && g.current !== g.target)));
     return el("div", { className: "sponsorCard" },
     el("div", { className: "groupHead" },
       el("div", { style: "flex:1; display:flex; align-items:center; gap:10px; flex-wrap:wrap" },
@@ -2724,6 +2755,25 @@ async function openIncome() {
         tierBadge(s.tier, s.tierLabel),
         s.type ? el("span", { className: "tag" }, s.type) : "",
         spCustom ? el("span", { className: "tag ok" }, "Custom logo") : ""),
+      spIncomplete ? el("button", { type: "button", className: "small", onclick: guard(async () => {
+        if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+        status(`Completing objectives for ${s.name}…`);
+        const res = await api("sponsorCompleteAll", {}, { stamp, sponsorId: s.id });
+        clearEdits();
+        await openIncome();
+        status(`Completed ${res.count} objective${res.count === 1 ? "" : "s"} for ${s.name}. A backup was made first.`, "ok");
+      }) }, "Complete all") : "",
+      spUnpaid ? el("button", { type: "button", className: "small primary", onclick: guard(async () => {
+        if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+        status(`Claiming rewards for ${s.name}…`);
+        const res = await api("sponsorClaim", {}, { stamp, sponsorId: s.id });
+        clearEdits();
+        await openIncome();
+        const parts = [`Claimed ${res.claimed} objective${res.claimed === 1 ? "" : "s"} for ${s.name}`];
+        if (res.moneyAdded) parts.push(`+$${res.moneyAdded.toLocaleString("en-US")}`);
+        if (res.itemsAdded) parts.push(`+${res.itemsAdded} gear`);
+        status(parts.join(" · ") + ". A backup was made first.", "ok");
+      }) }, "Claim all") : "",
       el("button", { type: "button", className: "small", onclick: () => pickAndUploadAsset({ type: "Sponsors", key: s.id, altKeys: [s.name], label: s.name, onDone: refreshSp }) }, spCustom ? "Replace logo" : "Upload logo"),
       spCustom ? el("button", { type: "button", className: "small", onclick: guard(() => resetAssetToDefault({ type: "Sponsors", key: s.id, altKeys: [s.name], label: s.name, onDone: refreshSp })) }, "Reset logo") : "",
       el("button", { type: "button", className: "small danger", onclick: guard(async () => {
@@ -2753,22 +2803,33 @@ async function openIncome() {
         rewardEl = sel;
       }
       const progParts = [];
+      const claimBtn = !g.paid ? el("button", { type: "button", className: "small primary", onclick: guard(async () => {
+        if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+        status("Claiming objective…");
+        const res = await api("sponsorClaim", {}, { stamp, key: g.key });
+        clearEdits();
+        await openIncome();
+        const extra = res.moneyAdded ? ` (+$${res.moneyAdded.toLocaleString("en-US")})` : res.itemsAdded ? " (+1 gear item)" : "";
+        status(`Objective claimed${extra}. A backup was made first.`, "ok");
+      }) }, "Claim") : "";
+      const resetBtn = (g.paid || g.done) ? el("button", { type: "button", className: "small", onclick: guard(async () => {
+        if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+        status("Resetting objective…");
+        const res = await api("sponsorResetGoal", {}, { stamp, key: g.key });
+        clearEdits();
+        await openIncome();
+        status("Objective reset. A backup was made first.", "ok");
+      }) }, "Reset") : "";
       if (g.current !== null && g.target !== null) {
         const pIn = el("input", { type: "number", min: 0, max: 2000000000, step: 1, value: g.current, disabled: g.paid, style: "width:92px", ariaLabel: `Objective ${i + 1} progress` });
         pIn.oninput = () => track(pIn, "goalProgress", g.key, g.current, pIn.value === "" ? "" : Number(pIn.value));
         const setP = v => { pIn.value = v; pIn.oninput(); };
         const nearBtn = !g.paid && g.target > 1 ? el("button", { type: "button", className: "small", onclick: () => setP(g.target - 1) }, "Target − 1") : "";
         const doneBtn = !g.paid ? el("button", { type: "button", className: "small", onclick: () => setP(g.target) }, "Target") : "";
-        const resetBtn = (g.paid || g.done) ? el("button", { type: "button", className: "small", onclick: guard(async () => {
-          if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
-          status("Resetting objective…");
-          const res = await api("sponsorResetGoal", {}, { stamp, key: g.key });
-          clearEdits();
-          await openIncome();
-          status("Objective reset. A backup was made first.", "ok");
-        }) }, "Reset") : "";
         progParts.push(el("div", { style: "display:flex; gap:6px; align-items:center; margin-top:6px; flex-wrap:wrap" },
-          el("small", { className: "sub" }, "Progress:"), pIn, el("small", { className: "sub" }, `/ ${g.target}`), nearBtn, doneBtn, resetBtn));
+          el("small", { className: "sub" }, "Progress:"), pIn, el("small", { className: "sub" }, `/ ${g.target}`), nearBtn, doneBtn, claimBtn, resetBtn));
+      } else if (claimBtn || resetBtn) {
+        progParts.push(el("div", { style: "display:flex; gap:6px; align-items:center; margin-top:6px; flex-wrap:wrap" }, claimBtn, resetBtn));
       }
       return el("div", {}, label, rewardEl, ...progParts);
     }))));

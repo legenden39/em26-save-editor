@@ -1685,6 +1685,100 @@ def api_sponsor_reset_goal(store, save, body):
     return {"backup": store.write(save, body.get("stamp"), edits)}
 
 
+def api_sponsor_complete_all(store, save, body):
+    """Mark all unpaid objectives of one sponsor (or all active sponsors) as completed and set progress to target."""
+    sid = str(body.get("sponsorId") or "").strip()
+    _, _, progress, sponsors = sponsor_rewards(save)
+    if sid:
+        sponsors = [s for s in sponsors if s["id"] == sid]
+        if not sponsors:
+            raise UserError("Unknown sponsor.")
+    edits = {}
+    count = 0
+    for s in sponsors:
+        for g in s["goals"]:
+            if g["paid"]:
+                continue
+            si, oi = (int(x) for x in g["key"].split(":"))
+            needs_prog = (si, oi) in progress and g["target"] is not None and g["current"] != g["target"]
+            if g["done"] and not needs_prog:
+                continue
+            edits[(SPONSORS, si, 10, oi, 2)] = Raw(pack(True))
+            if (si, oi) in progress and g["target"] is not None:
+                edits[progress[(si, oi)]] = Raw(pack(g["target"]))
+            count += 1
+    if not count:
+        raise UserError("All objectives are already completed.")
+    return {"backup": store.write(save, body.get("stamp"), edits), "count": count}
+
+
+def api_sponsor_claim(store, save, body):
+    """Claim one sponsor objective (key='si:oi'), one sponsor (sponsorId), or all unpaid sponsor objectives.
+    Adds money rewards to unallocated club funds and item rewards to owned gear inventory."""
+    key = str(body.get("key") or "").strip()
+    sid = str(body.get("sponsorId") or "").strip()
+    _, _, progress, sponsors = sponsor_rewards(save)
+    targets = []
+    if key:
+        for s in sponsors:
+            for g in s["goals"]:
+                if g["key"] == key:
+                    targets.append(g)
+        if not targets:
+            raise UserError("Unknown sponsor objective.")
+    else:
+        if sid:
+            sponsors = [s for s in sponsors if s["id"] == sid]
+            if not sponsors:
+                raise UserError("Unknown sponsor.")
+        for s in sponsors:
+            for g in s["goals"]:
+                if not g["paid"]:
+                    targets.append(g)
+    targets = [g for g in targets if not g["paid"]]
+    if not targets:
+        raise UserError("There are no unclaimed objectives to claim.")
+
+    edits = {}
+    money_added = 0
+    wanted_items = []
+    for g in targets:
+        si, oi = (int(x) for x in g["key"].split(":"))
+        edits[(SPONSORS, si, 10, oi, 2)] = Raw(pack(True))
+        edits[(SPONSORS, si, 10, oi, 3)] = Raw(pack(True))
+        if (si, oi) in progress and g["target"] is not None:
+            edits[progress[(si, oi)]] = Raw(pack(g["target"]))
+        if g["reward"] == "money":
+            money_added += int(g["value"])
+        elif g["reward"] == "item":
+            wanted_items.append(g["value"])
+
+    if money_added > 0:
+        unalloc_idx = BUDGETS["unallocated"][0]
+        cur_val = save.doc.section(FINANCE).value[unalloc_idx].value
+        edits[(FINANCE, unalloc_idx)] = Raw(pack(min(2_000_000_000, cur_val + money_added)))
+
+    items_added = 0
+    if wanted_items:
+        shop = gear_list(save, SHOP) or []
+        owned = gear_list(save, OWNED)
+        if shop and owned is not None:
+            shop_by_id = {g["id"]: node for _, g, node in shop}
+            data = save.doc.data
+            have = [raw_of(data, node) for _, _, node in owned]
+            have_ids = {g["id"] for _, g, _ in owned}
+            for item_id in wanted_items:
+                if item_id in shop_by_id and item_id not in have_ids:
+                    have.append(raw_of(data, shop_by_id[item_id]))
+                    have_ids.add(item_id)
+                    items_added += 1
+            if items_added:
+                edits[(OWNED,)] = Raw(pack(have))
+
+    return {"backup": store.write(save, body.get("stamp"), edits), "claimed": len(targets),
+            "moneyAdded": money_added, "itemsAdded": items_added}
+
+
 def tournaments(save):
     section = save.doc.section(TOURNAMENTS)
     if section.kind != "array":
@@ -2576,7 +2670,9 @@ POSTS = {"/api/save": api_save, "/api/sign": api_sign, "/api/create": api_create
          "/api/clearFlags": api_clear_flags, "/api/lineup": api_lineup, "/api/mapPool": api_map_pool,
          "/api/transferAdd": api_transfer_add, "/api/transferRemove": api_transfer_remove,
          "/api/sponsorSign": api_sponsor_sign, "/api/sponsorDrop": api_sponsor_drop,
-         "/api/sponsorResetGoal": api_sponsor_reset_goal, "/api/gearStockBest": api_gear_stock_best}
+         "/api/sponsorResetGoal": api_sponsor_reset_goal,
+         "/api/sponsorCompleteAll": api_sponsor_complete_all, "/api/sponsorClaim": api_sponsor_claim,
+         "/api/gearStockBest": api_gear_stock_best}
 
 
 def make_server(store, port=0):

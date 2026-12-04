@@ -29,4 +29,44 @@ print("player quick reset verified for", p["nick"])
 html = open(os.path.join(sys.argv[1], "editor.html"), encoding="utf-8").read()
 assert "Reset to game values" in html and "function shiftIsoDate(" in html
 
+# 2. Sponsor quests: Complete all and Claim (single objective, single sponsor, and all sponsors)
+inc0 = e.api_income(save)
+assert inc0["sponsors"], "expected active sponsors"
+sp0 = inc0["sponsors"][0]
+res_comp = e.api_sponsor_complete_all(store, save, {"stamp": stamp(), "sponsorId": sp0["id"]})
+assert res_comp["count"] > 0
+inc1 = e.api_income(save)
+sp0_after = next(s for s in inc1["sponsors"] if s["id"] == sp0["id"])
+assert all(g["done"] and not g["paid"] for g in sp0_after["goals"])
+assert all(g["current"] == g["target"] for g in sp0_after["goals"] if g["target"] is not None)
+
+# Claim a single money objective and verify Unallocated funds increase
+money_goal = next(g for g in sp0_after["goals"] if g["reward"] == "money")
+unalloc_before = save.doc.section(e.FINANCE).value[e.BUDGETS["unallocated"][0]].value
+res_claim1 = e.api_sponsor_claim(store, save, {"stamp": stamp(), "key": money_goal["key"]})
+assert res_claim1["claimed"] == 1 and res_claim1["moneyAdded"] == money_goal["value"]
+unalloc_after = save.doc.section(e.FINANCE).value[e.BUDGETS["unallocated"][0]].value
+assert unalloc_after == unalloc_before + money_goal["value"]
+
+# Claim all remaining objectives on sp0 (including any item reward)
+owned_before = {g["id"] for _, g, _ in e.gear_list(save, e.OWNED)}
+res_claim_sp = e.api_sponsor_claim(store, save, {"stamp": stamp(), "sponsorId": sp0["id"]})
+assert res_claim_sp["claimed"] == len(sp0_after["goals"]) - 1
+owned_after = {g["id"] for _, g, _ in e.gear_list(save, e.OWNED)}
+for g in sp0_after["goals"]:
+    if g["reward"] == "item":
+        assert g["value"] in owned_after, f"item reward {g['value']} not added to OWNED"
+
+# Claim all across remaining sponsors, then confirm repeating raises UserError
+res_claim_all = e.api_sponsor_claim(store, save, {"stamp": stamp()})
+assert res_claim_all["claimed"] > 0
+try:
+    e.api_sponsor_claim(store, save, {"stamp": stamp()})
+    raise AssertionError("expected UserError when nothing left to claim")
+except e.UserError:
+    pass
+print("sponsor complete-all & claim verified:", res_claim_all["claimed"], "remaining objectives claimed")
+
+assert "spCompleteAllBtn" in html and "spClaimAllBtn" in html
+
 print("ALL GODPANEL FEATURE TESTS PASSED")
