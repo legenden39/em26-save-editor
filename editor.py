@@ -112,11 +112,11 @@ NAMES = ["Skill", "AWP", "Rifle", "Pistol", "Grenades", "Creativity", "Clutch", 
          "Legal Knowledge", "Contract Work", "Event Org", "Communication", "Financial Literacy", "Leadership",
          "Vision", "Delegation", "Public Image"]
 COMMON_STAFF = [10, 11, 12, 13, 14, 17]
-ROLE_STATS = {  # hvilke stats rollen bruger (fra databasen; CEO også fra spillets rolletekst)
+ROLE_STATS = {  # the stats the game gives each role (checked against 3 saves: 6,100+ players, 4,900+ staff)
     "player": list(range(20)),
     1: [0, 1, 2, 3, 4, 5, 6, 7] + COMMON_STAFF, 2: COMMON_STAFF + [20, 21], 4: COMMON_STAFF + [22, 23, 24],
     8: COMMON_STAFF + [25], 16: COMMON_STAFF + [26, 27], 32: COMMON_STAFF + [28], 64: COMMON_STAFF + [29],
-    128: COMMON_STAFF + [30, 31], 256: COMMON_STAFF + [32], 512: COMMON_STAFF + [0, 32, 33, 34],
+    128: COMMON_STAFF + [30, 31], 256: COMMON_STAFF + [32], 512: COMMON_STAFF + [33, 34, 35, 36, 37, 38],
 }
 TRAINING_DEFAULT = {1: [1, 2, 6], 2: [2, 5, 6]}  # AWPer: AWP/Rifle/Clutch, Rifler: Rifle/Creativity/Clutch
 ROLE_FLAG = {name: flag for flag, name in STAFF_ROLES.items()}
@@ -521,9 +521,10 @@ def describe(save, p):
         shown.append({"key": key, "name": NAMES[key] if key < len(NAMES) else f"Stat {key}",
                       "group": group_of(key), "value": round(values[-1].value, 1)})
     wanted = ROLE_STATS.get(role_key(save, p), [])
-    missing = [{"key": k, "name": NAMES[k], "group": group_of(k), "suggested": k in wanted}
-               for k in range(len(NAMES)) if k not in stats]
-    missing.sort(key=lambda m: (not m["suggested"], m["key"]))
+    # Only stats the game gives this role can be added; anything else could break the save in the game.
+    missing = [{"key": k, "name": NAMES[k], "group": group_of(k), "suggested": True}
+               for k in wanted if k not in stats]
+    missing.sort(key=lambda m: m["key"])
     role = p["role"] if p["staff"] else ""
     mine = p["team"] == save.tag
     return {"ref": p["ref"], "nick": p["nick"], "team": p["team"], "teamName": save.team_name_of(p["team"]),
@@ -622,6 +623,9 @@ def stat_edits(save, p, stats, added):
             raise UserError("Unknown stat.")
         if str(key) in stats and k not in current:
             raise UserError("This person does not have that stat.")
+        if k not in current and k not in ROLE_STATS.get(role_key(save, p), []):
+            who = "players" if not p["staff"] else STAFF_ROLES.get(role_key(save, p), "this role") + "s"
+            raise UserError(f"{NAMES[k]} cannot be added: {who} do not have that stat in the game.")
         clean[k] = check_number(value, 0, 20, NAMES[k])
     new_keys = [k for k in clean if k not in current]
     data = save.doc.data

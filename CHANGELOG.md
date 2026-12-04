@@ -8,6 +8,9 @@ All notable changes to the EM26 Save Editor. The newest version is at the top.
 - New Start page: club money with "+ $1M" and "Set amount", "Max whole squad", your squad at a glance and the newest backup. These buttons save at once, and the message that pops up has an Undo button.
 - Small "?" tips that explain a field and its allowed range.
 
+### Fixed
+- Only the stats a role really has in the game can be added. For example, an Analyst can no longer be given AWP. The CEO's stats now match the game.
+
 ### Changed
 - New short menu with icons: Start, Squad, Club & Money, Market, Sponsors, Gear and Tools. Bulk edits, training plan, new player/staff, backups, settings, guide and what's new live on the Tools page.
 - One colour style that matches the JuiceZm logo (the theme switcher is gone).

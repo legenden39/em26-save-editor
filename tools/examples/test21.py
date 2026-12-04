@@ -49,6 +49,9 @@ start = start[:start.index("<!--")]
 assert "expBadge" not in start  # core actions carry no Experimental badge
 assert "const help = " in html and "helpTip" in html
 
+# Only the role's own stats can be added: no free "Add stat" list
+assert 'id="addSelect"' not in html and 'id="addButton"' not in html
+
 # Achievements are gone
 assert "achievementsview" not in html.lower() and "goachievements" not in html.lower()
 

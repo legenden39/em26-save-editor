@@ -789,11 +789,7 @@
             <button id="copyAllStats" type="button" title="Experimental: stat copy/paste is not yet verified in game.">Copy all</button>
             <button id="pasteAllStats" type="button" disabled title="Experimental: stat copy/paste is not yet verified in game.">Paste all</button>
             <span style="flex:1"></span>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap">
-              <label for="addSelect" style="margin:0; white-space:nowrap">Add stat</label>
-              <select id="addSelect"></select>
-              <button id="addButton" type="button">Add</button>
-            </div>
+            <span class="sub">Only the stats this role has in the game are shown. Stats marked "missing" can be filled in.</span>
           </div>
         </div>
         <div class="columns" id="statColumns"></div>
@@ -1711,9 +1707,6 @@ function renderStats() {
     return el("div", { className: "statCard" }, el("div", { className: "groupHead" }, el("h3", {}, group), avgPill, copy, paste), ...boxes);
   }));
   for (const [key, value] of Object.entries(edits.stats)) $("statColumns").querySelector(`.stat[data-stat="${key}"]`)?.set(value);
-  const left = current.missing.filter(m => !m.suggested && !(m.key in edits.addStats));
-  $("addSelect").replaceChildren(...left.map(m => el("option", { value: m.key }, m.name)));
-  $("addButton").disabled = !left.length;
   $("pasteAllStats").disabled = !copiedAll || copiedAll.ref === current.ref;
   $("pasteAllStats").textContent = copiedAll ? `Paste all (${copiedAll.nick})` : "Paste all";
 }
@@ -2874,13 +2867,6 @@ $("releaseButton").onclick = guard(release);
 $("moveButton").onclick = guard(movePerson);
 $("createButton").onclick = guard(create);
 $("signButton").onclick = guard(sign);
-$("addButton").onclick = () => {
-  const key = Number($("addSelect").value);
-  if (Number.isNaN(key)) return;
-  edits.addStats[key] = 10;
-  renderStats();
-  refreshSave();
-};
 $("allApply").onclick = () => {
   const value = Number($("allValue").value);
   if (!(value >= 1 && value <= 20)) return status("Choose a value from 1 to 20.", "error");
