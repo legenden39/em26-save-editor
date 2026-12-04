@@ -9,10 +9,10 @@ import updater as u
 
 here = os.path.abspath("t20/app")
 shutil.rmtree("t20", ignore_errors=True)
-os.makedirs(os.path.join(here, "backup", "17382"))
+os.makedirs(os.path.join(here, "backup", "12345"))
 for f in ("editor.py", "editor.html", "savefile.py", "updater.py", "CHANGELOG.md"):
     shutil.copy2(os.path.join(src, f), here)
-open(os.path.join(here, "backup", "17382", "SlotData.mpack"), "wb").write(b"my backup")
+open(os.path.join(here, "backup", "12345", "SlotData.mpack"), "wb").write(b"my backup")
 open(os.path.join(here, "settings.json"), "w").write('{"saveDir": "X"}')
 
 
@@ -26,7 +26,7 @@ def make_zip(version, extra=None, drop=None):
             if f == "updater.py":
                 data = data.replace(f'VERSION = "{u.VERSION}"'.encode(), f'VERSION = "{version}"'.encode())
             z.writestr(f"EM26-Save-Editor/{f}", data)
-        z.writestr("EM26-Save-Editor/backup/17382/SlotData.mpack", b"EVIL: must never overwrite backups")
+        z.writestr("EM26-Save-Editor/backup/12345/SlotData.mpack", b"EVIL: must never overwrite backups")
         z.writestr("EM26-Save-Editor/settings.json", b"{}")
         z.writestr("EM26-Save-Editor/../escape.txt", b"must not leave the folder")
         for name, data in (extra or {}).items():
@@ -95,7 +95,7 @@ assert u.can_install(here)
 fake_release("9.9.9", good)
 previous = u.install(here, u.check(force=True))
 assert 'VERSION = "9.9.9"' in open(os.path.join(here, "updater.py")).read()
-assert open(os.path.join(here, "backup", "17382", "SlotData.mpack"), "rb").read() == b"my backup"
+assert open(os.path.join(here, "backup", "12345", "SlotData.mpack"), "rb").read() == b"my backup"
 assert open(os.path.join(here, "settings.json")).read() == '{"saveDir": "X"}'
 assert not os.path.exists(os.path.abspath("t20/escape.txt"))
 assert os.path.isfile(os.path.join(previous, "editor.py")) and f'VERSION = "{u.VERSION}"' in open(os.path.join(previous, "updater.py")).read()

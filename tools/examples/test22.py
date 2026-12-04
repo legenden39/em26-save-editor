@@ -5,11 +5,14 @@ sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, sys.argv[1])
 import editor as e
 
-src = os.path.expandvars(r"%USERPROFILE%\AppData\LocalLow\NeuronaGames\EsportsManager\Save\17382")
+SAVES = os.path.expandvars(r"%USERPROFILE%\AppData\LocalLow\NeuronaGames\EsportsManager\Save")
+# The save slot to copy: EM26_TEST_SAVE, or the first slot found. Tests only ever change the copy.
+src = os.environ.get("EM26_TEST_SAVE") or sorted(d.path for d in os.scandir(SAVES) if os.path.isfile(os.path.join(d.path, "SlotData.mpack")))[0]
+SLOT = os.path.basename(src)
 shutil.rmtree("t22", ignore_errors=True)
-shutil.copytree(src, "t22/Save/17382")
+shutil.copytree(src, f"t22/Save/{SLOT}")
 store = e.Store(os.path.abspath("t22/Save"))
-save = store.load("17382")
+save = store.load(SLOT)
 stamp = lambda: str(save.stamp)
 
 # 1. The role lists match what the game itself gives each role (most common stat set per role in the save)

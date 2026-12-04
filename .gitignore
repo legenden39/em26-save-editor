@@ -7,13 +7,6 @@ backup/
 *.mpack
 t1*/
 
-# Notes for AI assistants (contain local paths); kept on this PC only
-docs/HANDOFF.md
-docs/GEMINI_PROMPT.md
-AGENTS.md
-CLAUDE.md
-GEMINI.md
-
 # The save folder each player picked (local path)
 settings.json
 
