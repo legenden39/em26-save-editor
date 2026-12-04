@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" role="img" aria-label="EM26 Save Editor by JuiceZm — Voltage Crest Banner">
+  <defs>
+    <linearGradient id="ab-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070c16"/>
+      <stop offset="60%" stop-color="#0d172a"/>
+      <stop offset="100%" stop-color="#0a1f24"/>
+    </linearGradient>
+    <linearGradient id="ab-volt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="55%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#a3e635"/>
+    </linearGradient>
+    <linearGradient id="ab-line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="65%" stop-color="#a3e635"/>
+      <stop offset="100%" stop-color="rgba(163,230,53,0)"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="160" rx="18" fill="url(#ab-bg)"/>
+  <!-- Subtle tactical grid lines -->
+  <path d="M0,40 H640 M0,80 H640 M0,120 H640 M160,0 V160 M320,0 V160 M480,0 V160" stroke="rgba(148,163,184,0.06)" stroke-width="1"/>
+  <rect x="1" y="1" width="638" height="158" rx="17" fill="none" stroke="rgba(34,211,238,0.28)" stroke-width="2"/>
+  <!-- Left accent bar -->
+  <rect x="0" y="24" width="5" height="112" rx="2.5" fill="url(#ab-volt)"/>
+  <!-- Emblem scaled to 112px -->
+  <g transform="translate(28, 24) scale(0.875)">
+    <polygon points="64,6 114,28 114,82 64,122 14,82 14,28" fill="#0b1322" stroke="url(#ab-volt)" stroke-width="5.5" stroke-linejoin="round"/>
+    <polygon points="64,15 105,33 105,77 64,111 23,77 23,33" fill="none" stroke="rgba(103,232,249,0.22)" stroke-width="2"/>
+    <path d="M35,38 H58 V74 C58,86 50,92 39,92 C31,92 26,88 26,81 H38 C38,83 39,84 42,84 C45,84 47,82 47,76 V48 H35 Z" fill="#f8fafc"/>
+    <polygon points="64,32 97,32 77,60 95,60 61,98 72,68 55,68" fill="url(#ab-volt)"/>
+    <polygon points="68,85 97,85 93,95 62,95" fill="#f8fafc"/>
+  </g>
+  <!-- Typography lockup -->
+  <text x="164" y="64" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" letter-spacing="3.2" fill="#22d3ee">ESPORTS MANAGER 2026</text>
+  <text x="162" y="103" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="38" font-weight="800" letter-spacing="-0.5" fill="#f8fafc">EM26 SAVE EDITOR</text>
+  <rect x="164" y="114" width="320" height="2.5" rx="1.25" fill="url(#ab-line)"/>
+  <text x="164" y="138" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" font-weight="600" letter-spacing="0.8" fill="#94a3b8">crafted by <tspan fill="#a3e635" font-weight="800">JuiceZm</tspan></text>
+</svg>
