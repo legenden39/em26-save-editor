@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="cyan">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EM26 Save Editor by JuiceZm</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2322d3ee'/%3E%3Cstop offset='55%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%23a3e635'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='64,6 114,28 114,82 64,122 14,82 14,28' fill='%230b1322' stroke='url(%23g)' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M35,38 H58 V74 C58,86 50,92 39,92 C31,92 26,88 26,81 H38 C38,83 39,84 42,84 C45,84 47,82 47,76 V48 H35 Z' fill='%23f8fafc'/%3E%3Cpolygon points='64,32 97,32 77,60 95,60 61,98 72,68 55,68' fill='url(%23g)'/%3E%3Cpolygon points='68,85 97,85 93,95 62,95' fill='%23f8fafc'/%3E%3C/svg%3E">
 <style>
-  :root, [data-theme="cyan"] {
+  :root {
     --bg: #080b10;
     --bg-glow1: rgba(0, 212, 255, .07);
     --bg-glow2: rgba(163, 230, 53, .04);
@@ -37,100 +37,6 @@
     --shadow: 0 4px 18px rgba(0, 0, 0, .28);
     --scheme: dark;
   }
-  [data-theme="pink"] {
-    --bg: #0b0c15;
-    --bg-glow1: rgba(236, 72, 153, .09);
-    --bg-glow2: rgba(139, 92, 246, .06);
-    --sidebar: #111322;
-    --topbar: rgba(14, 16, 29, .95);
-    --panel: #16192c;
-    --panel2: #1d223b;
-    --card-inner: #101321;
-    --input: #0d101d;
-    --line: rgba(165, 180, 252, .14);
-    --line-strong: rgba(165, 180, 252, .26);
-    --line-top: rgba(255, 255, 255, .06);
-    --text: #f5f7ff;
-    --muted: #949ec7;
-    --accent: #ec4899;
-    --accent2: #a855f7;
-    --accent-btn-text: #ffffff;
-    --accent-soft: rgba(236, 72, 153, .14);
-    --accent-ring: rgba(236, 72, 153, .36);
-    --accent-text: #f472b6;
-    --ok: #34d399;
-    --ok-soft: rgba(52, 211, 153, .13);
-    --warn: #fbbf24;
-    --warn-soft: rgba(251, 191, 36, .14);
-    --bad: #f87171;
-    --bad-soft: rgba(248, 113, 113, .13);
-    --footer-bg: rgba(14, 16, 29, .96);
-    --shadow: 0 4px 18px rgba(0, 0, 0, .3);
-    --scheme: dark;
-  }
-  [data-theme="emerald"] {
-    --bg: #070c0b;
-    --bg-glow1: rgba(16, 185, 129, .08);
-    --bg-glow2: rgba(163, 230, 53, .05);
-    --sidebar: #0c1412;
-    --topbar: rgba(9, 16, 14, .95);
-    --panel: #111c1a;
-    --panel2: #172724;
-    --card-inner: #0b1311;
-    --input: #09100e;
-    --line: rgba(148, 196, 184, .14);
-    --line-strong: rgba(148, 196, 184, .26);
-    --line-top: rgba(255, 255, 255, .06);
-    --text: #ecfdf5;
-    --muted: #84a59d;
-    --accent: #10b981;
-    --accent2: #a3e635;
-    --accent-btn-text: #041911;
-    --accent-soft: rgba(16, 185, 129, .14);
-    --accent-ring: rgba(16, 185, 129, .36);
-    --accent-text: #34d399;
-    --ok: #34d399;
-    --ok-soft: rgba(52, 211, 153, .13);
-    --warn: #fbbf24;
-    --warn-soft: rgba(251, 191, 36, .14);
-    --bad: #f87171;
-    --bad-soft: rgba(248, 113, 113, .13);
-    --footer-bg: rgba(9, 16, 14, .96);
-    --shadow: 0 4px 18px rgba(0, 0, 0, .3);
-    --scheme: dark;
-  }
-  [data-theme="light"] {
-    --bg: #f1f5f9;
-    --bg-glow1: rgba(2, 132, 199, .05);
-    --bg-glow2: rgba(16, 185, 129, .04);
-    --sidebar: #ffffff;
-    --topbar: rgba(255, 255, 255, .96);
-    --panel: #ffffff;
-    --panel2: #f1f5f9;
-    --card-inner: #f8fafc;
-    --input: #ffffff;
-    --line: rgba(15, 23, 42, .11);
-    --line-strong: rgba(15, 23, 42, .20);
-    --line-top: rgba(255, 255, 255, .9);
-    --text: #0f172a;
-    --muted: #64748b;
-    --accent: #0284c7;
-    --accent2: #65a30d;
-    --accent-btn-text: #ffffff;
-    --accent-soft: rgba(2, 132, 199, .10);
-    --accent-ring: rgba(2, 132, 199, .26);
-    --accent-text: #0369a1;
-    --ok: #059669;
-    --ok-soft: rgba(5, 150, 105, .11);
-    --warn: #d97706;
-    --warn-soft: rgba(217, 119, 6, .12);
-    --bad: #dc2626;
-    --bad-soft: rgba(220, 38, 38, .10);
-    --footer-bg: rgba(255, 255, 255, .96);
-    --shadow: 0 2px 12px rgba(15, 23, 42, .05);
-    --scheme: light;
-  }
-
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { height: 100%; }
@@ -235,18 +141,6 @@
   .topState.loading .dot { animation: pulse 1s ease-in-out infinite; }
   @keyframes pulse { 0%, 100% { opacity: .3; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
 
-  /* Theme switcher dots */
-  .themeBar { display: flex; gap: 6px; align-items: center; }
-  .swatch {
-    width: 15px; height: 15px; padding: 0; border-radius: 99px;
-    border: 2px solid transparent; cursor: pointer;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
-  }
-  .swatch.on { border-color: var(--text); transform: scale(1.14); }
-  .swatch[data-set-theme="cyan"] { background: linear-gradient(135deg, #00d4ff, #a3e635); }
-  .swatch[data-set-theme="pink"] { background: linear-gradient(135deg, #ec4899, #a855f7); }
-  .swatch[data-set-theme="emerald"] { background: linear-gradient(135deg, #10b981, #a3e635); }
-  .swatch[data-set-theme="light"] { background: linear-gradient(135deg, #ffffff, #94a3b8); }
 
   /* Layout Shell */
   .app { display: grid; grid-template-columns: 268px 1fr; min-height: calc(100vh - 58px); }
@@ -689,6 +583,37 @@
     footer { left: 0; padding: 10px 16px; }
     .budget { grid-template-columns: 1fr; gap: 6px; }
   }
+  /* Menu and topic icons */
+  .navIcon, .topicIcon {
+    display: inline-grid; place-items: center; flex-shrink: 0;
+    width: 26px; height: 26px; border-radius: 7px; font-size: 14px; line-height: 1;
+    background: var(--panel2); border: 1px solid var(--line);
+  }
+  aside button.nav { padding: 6px 10px; font-size: 13.5px; }
+  aside button.nav.on .navIcon { background: linear-gradient(135deg, rgba(0, 212, 255, .28), rgba(163, 230, 53, .2)); border-color: var(--accent-ring); }
+  .topicIcon.big { width: 46px; height: 46px; border-radius: 10px; font-size: 24px; }
+
+  /* Tools page */
+  .toolsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .toolCard {
+    display: flex; align-items: flex-start; gap: 12px; text-align: left; padding: 14px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--text);
+  }
+  .toolCard:hover { border-color: var(--accent-ring); background: var(--panel2); }
+  .toolCard b { display: block; font-size: 14px; margin-bottom: 3px; }
+  .toolCard .sub { display: block; font-size: 12.5px; color: var(--muted); font-weight: 400; line-height: 1.4; }
+
+  /* Toasts */
+  #toasts { position: fixed; right: 18px; bottom: 74px; display: flex; flex-direction: column; gap: 8px; z-index: 60; max-width: 380px; }
+  .toast {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; font-size: 13px;
+    background: var(--panel2); border: 1px solid var(--line-strong); border-left: 3px solid var(--ok);
+    box-shadow: var(--shadow); animation: toastIn .18s ease-out;
+  }
+  .toast.error { border-left-color: var(--bad); }
+  .toast span { flex: 1; }
+  .toast button { padding: 4px 10px; font-size: 12px; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
@@ -717,41 +642,20 @@
   </div>
   <div class="topRight">
     <div class="topState" id="topState"><span class="dot"></span><span id="topStateText">Ready</span></div>
-    <div class="themeBar" title="Switch color theme">
-      <button class="swatch" data-set-theme="cyan" aria-label="Cyan theme" title="Tactical Broadcast (Cyan)"></button>
-      <button class="swatch" data-set-theme="pink" aria-label="Pink theme" title="Club Neon (Pink)"></button>
-      <button class="swatch" data-set-theme="emerald" aria-label="Emerald theme" title="Tactical Emerald"></button>
-      <button class="swatch" data-set-theme="light" aria-label="Light theme" title="Daylight"></button>
-    </div>
   </div>
 </header>
 
 <div class="app">
   <aside>
-    <div class="navGroup">
-      <div class="navCat">Club &amp; Team</div>
-      <button class="nav" id="goOverview"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Overview</button>
-      <button class="nav" id="goFinances"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 18h20M12 3 3 8v2h18V8z"/></svg>Club &amp; Finances</button>
-      <button class="nav" id="goTraining"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Training Plan<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
-      <button class="nav" id="goBulk"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Bulk Team Edit</button>
-    </div>
-
-    <div class="navGroup">
-      <div class="navCat">Market &amp; Income</div>
-      <button class="nav" id="goTransfers"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/><path d="M18 7l-3 3M6 17l3-3"/></svg>Transfer List<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
-      <button class="nav" id="goIncome"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 0 1-12 0zM6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3"/></svg>Sponsors &amp; Prizes<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
-      <button class="nav" id="goGear"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="14" width="4" height="6" rx="2"/><rect x="18" y="14" width="4" height="6" rx="2"/></svg>Gear &amp; Shop<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
-    </div>
-
-    <div class="navGroup">
-      <div class="navCat">Create &amp; System</div>
-      <button class="nav" id="goCreate"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>New Player</button>
-      <button class="nav" id="goStaff"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5"/></svg>New Staff<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
-      <button class="nav" id="goBackups"><svg viewBox="0 0 24 24"><path d="M4 7a8 8 0 1 1-1 7"/><path d="M4 3v4h4M12 8v5l3 2"/></svg>Backups</button>
-      <button class="nav" id="goFolder"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Settings</button>
-      <button class="nav" id="goGuide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>Guide</button>
-      <button class="nav" id="goWhatsNew"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>What's New</button>
-    </div>
+    <nav class="navGroup" aria-label="Main menu">
+      <button class="nav" id="goStart"><span class="navIcon" data-topic="start"></span>Start</button>
+      <button class="nav" id="goSquad"><span class="navIcon" data-topic="squad"></span>Squad</button>
+      <button class="nav" id="goClub"><span class="navIcon" data-topic="club"></span>Club &amp; Money</button>
+      <button class="nav" id="goMarket"><span class="navIcon" data-topic="market"></span>Market</button>
+      <button class="nav" id="goSponsors"><span class="navIcon" data-topic="sponsors"></span>Sponsors</button>
+      <button class="nav" id="goGear"><span class="navIcon" data-topic="gear"></span>Gear</button>
+      <button class="nav" id="goTools"><span class="navIcon" data-topic="tools"></span>Tools</button>
+    </nav>
 
     <div class="rosterBox">
       <div class="navCat" style="margin-top:0">Quick Person Picker</div>
@@ -775,6 +679,7 @@
     <div id="newsBanner" class="panel accent" hidden></div>
     <div id="updateBanner" class="panel accent" hidden></div>
     <div class="pageHead">
+      <span class="topicIcon big" id="pageIcon" hidden></span>
       <div class="avatar" id="pageAvatar" hidden></div>
       <div>
         <h1 id="title">Loading…</h1>
@@ -1324,7 +1229,7 @@
         <div class="menuMap">
           <div class="menuItem"><b>Quick Person Picker</b><span>Jump directly to any player or staff member on your team, free agents, or search by name.</span></div>
           <div class="menuItem"><b>Overview</b><span>Searchable, sortable tables for all 6,182 players, 534 teams (including editing any team), and 4,909 staff.</span></div>
-          <div class="menuItem"><b>Club &amp; Finances</b><span>Club funds, 5 budgets, monthly wages, ledger, PR rating, ERS points, starting lineup, map training, map pool, and career settings/safety resets.</span></div>
+          <div class="menuItem"><b>Club &amp; Money</b><span>Club funds, 5 budgets, monthly wages, ledger, PR rating, ERS points, starting lineup, map training, map pool, and career settings/safety resets.</span></div>
           <div class="menuItem"><b>Training Plan</b><span>Edit training focus for your entire squad across Coach, Psychologist, and Physiotherapist in one matrix.</span></div>
           <div class="menuItem"><b>Bulk Team Edit</b><span>Update stats, mood, status, reputation title, contracts, wages, potential, or clear flags for your whole team at once.</span></div>
           <div class="menuItem"><b>Transfer List</b><span>Adjust transfer &amp; loan prices, bulk-scale visible prices, or add and remove players on the transfer list.</span></div>
@@ -1342,6 +1247,20 @@
           <li><b>Conflictiveness stat:</b> In Esports Manager 2026, a <b>high</b> Conflictiveness number is good (at 10+, the player keeps troubles to themselves). Never lower it to "improve" a player.</li>
           <li><b>Steam achievements are not supported.</b> Steam only unlocks an achievement when the game itself counts it, so editing a save cannot unlock one.</li>
         </ul>
+      </div>
+    </div>
+
+    <!-- TOOLS -->
+    <div id="toolsView" hidden>
+      <div class="toolsGrid">
+        <button type="button" class="toolCard" id="goBulk"><span class="topicIcon" data-topic="squad"></span><span><b>Whole squad</b><span class="sub">Change stats, mood, wages or contracts for everyone at once.</span></span></button>
+        <button type="button" class="toolCard" id="goTraining"><span class="topicIcon" data-topic="training"></span><span><b>Training plan</b><span class="sub">Pick the training focus for every player.</span></span></button>
+        <button type="button" class="toolCard" id="goCreate"><span class="topicIcon" data-topic="newplayer"></span><span><b>New player</b><span class="sub">Create a new player and sign them to your team.</span></span></button>
+        <button type="button" class="toolCard" id="goStaff"><span class="topicIcon" data-topic="newstaff"></span><span><b>New staff</b><span class="sub">Hire a new coach, physio, scout or other staff member.</span></span></button>
+        <button type="button" class="toolCard" id="goBackups"><span class="topicIcon" data-topic="backups"></span><span><b>Backups</b><span class="sub">See every automatic backup and restore one with a click.</span></span></button>
+        <button type="button" class="toolCard" id="goFolder"><span class="topicIcon" data-topic="settings"></span><span><b>Settings</b><span class="sub">Where your saves are, and automatic updates.</span></span></button>
+        <button type="button" class="toolCard" id="goGuide"><span class="topicIcon" data-topic="guide"></span><span><b>Guide</b><span class="sub">How the editor works, safety rules and known limits.</span></span></button>
+        <button type="button" class="toolCard" id="goWhatsNew"><span class="topicIcon" data-topic="whatsnew"></span><span><b>What's new</b><span class="sub">Changes in each version.</span></span></button>
       </div>
     </div>
 
@@ -1388,8 +1307,21 @@ lifeline("ping");
 setInterval(() => lifeline("ping"), 10000);
 addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lifeline("ping"); });
 addEventListener("pagehide", () => lifeline("bye"));
-const VIEWS = ["personView", "overviewView", "transfersView", "trainingView", "teamView", "createView", "staffView", "bulkView", "financesView", "incomeView", "gearView", "backupView", "folderView", "guideView", "whatsNewView"];
-const NAV = { goOverview: "overviewView", goTransfers: "transfersView", goFinances: "financesView", goTraining: "trainingView", goIncome: "incomeView", goGear: "gearView", goCreate: "createView", goStaff: "staffView", goBulk: "bulkView", goBackups: "backupView", goFolder: "folderView", goGuide: "guideView", goWhatsNew: "whatsNewView" };
+const VIEWS = ["personView", "overviewView", "transfersView", "trainingView", "teamView", "createView", "staffView", "bulkView", "financesView", "incomeView", "gearView", "backupView", "folderView", "guideView", "whatsNewView", "toolsView"];
+// Menu item -> the views that belong to it (the item lights up for each of them).
+const MENU = {
+  goStart: ["overviewView"], goSquad: ["personView"], goClub: ["financesView"], goMarket: ["transfersView", "teamView"],
+  goSponsors: ["incomeView"], goGear: ["gearView"],
+  goTools: ["toolsView", "bulkView", "trainingView", "createView", "staffView", "backupView", "folderView", "guideView", "whatsNewView"],
+};
+const MENU_TOPIC = { goStart: "start", goSquad: "squad", goClub: "club", goMarket: "market", goSponsors: "sponsors", goGear: "gear", goTools: "tools" };
+// One icon per topic, used in the menu, page titles and cards.
+const TOPIC_ICONS = {
+  start: "🏠", squad: "👥", club: "💰", market: "🔄", sponsors: "🤝", gear: "🎧", tools: "🧰",
+  stats: "📈", contract: "📋", profile: "🪪", training: "🏋️", maps: "🗺️", trophies: "🏆", reputation: "⭐",
+  backups: "💾", settings: "⚙️", guide: "📖", whatsnew: "✨", safety: "⚠️", newplayer: "➕", newstaff: "🧑‍💼",
+};
+const icon = topic => el("span", { className: "topicIcon", ariaHidden: "true" }, TOPIC_ICONS[topic] || "");
 const ROLES = { 1: "Coach", 2: "Physiotherapist", 4: "Scout", 8: "Psychologist", 16: "Analyst", 32: "PR Manager", 64: "CFO", 128: "Lawyer", 256: "Event Manager" };
 const MOODS = "Crushed Burnout Irritated Depressed Nervous Focused Calm Happy Motivated Charged".split(" ");
 const STATUSES = "Injured Sick Vacation OnEvent Active".split(" ");
@@ -1397,23 +1329,27 @@ const TITLES = "NoName Novice Competitor Prodigy Decent Sensation WorldStar Supe
 const MAP_NAMES = ["Dust II", "Inferno", "Mirage", "Nuke", "Overpass", "Ancient", "Train", "Anubis", "Cache"];
 let stamp = "", view = "personView", current = null, currentTeamTag = "", edits, defaultEnd = "", takenRoles = [];
 
-function applyTheme(name) {
-  const valid = ["cyan", "pink", "emerald", "light"].includes(name) ? name : "cyan";
-  document.documentElement.dataset.theme = valid;
-  try { localStorage.setItem("em26_theme", valid); } catch {}
-  for (const b of document.querySelectorAll("[data-set-theme]"))
-    b.classList.toggle("on", b.dataset.setTheme === valid);
-}
-for (const b of document.querySelectorAll("[data-set-theme]"))
-  b.onclick = () => applyTheme(b.dataset.setTheme);
-try { applyTheme(localStorage.getItem("em26_theme") || "cyan"); } catch { applyTheme("cyan"); }
-
 function el(tag, props, ...children) {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
   return node;
 }
-function status(text, kind = "") { $("status").textContent = text; $("status").className = kind; }
+function status(text, kind = "") {
+  $("status").textContent = text;
+  $("status").className = kind;
+  if (text && (kind === "error" || kind === "ok")) toast(text, { kind });
+}
+// Small message bottom right. undo: async function shown as an "Undo" button.
+function toast(message, { kind = "ok", undo = null, ms = 8000 } = {}) {
+  const box = el("div", { className: "toast " + kind, role: kind === "error" ? "alert" : "status" }, el("span", {}, message));
+  const close = () => box.remove();
+  if (undo) box.append(el("button", { type: "button", onclick: async () => { close(); try { await undo(); } catch (e) { toast(e.message, { kind: "error" }); } } }, "Undo"));
+  box.append(el("button", { type: "button", className: "ghost", ariaLabel: "Close", onclick: close }, "✕"));
+  $("toasts").append(box);
+  while ($("toasts").children.length > 4) $("toasts").firstChild.remove();
+  setTimeout(close, kind === "error" ? Math.max(ms, 12000) : ms);
+  return box;
+}
 let inflight = 0;
 function setLoading(on) {
   inflight = Math.max(0, inflight + (on ? 1 : -1));
@@ -1505,7 +1441,11 @@ function show(name) {
 function mark() {
   for (const b of $("lists").querySelectorAll("button"))
     b.classList.toggle("on", view === "personView" && !!current && b.dataset.ref === current.ref);
-  for (const [id, name] of Object.entries(NAV)) $(id).classList.toggle("on", view === name);
+  const item = Object.keys(MENU).find(id => MENU[id].includes(view));
+  for (const id of Object.keys(MENU)) $(id).classList.toggle("on", id === item);
+  const pageIcon = $("pageIcon");
+  pageIcon.hidden = !item || view === "personView" || view === "teamView";
+  pageIcon.textContent = item ? TOPIC_ICONS[MENU_TOPIC[item]] : "";
 }
 
 async function loadPeople() {
@@ -1834,7 +1774,7 @@ async function openFinances() {
   const data = await api("finances");
   clearEdits();
   show("financesView");
-  $("title").textContent = "Club & Finances";
+  $("title").textContent = "Club & Money";
   $("subtitle").textContent = data.team + (data.rank ? ` · VRS/ERS #${data.rank}` : "");
   const values = Object.fromEntries(data.budgets.map(b => [b.key, b.value]));
   const sum = () => Object.values(values).reduce((a, b) => a + b, 0);
@@ -2689,6 +2629,18 @@ async function create() {
   status("Player created and signed to your team.", "ok");
 }
 
+function openTools() {
+  clearEdits();
+  show("toolsView");
+  $("title").textContent = "Tools";
+  $("subtitle").textContent = "Bulk edits, backups, settings and help";
+}
+async function openSquad() {
+  if (view === "personView" && current) return;
+  const ref = current?.ref || (await loadPeople()).find(p => p.me)?.ref;
+  if (ref) await pick(ref);
+}
+
 async function openSlot() {
   current = null;
   ovData = null;
@@ -2716,9 +2668,13 @@ let timer;
 $("search").oninput = () => { clearTimeout(timer); timer = setTimeout(guard(loadPeople), 300); };
 $("scope").onchange = guard(loadPeople);
 $("slot").onchange = guard(openSlot);
-$("goOverview").onclick = guard(openOverview);
-$("goTransfers").onclick = guard(openTransfers);
-$("goFinances").onclick = guard(openFinances);
+for (const tile of document.querySelectorAll("[data-topic]")) tile.textContent = TOPIC_ICONS[tile.dataset.topic] || "";
+$("goStart").onclick = guard(openOverview);
+$("goSquad").onclick = guard(openSquad);
+$("goClub").onclick = guard(openFinances);
+$("goMarket").onclick = guard(openTransfers);
+$("goSponsors").onclick = guard(openIncome);
+$("goTools").onclick = () => mayLeave() && openTools();
 $("goTraining").onclick = guard(openTraining);
 $("teamBack").onclick = guard(openOverview);
 $("goCreate").onclick = openCreate;
@@ -2731,7 +2687,6 @@ $("replayTourBtn").onclick = () => openTour(0);
 $("guideToWhatsNew").onclick = guard(openWhatsNew);
 $("guideToBackups").onclick = guard(openBackups);
 $("goStaff").onclick = openStaff;
-$("goIncome").onclick = guard(openIncome);
 $("goGear").onclick = guard(openGear);
 $("goBulk").onclick = openBulk;
 $("copyAllStats").onclick = copyAllStats;
@@ -2962,7 +2917,7 @@ const TOUR_STEPS = [
     points: [
       "Always close Esports Manager 2026 completely before saving — the editor automatically checks and prevents unsafe writes.",
       "Every save creates a full automatic backup first, and your original save before your first edit is kept permanently.",
-      "You can switch between 4 color themes anytime using the swatches in the top-right corner.",
+      "Use the menu on the left: Start, Squad, Club & Money, Market, Sponsors, Gear and Tools.",
     ],
   },
   {
@@ -2971,7 +2926,7 @@ const TOUR_STEPS = [
     points: [
       "Use the Quick Person Picker in the sidebar to jump straight to your squad, free agents, or search by name.",
       "Open Overview to filter and sort all 6,182 players, 534 teams (you can edit any team!), and 4,909 staff.",
-      "Open Club & Finances for budgets, wages, PR rating, ERS points, starting lineup, map training, map pool, and career settings.",
+      "Open Club & Money for budgets, wages, PR rating, ERS points, starting lineup, map training, map pool, and career settings.",
     ],
   },
   {
@@ -3032,5 +2987,6 @@ loadVersion();
 checkUpdates().catch(() => {});
 try { if (localStorage.getItem("em26_tour_done") !== "1") openTour(0); } catch {}
 </script>
+<div id="toasts" aria-live="polite"></div>
 </body>
 </html>

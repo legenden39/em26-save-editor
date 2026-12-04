@@ -4,6 +4,11 @@ All notable changes to the EM26 Save Editor. The newest version is at the top.
 
 ## Unreleased
 
+### Changed
+- New short menu with icons: Start, Squad, Club & Money, Market, Sponsors, Gear and Tools. Bulk edits, training plan, new player/staff, backups, settings, guide and what's new live on the Tools page.
+- One colour style that matches the JuiceZm logo (the theme switcher is gone).
+- Messages now also pop up in the bottom-right corner.
+
 ### Added
 - **What's New** page displaying the formatted changelog, accessible from the sidebar and by clicking the version badge at the bottom of the menu.
 - **Guide** page covering safety rules, automatic backups and restore, save folder locations, menu overview, Experimental badges, and known limitations.

@@ -1,0 +1,43 @@
+# UI contract for editor.html: structure the redesign relies on. Run: python test21.py <repo folder>
+import os, re, sys
+sys.stdout.reconfigure(encoding="utf-8")
+
+html = open(os.path.join(sys.argv[1], "editor.html"), encoding="utf-8").read()
+
+# Menu: exactly these 7 items, in this order, and nothing else uses the nav class
+nav = re.findall(r'<button class="nav[^"]*" id="(\w+)"', html)
+assert nav == ["goStart", "goSquad", "goClub", "goMarket", "goSponsors", "goGear", "goTools"], nav
+
+# Every view in VIEWS exists, and every menu entry points at known views
+views = re.findall(r'"(\w+View)"', re.search(r"const VIEWS = \[(.*?)\];", html, re.S).group(1))
+for v in views:
+    assert f'id="{v}"' in html, v
+menu = re.search(r"const MENU = \{(.*?)\};", html, re.S).group(1)
+for v in re.findall(r'"(\w+View)"', menu):
+    assert v in views, v
+
+# Look: cyan/lime colours, one theme only, logo and credit
+for colour in ("#080b10", "#0e131b", "#121822", "#00d4ff", "#a3e635"):
+    assert colour in html.lower(), colour
+assert "data-theme" not in html and "color theme" not in html.lower() and "data-set-theme" not in html
+assert "JuiceZm" in html and "https://www.nexusmods.com/profile/JuiceZm" in html
+assert 'rel="icon" type="image/svg+xml" href="data:image/svg+xml' in html
+
+# Nothing loaded from outside (the server serves only this file)
+assert not re.search(r'<(script|link|img)[^>]+(src|href)="(https?:)?//', html)
+
+# Icons, toasts and the Tools page
+assert "const TOPIC_ICONS" in html and "function toast(" in html and 'id="toasts"' in html
+assert 'id="toolsView"' in html
+for tool in ("goBulk", "goBackups", "goFolder", "goGuide", "goWhatsNew"):
+    assert re.search(rf'class="toolCard" id="{tool}"', html), tool
+
+# Things that must survive the redesign
+for keep in ('id="newsBanner"', 'id="updateBanner"', 'id="folderView"', 'id="backupView"', 'id="save"',
+             'id="dirtyBadge"', 'lifeline("ping")', 'lifeline("bye")'):
+    assert keep in html, keep
+
+# Achievements are gone
+assert "achievementsview" not in html.lower() and "goachievements" not in html.lower()
+
+print("ALL UI CONTRACT TESTS PASSED")
