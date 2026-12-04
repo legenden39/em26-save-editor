@@ -228,14 +228,93 @@ class Save:
 
 
 # ---------------------------------------------------------------- læse og skrive
+SETTINGS_FILE = os.path.join(HERE, "settings.json")
+
+
+def read_settings():
+    try:
+        with open(SETTINGS_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write_settings(data):
+    with open(SETTINGS_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+
+
+def count_slots(folder):
+    try:
+        return sum(os.path.isfile(os.path.join(folder, d, "SlotData.mpack")) and
+                   os.path.isfile(os.path.join(folder, d, "SlotMeta.mpack")) for d in os.listdir(folder))
+    except OSError:
+        return 0
+
+
+def normalize_save_dir(path):
+    """Turn a pasted path into the game's Save folder. Accepts the Save folder itself, one save slot inside it,
+    or a parent (EsportsManager, NeuronaGames, LocalLow). Returns None when no saves are found there."""
+    path = os.path.expandvars(os.path.expanduser(str(path).strip().strip('"').strip("'")))
+    if not path:
+        return None
+    path = os.path.abspath(path)
+    if os.path.isfile(path):  # someone picked SlotData.mpack itself
+        path = os.path.dirname(path)
+    for candidate in (path, os.path.dirname(path), os.path.join(path, "Save"),
+                      os.path.join(path, "EsportsManager", "Save"),
+                      os.path.join(path, "NeuronaGames", "EsportsManager", "Save")):
+        if count_slots(candidate):
+            return candidate
+    return None
+
+
+def initial_save_dir():
+    """The folder the user chose earlier, if it still has saves; otherwise the automatic one."""
+    chosen = read_settings().get("saveDir")
+    if chosen and count_slots(chosen):
+        return chosen
+    return SAVE_ROOT
+
+
 class Store:
-    def __init__(self, root_dir):
+    def __init__(self, root_dir, real=False):
         self.root_dir = root_dir
+        self.real = real  # the player's own saves (not a test copy): check the game and keep backups next to the editor
+        # "Find automatically" target. A test copy never switches over to the player's real saves.
+        self.auto_dir = SAVE_ROOT if real else root_dir
         self.lock = threading.RLock()
         self.current = None
 
+    def save_dir_info(self):
+        return {"path": self.root_dir, "slots": count_slots(self.root_dir), "auto": self.auto_dir,
+                "custom": os.path.normcase(self.root_dir) != os.path.normcase(self.auto_dir)}
+
+    def set_save_dir(self, path):
+        """Switch to another save folder ("" = automatic). Remembered for the next start (real mode only)."""
+        with self.lock:
+            if str(path or "").strip():
+                folder = normalize_save_dir(path)
+                if not folder:
+                    raise UserError("No saved games were found in that folder. Pick the folder that contains your "
+                                    "save slots (it is usually called Save).")
+            else:
+                folder = self.auto_dir
+            self.root_dir, self.current = folder, None
+            if self.real:
+                settings = read_settings()
+                if os.path.normcase(folder) == os.path.normcase(self.auto_dir):
+                    settings.pop("saveDir", None)
+                else:
+                    settings["saveDir"] = folder
+                write_settings(settings)
+            return self.save_dir_info()
+
     def slots(self):
         found = []
+        if not os.path.isdir(self.root_dir):
+            return found
         for d in os.listdir(self.root_dir):
             data = os.path.join(self.root_dir, d, "SlotData.mpack")
             meta = os.path.join(self.root_dir, d, "SlotMeta.mpack")
@@ -280,7 +359,7 @@ class Store:
             return backup
 
     def is_real(self):
-        return os.path.normcase(self.root_dir) == os.path.normcase(SAVE_ROOT)
+        return self.real
 
     def check_game(self):
         if self.is_real() and game_running():
@@ -2306,6 +2385,10 @@ def make_server(store, port=0):
             try:
                 if url.path == "/api/slots":
                     return self.reply(200, store.slots())
+                if url.path == "/api/saveDir":
+                    if body is not None:
+                        return self.reply(200, store.set_save_dir(body.get("path", "")))
+                    return self.reply(200, store.save_dir_info())
                 save = store.load(q.get("slot", ""))
                 with store.lock:
                     if url.path == "/api/people":
@@ -2451,7 +2534,8 @@ if __name__ == "__main__":
         sys.exit(0)
     # Testkopier får en tilfældig port, så de aldrig forveksles med den rigtige editor.
     try:
-        server = make_server(Store(test_root or SAVE_ROOT), 0 if test_root else PORT)
+        store = Store(test_root) if test_root else Store(initial_save_dir(), real=True)
+        server = make_server(store, 0 if test_root else PORT)
     except OSError:
         sys.exit("Editoren kører allerede (port 8765 er optaget). Luk den gamle med Ctrl+C først.")
     address = f"http://127.0.0.1:{server.server_port}/#{TOKEN}"

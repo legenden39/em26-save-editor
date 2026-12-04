@@ -617,6 +617,7 @@
       <button class="nav" id="goStaff"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5"/></svg>Ny staff</button>
       <button class="nav" id="goAchievements"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>Achievements</button>
       <button class="nav" id="goBackups"><svg viewBox="0 0 24 24"><path d="M4 7a8 8 0 1 1-1 7"/><path d="M4 3v4h4M12 8v5l3 2"/></svg>Backups</button>
+      <button class="nav" id="goFolder"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Save folder</button>
     </div>
 
     <div class="rosterBox">
@@ -1106,6 +1107,28 @@
       <p class="hint">Hver gang editoren gemmer, tager den automatisk en backup først. Når du gendanner, tages der også backup af den nuværende fil først.</p>
       <div class="panel" id="backupList"></div>
     </div>
+
+    <!-- SAVE FOLDER -->
+    <div id="folderView" hidden>
+      <div class="panel">
+        <p id="folderState" style="margin-top:0"></p>
+        <label for="folderPath">Folder with your saved games</label>
+        <input id="folderPath" type="text" spellcheck="false" placeholder="C:\Users\you\AppData\LocalLow\NeuronaGames\EsportsManager\Save">
+        <div class="row" style="margin-top:10px">
+          <button id="folderUse" type="button" class="primary">Use this folder</button>
+          <button id="folderAuto" type="button">Find automatically</button>
+        </div>
+      </div>
+      <div class="panel">
+        <p class="hint" style="margin:0">
+          The editor normally finds your saves by itself. If it does not, paste the path to the game's <b>Save</b> folder
+          (a folder inside it, or a folder above it, also works). Where to look:<br>
+          <b>Windows:</b> <code>%USERPROFILE%\AppData\LocalLow\NeuronaGames\EsportsManager\Save</code> – paste it into the
+          address bar of File Explorer to open it.<br>
+          <b>Linux / Steam Deck:</b> <code>~/.local/share/Steam/steamapps/compatdata/&lt;number&gt;/pfx/drive_c/users/steamuser/AppData/LocalLow/NeuronaGames/EsportsManager/Save</code>
+        </p>
+      </div>
+    </div>
   </main>
 </div>
 
@@ -1126,8 +1149,8 @@ lifeline("ping");
 setInterval(() => lifeline("ping"), 10000);
 addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lifeline("ping"); });
 addEventListener("pagehide", () => lifeline("bye"));
-const VIEWS = ["personView", "overviewView", "transfersView", "trainingView", "teamView", "achievementsView", "createView", "staffView", "bulkView", "financesView", "incomeView", "gearView", "backupView"];
-const NAV = { goOverview: "overviewView", goTransfers: "transfersView", goFinances: "financesView", goTraining: "trainingView", goIncome: "incomeView", goAchievements: "achievementsView", goGear: "gearView", goCreate: "createView", goStaff: "staffView", goBulk: "bulkView", goBackups: "backupView" };
+const VIEWS = ["personView", "overviewView", "transfersView", "trainingView", "teamView", "achievementsView", "createView", "staffView", "bulkView", "financesView", "incomeView", "gearView", "backupView", "folderView"];
+const NAV = { goOverview: "overviewView", goTransfers: "transfersView", goFinances: "financesView", goTraining: "trainingView", goIncome: "incomeView", goAchievements: "achievementsView", goGear: "gearView", goCreate: "createView", goStaff: "staffView", goBulk: "bulkView", goBackups: "backupView", goFolder: "folderView" };
 const ROLES = { 1: "Coach", 2: "Physiotherapist", 4: "Scout", 8: "Psychologist", 16: "Analyst", 32: "PR Manager", 64: "CFO", 128: "Lawyer", 256: "Event Manager" };
 const MOODS = "Crushed Burnout Irritated Depressed Nervous Focused Calm Happy Motivated Charged".split(" ");
 const STATUSES = "Injured Sick Vacation OnEvent Active".split(" ");
@@ -2463,6 +2486,7 @@ $("goTraining").onclick = guard(openTraining);
 $("teamBack").onclick = guard(openOverview);
 $("goCreate").onclick = openCreate;
 $("goBackups").onclick = guard(openBackups);
+$("goFolder").onclick = guard(() => mayLeave() && openFolder());
 $("goStaff").onclick = openStaff;
 $("goIncome").onclick = guard(openIncome);
 $("goAchievements").onclick = guard(openAchievements);
@@ -2515,13 +2539,40 @@ document.addEventListener("keydown", e => {
   }
 });
 
-clearEdits();
-guard(async () => {
+async function openFolder() {
+  const info = await api("saveDir");
+  clearEdits();
+  show("folderView");
+  $("title").textContent = "Save folder";
+  $("subtitle").textContent = info.custom ? "Chosen by you" : "Found automatically";
+  $("folderPath").value = info.path;
+  $("folderState").textContent = info.slots
+    ? `Using ${info.slots} saved game${info.slots === 1 ? "" : "s"} from this folder.`
+    : "No saved games were found. Start the game and save once, or paste the folder below.";
+  $("folderState").className = info.slots ? "" : "error";
+  status("");
+}
+
+// Load the save list; without any saves, show the folder page instead of an error.
+async function loadSlots() {
   const slots = await api("slots");
   $("slot").replaceChildren(...slots.map(s => el("option", { value: s.id }, `${s.team} – ${s.nick}`)));
-  if (!slots.length) throw new Error("Fandt ingen gemte spil.");
-  await openSlot();
-})();
+  if (slots.length) await openSlot();
+  else await openFolder();
+}
+
+async function chooseFolder(path) {
+  status("Looking for saved games…");
+  const info = await api("saveDir", {}, { path });
+  await loadSlots();
+  status(`Found ${info.slots} saved game${info.slots === 1 ? "" : "s"}.`, "ok");
+}
+$("folderUse").onclick = guard(() => chooseFolder($("folderPath").value));
+$("folderAuto").onclick = guard(() => chooseFolder(""));
+$("folderPath").onkeydown = e => { if (e.key === "Enter") $("folderUse").click(); };
+
+clearEdits();
+guard(loadSlots)();
 </script>
 </body>
 </html>

@@ -13,3 +13,6 @@ docs/GEMINI_PROMPT.md
 AGENTS.md
 CLAUDE.md
 GEMINI.md
+
+# The save folder each player picked (local path)
+settings.json
