@@ -518,6 +518,26 @@
   .tag.bad { border-color: rgba(248, 113, 113, .45); color: var(--bad); background: var(--bad-soft); }
   .tag.ok { border-color: rgba(34, 197, 94, .45); color: var(--ok); background: var(--ok-soft); }
   .tag.info { border-color: var(--accent-ring); color: var(--accent-text); background: var(--accent-soft); }
+  .tierBadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+    background: rgba(148, 163, 184, .10);
+    margin-right: 4px;
+  }
+  .tierBadge.t-S { color: #fbbf24; border-color: rgba(251, 191, 36, .55); background: rgba(251, 191, 36, .16); }
+  .tierBadge.t-A { color: var(--accent2); border-color: rgba(163, 230, 53, .50); background: rgba(163, 230, 53, .14); }
+  .tierBadge.t-B { color: var(--accent-text); border-color: var(--accent-ring); background: var(--accent-soft); }
+  .tierBadge.t-C { color: #93c5fd; border-color: rgba(147, 197, 253, .42); background: rgba(147, 197, 253, .12); }
+  .tierBadge.t-D { color: var(--muted); border-color: var(--line-strong); background: rgba(148, 163, 184, .10); }
 
   .ratPill {
     display: inline-block;
@@ -975,16 +995,16 @@
 
       <div id="incShop" hidden>
         <div class="panel">
-          <h3 class="cardHead"><span class="topicIcon" data-topic="sponsors"></span>Sponsors you can sign<span class="sub cardHeadNote">Tier 4 pays the most</span></h3>
+          <h3 class="cardHead"><span class="topicIcon" data-topic="sponsors"></span>Sponsors you can sign<span class="sub cardHeadNote">S-Tier pays the most</span></h3>
           <div class="row">
             <input id="spSearch" placeholder="Search sponsor or type…" aria-label="Search sponsors" style="flex:1; min-width:180px">
             <select id="spTier" aria-label="Tier">
               <option value="all">All tiers</option>
-              <option value="4" selected>Tier 4 (highest)</option>
-              <option value="3">Tier 3</option>
-              <option value="2">Tier 2</option>
-              <option value="1">Tier 1</option>
-              <option value="0">Tier 0</option>
+              <option value="4" selected>S-Tier (highest)</option>
+              <option value="3">A-Tier</option>
+              <option value="2">B-Tier</option>
+              <option value="1">C-Tier</option>
+              <option value="0">D-Tier</option>
             </select>
             <span class="sub" id="spCount" style="margin:0 0 0 auto"></span>
           </div>
@@ -2155,6 +2175,16 @@ async function openFinances() {
   status("");
 }
 
+const TIER_LABELS = ["D", "C", "B", "A", "S"];
+function tierLetter(tier, label) {
+  if (label && /^[SABCD]$/.test(label)) return label;
+  return TIER_LABELS[tier] || String(tier ?? "?");
+}
+function tierBadge(tier, label) {
+  const ch = tierLetter(tier, label);
+  return el("span", { className: `tierBadge t-${ch}`, title: `${ch}-Tier` }, ch);
+}
+
 async function openIncome() {
   if (!mayLeave()) return;
   const data = await api("income");
@@ -2166,7 +2196,7 @@ async function openIncome() {
     el("div", { className: "groupHead" },
       el("div", { style: "flex:1; display:flex; align-items:center; gap:8px; flex-wrap:wrap" },
         el("b", { style: "font-size:15px" }, s.name),
-        el("span", { className: "tag info" }, `Tier ${s.tier}`),
+        tierBadge(s.tier, s.tierLabel),
         s.type ? el("span", { className: "tag" }, s.type) : ""),
       el("button", { type: "button", className: "small danger", onclick: guard(async () => {
         if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
@@ -2238,7 +2268,7 @@ async function openIncome() {
         }) }, s.typeTaken ? "Type taken" : "Sign");
       return el("tr", {},
         el("td", {}, el("b", {}, s.name)),
-        el("td", {}, el("span", { className: "tag info" }, `Tier ${s.tier}`)),
+        el("td", {}, tierBadge(s.tier, s.tierLabel)),
         el("td", {}, s.type || "–"),
         el("td", {}, s.goals),
         el("td", {}, "$" + s.moneyTotal.toLocaleString("en-US")),

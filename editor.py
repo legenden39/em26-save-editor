@@ -61,6 +61,7 @@ VETO_MAPS = [("", "(none)"), ("dust", "Dust II"), ("inferno", "Inferno"), ("mira
 VETO_MAP_KEYS = {k for k, _ in VETO_MAPS}
 SPONSOR_TYPES = ("Hardware Peripherals Infrastructure Apparel Consumables Lifestyle Finance Betting Culture "
                  "Onboarding Automotive Hygiene Logistics Media Travel").split()
+TIER_LABELS = ("D", "C", "B", "A", "S")  # game enum Tier: 0=D .. 4=S
 FINANCE_TYPES = ("Wages Transfer Rent Tickets Hotel Shop Contract Tournament Sponsor Participation "
                  "AnnualBonus Loan Lawsuit Stickers Academy").split()
 T_TAG, T_NAME, T_LINEUP, T_SQUAD, T_STAFF = 0, 2, 14, 15, 16  # team fields
@@ -1302,7 +1303,8 @@ def sponsor_rewards(save):
                 goals.append(info)
         kind = s[6].value if s[6].kind == "int" else -1
         tier = s[5].value if len(s) > 5 and s[5].kind == "int" else 0
-        shown.append({"id": sid, "name": s[1].value, "tier": tier, "typeId": kind,
+        tlabel = TIER_LABELS[tier] if 0 <= tier < len(TIER_LABELS) else str(tier)
+        shown.append({"id": sid, "name": s[1].value, "tier": tier, "tierLabel": tlabel, "typeId": kind,
                       "type": SPONSOR_TYPES[kind] if 0 <= kind < len(SPONSOR_TYPES) else "",
                       "goals": goals})
     return money, items, progress, shown
@@ -1340,7 +1342,8 @@ def sponsor_catalog(save):
                         money_total += rv.value
                     elif rk == 1:
                         items_count += 1
-        rows.append({"id": sid, "name": v[1].value, "tier": tier, "typeId": kind,
+        tlabel = TIER_LABELS[tier] if 0 <= tier < len(TIER_LABELS) else str(tier)
+        rows.append({"id": sid, "name": v[1].value, "tier": tier, "tierLabel": tlabel, "typeId": kind,
                      "type": SPONSOR_TYPES[kind] if 0 <= kind < len(SPONSOR_TYPES) else "",
                      "typeTaken": kind in my_types, "goals": goals_count,
                      "moneyTotal": money_total, "itemsCount": items_count})
