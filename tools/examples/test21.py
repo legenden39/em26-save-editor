@@ -49,6 +49,15 @@ start = start[:start.index("<!--")]
 assert "expBadge" not in start  # core actions carry no Experimental badge
 assert "const help = " in html and "helpTip" in html
 
+# Squad page: grouped list on the left, the person on the right, swap picker for the lineup
+for i in ("squadView", "squadList", "squadSearch", "squadWorld", "squadRows", "squadDetail", "squadActions",
+          "squadNewPlayer", "squadNewStaff", "swapPicker"):
+    assert f'id="{i}"' in html, i
+assert 'data-tab="players"' in html and 'data-tab="training"' in html
+assert 'id="lists"' not in html and 'class="rosterBox"' not in html and "personView" not in html
+assert "function squadGroups(" in html and "function openSwap(" in html
+assert re.search(r'goSquad: \["squadView"', html)
+
 # Only the role's own stats can be added: no free "Add stat" list
 assert 'id="addSelect"' not in html and 'id="addButton"' not in html
 

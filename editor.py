@@ -955,8 +955,26 @@ def api_people(save, q, scope):
         rows = sorted(rows, key=lambda p: -p["rating"])
     else:
         rows = sorted(rows, key=lambda p: (p["nick"].lower() != q, p["staff"], not p["me"], p["nick"].lower()))
-    keys = ("ref", "nick", "team", "staff", "free", "me", "role")
-    return [{k: p[k] for k in keys} for p in rows[:80]]
+    keys = ("ref", "id", "nick", "team", "staff", "free", "me", "role")
+    starters = {x.value for x in save.team()[T_LINEUP].value if x.kind == "str"}
+    return [{**{k: p[k] for k in keys}, **person_summary(save, p),
+             "starter": p["team"] == save.tag and not p["staff"] and p["id"] in starters} for p in rows[:80]]
+
+
+def person_summary(save, p):
+    """Role and average stat (0-20) for the squad list."""
+    out = {"overall": 0}
+    try:
+        f = save.doc.record(p["s"], p["i"]).value
+        if not p["staff"] and f[P_ROLE].kind == "int":
+            out["role"] = CHOICES["role"][2].get(f[P_ROLE].value, "")
+        _, stats = stat_map(save, p)
+        values = [v.value[0].value[-1].value for _, v in stats.values()]
+        if values:
+            out["overall"] = round(sum(values) / len(values), 1)
+    except Exception:
+        pass
+    return out
 
 
 def api_save(store, save, body):

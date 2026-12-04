@@ -193,15 +193,6 @@
   aside button.nav svg { width: 15px; height: 15px; flex-shrink: 0; opacity: .9; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   aside button.nav small { margin-left: auto; color: var(--muted); font-weight: 500; font-size: 11px; }
 
-  .rosterBox {
-    border-top: 1px solid var(--line);
-    padding-top: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .rosterBox select, .rosterBox input { width: 100%; padding: 6px 9px; font-size: 12.5px; background: var(--panel); }
-  #lists h2 { font-size: 10px; letter-spacing: .11em; color: var(--muted); margin: 10px 10px 3px; text-transform: uppercase; font-weight: 800; }
 
   .asideFoot {
     position: sticky;
@@ -647,6 +638,34 @@
     background: var(--panel2); border: 1px solid var(--line-strong); box-shadow: var(--shadow);
     color: var(--text); font-size: 12.5px; font-weight: 500; line-height: 1.45; white-space: normal; text-align: left;
   }
+  /* Squad page */
+  .squadTabs { margin-bottom: 14px; }
+  .squadLayout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .squadList { position: sticky; top: 74px; max-height: calc(100vh - 150px); overflow-y: auto; margin: 0; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .squadList input[type=search], .squadList select { width: 100%; }
+  .squadWorldLabel { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); margin: 0; text-transform: none; letter-spacing: 0; font-weight: 500; }
+  .squadGroup { display: flex; justify-content: space-between; width: 100%; margin: 8px 0 2px; padding: 2px 4px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 800; background: none; border: 0; }
+  button.squadGroup:hover { color: var(--accent-text); }
+  .squadRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 6px 8px; text-align: left; background: transparent; border: 0; border-left: 2px solid transparent; border-radius: 5px; color: var(--text); font-weight: 600; font-size: 13px; }
+  .squadRow:hover { background: var(--accent-soft); }
+  .squadRow.on { background: var(--accent-soft); border-left-color: var(--accent); color: var(--accent-text); }
+  .squadName { display: flex; flex-direction: column; min-width: 0; }
+  .squadName small { color: var(--muted); font-weight: 500; font-size: 11px; }
+  .rating { min-width: 26px; padding: 2px 6px; border-radius: 5px; text-align: center; font-size: 12px; font-weight: 800; color: var(--accent-text); background: var(--panel2); border: 1px solid var(--line); }
+  .squadEmpty { margin: 2px 8px 6px; font-size: 12px; color: var(--muted); }
+  .squadNew { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .squadActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .squadActions:empty { display: none; }
+  .pill { padding: 3px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .pill.on { background: var(--accent-soft); border-color: var(--accent-ring); color: var(--accent-text); }
+  .modalBack { position: fixed; inset: 0; background: rgba(4, 7, 12, .66); display: grid; place-items: center; z-index: 70; }
+  .modalBack[hidden] { display: none; }
+  .modalBox { width: min(440px, calc(100vw - 32px)); background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; padding: 18px; box-shadow: var(--shadow); }
+  .modalBox h3 { margin: 0 0 4px; }
+  .swapList { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 4px; }
+  .swapOption { display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 12px; }
+  .swapOption small { color: var(--muted); flex: 1; }
+  @media (max-width: 1000px) { .squadLayout { grid-template-columns: 1fr; } .squadList { position: static; max-height: 320px; } }
 </style>
 </head>
 <body>
@@ -689,18 +708,6 @@
       <button class="nav" id="goGear"><span class="navIcon" data-topic="gear"></span>Gear</button>
       <button class="nav" id="goTools"><span class="navIcon" data-topic="tools"></span>Tools</button>
     </nav>
-
-    <div class="rosterBox">
-      <div class="navCat" style="margin-top:0">Quick Person Picker</div>
-      <select id="scope" aria-label="Show person group">
-        <option value="team">My Team</option>
-        <option value="free">Free Agents (highest first)</option>
-        <option value="freestaff">Free Staff</option>
-        <option value="all">All</option>
-      </select>
-      <input id="search" placeholder="Search by name…" aria-label="Search by name">
-      <div id="lists"></div>
-    </div>
 
     <div class="asideFoot">
       <button type="button" class="verBtn" id="versionBtn" title="View changelog (What's New)">v…</button>
@@ -762,71 +769,94 @@
     </div>
 
     <!-- PERSON -->
-    <div id="personView" hidden>
-      <div class="kpiGrid" id="personKpis"></div>
-      <div class="panel accent" id="signPanel" hidden>
-        <p class="hint" id="signText"></p>
-        <div class="row" id="signForm" style="margin-bottom:0">
-          <label for="signEnd" style="margin:0">Contract until</label>
-          <input id="signEnd" type="date">
-          <label for="signWage" style="margin:0">Monthly wage ($)</label>
-          <input id="signWage" type="number" min="0" step="100" value="3000" style="width:120px">
-          <button class="primary" id="signButton">Sign to my team</button>
-        </div>
+    <div id="squadView" hidden>
+      <div class="tabs squadTabs" id="squadTabs">
+        <button type="button" data-tab="players" class="on">Players</button>
+        <button type="button" data-tab="training">Training plan</button>
       </div>
-      <div class="tabs" id="tabs">
-        <button data-tab="stats" class="on">Attributes</button>
-        <button data-tab="contract">Contract &amp; Transfer</button>
-        <button data-tab="profile">Profile</button>
-        <button data-tab="training" id="trainingTab">Training<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
-      </div>
-      <div id="stats">
-        <div class="panel subtle">
-          <div class="row" style="margin:0">
-            <label for="allValue" style="margin:0">Set all stats to</label>
-            <input id="allValue" type="number" min="1" max="20" step="0.1" value="20" style="width:84px">
-            <button id="allApply" type="button">Apply</button>
-            <button id="copyAllStats" type="button" title="Experimental: stat copy/paste is not yet verified in game.">Copy all</button>
-            <button id="pasteAllStats" type="button" disabled title="Experimental: stat copy/paste is not yet verified in game.">Paste all</button>
-            <span style="flex:1"></span>
-            <span class="sub">Only the stats this role has in the game are shown. Stats marked "missing" can be filled in.</span>
+      <div class="squadLayout">
+        <div class="panel squadList" id="squadList">
+          <input id="squadSearch" type="search" placeholder="Search by name…" aria-label="Search by name">
+          <label class="squadWorldLabel"><input type="checkbox" id="squadWorld"> Search the whole game</label>
+          <select id="squadScope" aria-label="Who to search" hidden>
+            <option value="all">Everyone</option>
+            <option value="free">Free agents (best first)</option>
+            <option value="freestaff">Free staff (best first)</option>
+          </select>
+          <div id="squadRows"></div>
+          <div class="squadNew">
+            <button type="button" class="small" id="squadNewPlayer">+ New player</button>
+            <button type="button" class="small" id="squadNewStaff">+ New staff</button>
           </div>
         </div>
-        <div class="columns" id="statColumns"></div>
-      </div>
-      <div id="contract" hidden>
-        <div class="panel">
-          <h3 class="section" style="margin-top:0">Contract</h3>
-          <div class="grid" id="contractGrid"></div>
-        </div>
-        <div class="panel" id="flagsBox" hidden>
-          <h3 class="section" style="margin-top:0">Transfer Requests, Wage Demands &amp; Retirement<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Experimental</span></h3>
-          <div id="flagsList"></div>
-        </div>
-        <div class="panel" id="moveBox" hidden>
-          <h3 class="section" style="margin-top:0">Move to Another Team<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Experimental</span></h3>
-          <p class="hint">Move this person directly to any team in the game with a new contract.</p>
-          <div class="row" style="margin-bottom:0">
-            <input id="moveSearch" placeholder="Search for team…" aria-label="Search target team" style="width:170px">
-            <select id="moveTeam" aria-label="Select target team" style="min-width:210px"></select>
-            <input id="moveEnd" type="date" aria-label="Contract end">
-            <input id="moveWage" type="number" min="0" step="100" value="3000" style="width:120px" aria-label="Monthly wage ($)">
-            <button id="moveButton" type="button">Move to team</button>
+        <div id="squadDetail">
+          <div class="squadActions" id="squadActions"></div>
+          <div class="kpiGrid" id="personKpis"></div>
+          <div class="panel accent" id="signPanel" hidden>
+            <p class="hint" id="signText"></p>
+            <div class="row" id="signForm" style="margin-bottom:0">
+              <label for="signEnd" style="margin:0">Contract until</label>
+              <input id="signEnd" type="date">
+              <label for="signWage" style="margin:0">Monthly wage ($)</label>
+              <input id="signWage" type="number" min="0" step="100" value="3000" style="width:120px">
+              <button class="primary" id="signButton">Sign to my team</button>
+            </div>
+          </div>
+          <div class="tabs" id="tabs">
+            <button data-tab="stats" class="on">Attributes</button>
+            <button data-tab="contract">Contract &amp; Transfer</button>
+            <button data-tab="profile">Profile</button>
+            <button data-tab="training" id="trainingTab">Training<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
+          </div>
+          <div id="stats">
+            <div class="panel subtle">
+              <div class="row" style="margin:0">
+                <label for="allValue" style="margin:0">Set all stats to</label>
+                <input id="allValue" type="number" min="1" max="20" step="0.1" value="20" style="width:84px">
+                <button id="allApply" type="button">Apply</button>
+                <button id="copyAllStats" type="button" title="Experimental: stat copy/paste is not yet verified in game.">Copy all</button>
+                <button id="pasteAllStats" type="button" disabled title="Experimental: stat copy/paste is not yet verified in game.">Paste all</button>
+                <span style="flex:1"></span>
+                <span class="sub">Only the stats this role has in the game are shown. Stats marked "missing" can be filled in.</span>
+              </div>
+            </div>
+            <div class="columns" id="statColumns"></div>
+          </div>
+          <div id="contract" hidden>
+            <div class="panel">
+              <h3 class="section" style="margin-top:0">Contract</h3>
+              <div class="grid" id="contractGrid"></div>
+            </div>
+            <div class="panel" id="flagsBox" hidden>
+              <h3 class="section" style="margin-top:0">Transfer Requests, Wage Demands &amp; Retirement<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Experimental</span></h3>
+              <div id="flagsList"></div>
+            </div>
+            <div class="panel" id="moveBox" hidden>
+              <h3 class="section" style="margin-top:0">Move to Another Team<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Experimental</span></h3>
+              <p class="hint">Move this person directly to any team in the game with a new contract.</p>
+              <div class="row" style="margin-bottom:0">
+                <input id="moveSearch" placeholder="Search for team…" aria-label="Search target team" style="width:170px">
+                <select id="moveTeam" aria-label="Select target team" style="min-width:210px"></select>
+                <input id="moveEnd" type="date" aria-label="Contract end">
+                <input id="moveWage" type="number" min="0" step="100" value="3000" style="width:120px" aria-label="Monthly wage ($)">
+                <button id="moveButton" type="button">Move to team</button>
+              </div>
+            </div>
+            <div class="panel" id="releaseBox" hidden>
+              <h3 class="section" style="margin-top:0">Release<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Experimental</span></h3>
+              <p class="hint" id="releaseText"></p>
+              <button id="releaseButton" class="danger">Release to Free Agents</button>
+            </div>
+          </div>
+          <div id="profile" hidden>
+            <div class="panel grid" id="profileGrid"></div>
+            <p class="hint">A new nickname is automatically updated everywhere in the save file where this person is referenced.</p>
+          </div>
+          <div id="training" hidden>
+            <p class="hint">Which attributes this player trains with each trainer, matching the Training screen in game.</p>
+            <div class="columns" id="trainingGrid"></div>
           </div>
         </div>
-        <div class="panel" id="releaseBox" hidden>
-          <h3 class="section" style="margin-top:0">Release<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Experimental</span></h3>
-          <p class="hint" id="releaseText"></p>
-          <button id="releaseButton" class="danger">Release to Free Agents</button>
-        </div>
-      </div>
-      <div id="profile" hidden>
-        <div class="panel grid" id="profileGrid"></div>
-        <p class="hint">A new nickname is automatically updated everywhere in the save file where this person is referenced.</p>
-      </div>
-      <div id="training" hidden>
-        <p class="hint">Which attributes this player trains with each trainer, matching the Training screen in game.</p>
-        <div class="columns" id="trainingGrid"></div>
       </div>
     </div>
 
@@ -1048,6 +1078,10 @@
 
     <!-- TRAINING PLAN -->
     <div id="trainingView" hidden>
+      <div class="tabs squadTabs" id="trainTabs">
+        <button type="button" data-tab="players">Players</button>
+        <button type="button" data-tab="training" class="on">Training plan</button>
+      </div>
       <p class="hint">Team-wide training matrix for all players on your squad. Edit focus for multiple players at once, then click Save Changes.</p>
       <div class="panel">
         <div class="tableWrap">
@@ -1323,9 +1357,6 @@
     <div id="toolsView" hidden>
       <div class="toolsGrid">
         <button type="button" class="toolCard" id="goBulk"><span class="topicIcon" data-topic="squad"></span><span><b>Whole squad</b><span class="sub">Change stats, mood, wages or contracts for everyone at once.</span></span></button>
-        <button type="button" class="toolCard" id="goTraining"><span class="topicIcon" data-topic="training"></span><span><b>Training plan</b><span class="sub">Pick the training focus for every player.</span></span></button>
-        <button type="button" class="toolCard" id="goCreate"><span class="topicIcon" data-topic="newplayer"></span><span><b>New player</b><span class="sub">Create a new player and sign them to your team.</span></span></button>
-        <button type="button" class="toolCard" id="goStaff"><span class="topicIcon" data-topic="newstaff"></span><span><b>New staff</b><span class="sub">Hire a new coach, physio, scout or other staff member.</span></span></button>
         <button type="button" class="toolCard" id="goOverview"><span class="topicIcon" data-topic="market"></span><span><b>All players, teams &amp; staff</b><span class="sub">Search, sort and filter everyone in the game, and edit any team.</span></span></button>
         <button type="button" class="toolCard" id="goBackups"><span class="topicIcon" data-topic="backups"></span><span><b>Backups</b><span class="sub">See every automatic backup and restore one with a click.</span></span></button>
         <button type="button" class="toolCard" id="goFolder"><span class="topicIcon" data-topic="settings"></span><span><b>Settings</b><span class="sub">Where your saves are, and automatic updates.</span></span></button>
@@ -1367,6 +1398,15 @@
   <button id="save" class="primary" disabled title="Save changes (Ctrl+S)">Save Changes</button>
 </footer>
 
+<div class="modalBack" id="swapPicker" hidden>
+  <div class="modalBox" role="dialog" aria-modal="true" aria-labelledby="swapTitle">
+    <h3 id="swapTitle">Swap</h3>
+    <p class="sub" id="swapText"></p>
+    <div class="swapList" id="swapList"></div>
+    <div class="cardActions"><button type="button" id="swapCancel">Cancel</button></div>
+  </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
 <script>
 "use strict";
 const token = location.hash.slice(1);
@@ -1377,12 +1417,12 @@ lifeline("ping");
 setInterval(() => lifeline("ping"), 10000);
 addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lifeline("ping"); });
 addEventListener("pagehide", () => lifeline("bye"));
-const VIEWS = ["personView", "overviewView", "transfersView", "trainingView", "teamView", "createView", "staffView", "bulkView", "financesView", "incomeView", "gearView", "backupView", "folderView", "guideView", "whatsNewView", "toolsView", "startView"];
+const VIEWS = ["squadView", "overviewView", "transfersView", "trainingView", "teamView", "createView", "staffView", "bulkView", "financesView", "incomeView", "gearView", "backupView", "folderView", "guideView", "whatsNewView", "toolsView", "startView"];
 // Menu item -> the views that belong to it (the item lights up for each of them).
 const MENU = {
-  goStart: ["startView"], goSquad: ["personView"], goClub: ["financesView"], goMarket: ["transfersView", "teamView", "overviewView"],
+  goStart: ["startView"], goSquad: ["squadView", "trainingView", "createView", "staffView"], goClub: ["financesView"], goMarket: ["transfersView", "teamView", "overviewView"],
   goSponsors: ["incomeView"], goGear: ["gearView"],
-  goTools: ["toolsView", "bulkView", "trainingView", "createView", "staffView", "backupView", "folderView", "guideView", "whatsNewView"],
+  goTools: ["toolsView", "bulkView", "backupView", "folderView", "guideView", "whatsNewView"],
 };
 const MENU_TOPIC = { goStart: "start", goSquad: "squad", goClub: "club", goMarket: "market", goSponsors: "sponsors", goGear: "gear", goTools: "tools" };
 // One icon per topic, used in the menu, page titles and cards.
@@ -1399,7 +1439,7 @@ const MOODS = "Crushed Burnout Irritated Depressed Nervous Focused Calm Happy Mo
 const STATUSES = "Injured Sick Vacation OnEvent Active".split(" ");
 const TITLES = "NoName Novice Competitor Prodigy Decent Sensation WorldStar Superstar WorldElite Legend".split(" ");
 const MAP_NAMES = ["Dust II", "Inferno", "Mirage", "Nuke", "Overpass", "Ancient", "Train", "Anubis", "Cache"];
-let stamp = "", view = "personView", current = null, currentTeamTag = "", edits, defaultEnd = "", takenRoles = [];
+let stamp = "", view = "squadView", current = null, currentTeamTag = "", edits, defaultEnd = "", takenRoles = [];
 
 function el(tag, props, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -1507,47 +1547,75 @@ function setAvatar(text) {
 function show(name) {
   view = name;
   for (const v of VIEWS) $(v).hidden = v !== name;
-  if (name !== "personView" && name !== "teamView") setAvatar("");
+  if (name !== "squadView" && name !== "teamView") setAvatar("");
   mark();
 }
 function mark() {
-  for (const b of $("lists").querySelectorAll("button"))
-    b.classList.toggle("on", view === "personView" && !!current && b.dataset.ref === current.ref);
+  for (const b of $("squadRows").querySelectorAll(".squadRow"))
+    b.classList.toggle("on", view === "squadView" && !!current && b.dataset.ref === current.ref);
   const item = Object.keys(MENU).find(id => MENU[id].includes(view));
   for (const id of Object.keys(MENU)) $(id).classList.toggle("on", id === item);
   const pageIcon = $("pageIcon");
-  pageIcon.hidden = !item || view === "personView" || view === "teamView";
+  pageIcon.hidden = !item || view === "squadView" || view === "teamView";
   pageIcon.textContent = item ? TOPIC_ICONS[MENU_TOPIC[item]] : "";
 }
 
+let squadTeam = [], staffOpen = false;
 async function loadPeople() {
-  const scope = $("scope").value;
-  const data = await api("people", { q: $("search").value, scope });
+  const world = $("squadWorld").checked, q = $("squadSearch").value.trim();
+  const data = await api("people", world ? { q, scope: $("squadScope").value } : { scope: "team" });
   stamp = data.stamp;
   defaultEnd = data.defaultEnd;
   takenRoles = data.takenRoles;
-  const label = p => p.staff ? p.role : (p.free ? "free" : p.team);
-  const groups = [["Players", data.people.filter(p => !p.staff)], ["Staff", data.people.filter(p => p.staff)]];
-  $("lists").replaceChildren(...groups.flatMap(([title, people]) => people.length ? [
-    el("h2", {}, title),
-    ...people.map(p => {
-      const extra = scope === "team" && !$("search").value ? (p.staff ? p.role : "") : label(p);
-      const button = el("button", { className: "nav", onclick: guard(() => pick(p.ref)) },
-        el("span", {}, p.nick + (p.me ? " (you)" : "")), el("small", {}, extra || ""));
-      button.dataset.ref = p.ref;
-      return button;
-    })] : []));
-  if (!data.people.length) $("lists").append(el("p", { className: "hint", style: "margin:8px" }, "None found."));
+  if (!world) squadTeam = data.people;
+  renderSquadList(data.people, world, q);
   mark();
   return data.people;
+}
+// Your team split the way the game shows it: 5 starters, the bench, then staff.
+function squadGroups(people = squadTeam) {
+  const players = people.filter(p => !p.staff);
+  return { starters: players.filter(p => p.starter), bench: players.filter(p => !p.starter), staff: people.filter(p => p.staff) };
+}
+function squadRow(p, label) {
+  const row = el("button", { type: "button", className: "squadRow", onclick: guard(() => pick(p.ref)) },
+    el("span", { className: "squadName" }, p.nick + (p.me ? " (you)" : ""), el("small", {}, label)),
+    p.overall ? el("span", { className: "rating", title: "Average of this person's stats (0–20)" }, String(Math.round(p.overall))) : "");
+  row.dataset.ref = p.ref;
+  return row;
+}
+function renderSquadList(people, world, q) {
+  const box = $("squadRows");
+  if (world) {
+    const rows = people.map(p => squadRow(p, p.staff ? p.role : (p.free ? "Free agent" : p.team)));
+    box.replaceChildren(...(rows.length ? rows : [el("p", { className: "emptyState" }, q ? "Nobody found." : "Type a name to search.")]));
+    return;
+  }
+  const match = p => !q || (p.nick + " " + (p.role || "")).toLowerCase().includes(q.toLowerCase());
+  const g = squadGroups(people);
+  const group = (title, list, label, empty, collapsible) => {
+    const shown = list.filter(match);
+    const open = !collapsible || staffOpen || !!q;
+    const head = el(collapsible ? "button" : "div", { className: "squadGroup", type: collapsible ? "button" : undefined },
+      el("span", {}, (collapsible ? (open ? "▾ " : "▸ ") : "") + title), el("span", {}, String(shown.length)));
+    if (collapsible) head.onclick = () => { staffOpen = !staffOpen; renderSquadList(people, world, q); mark(); };
+    if (!open) return [head];
+    return [head, ...(shown.length ? shown.map(p => squadRow(p, label(p))) : [el("p", { className: "squadEmpty" }, q ? "No match." : empty)])];
+  };
+  box.replaceChildren(
+    ...group("Starters", g.starters, p => p.role || "Player", "No starters set.", false),
+    ...group("Bench", g.bench, p => p.role || "Player", "No bench players.", false),
+    ...group("Staff", g.staff, p => p.role, "No staff.", true));
 }
 
 async function pick(ref, force = false) {
   if (!force && !mayLeave()) return;
   current = await api("person", { ref });
   clearEdits();
-  show("personView");
+  show("squadView");
+  if (current.staff && current.mine && !staffOpen) { staffOpen = true; renderSquadList(squadTeam, false, ""); }
   renderPerson();
+  renderSquadActions();
   status("");
 }
 
@@ -2264,8 +2332,9 @@ async function createStaff() {
     birth: $("sBirth").value, end: $("sEnd").value, wage: Number($("sWage").value), stats: $("sStats").value,
   });
   for (const id of ["sFirst", "sLast", "sNick", "sBirth"]) $(id).value = "";
-  $("scope").value = "team";
-  $("search").value = "";
+  $("squadWorld").checked = false;
+  $("squadScope").hidden = true;
+  $("squadSearch").value = "";
   await afterWrite(result, result.ref);
   status("Staff member created and signed to your team.", "ok");
 }
@@ -2667,8 +2736,8 @@ async function save() {
   status("Saving…");
   $("save").disabled = true;
   try {
-    const result = await api("save", {}, { stamp, ref: view === "personView" ? current.ref : null, teamTag: view === "teamView" ? currentTeamTag : null, ...edits });
-    if (view === "personView") await afterWrite(result, current.ref);
+    const result = await api("save", {}, { stamp, ref: view === "squadView" ? current.ref : null, teamTag: view === "teamView" ? currentTeamTag : null, ...edits });
+    if (view === "squadView") await afterWrite(result, current.ref);
     else if (view === "teamView") { clearEdits(); await openTeam(currentTeamTag); status("Saved. Backup: " + result.backup, "ok"); }
     else { clearEdits(); await ({ incomeView: openIncome, gearView: openGear, transfersView: openTransfers, trainingView: openTraining }[view] || openFinances)(); status("Saved. Backup: " + result.backup, "ok"); }
   } finally { refreshSave(); }
@@ -2678,8 +2747,9 @@ async function sign() {
   if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
   status("Signing…");
   const result = await api("sign", {}, { stamp, ref: current.ref, end: $("signEnd").value, wage: Number($("signWage").value) });
-  $("scope").value = "team";
-  $("search").value = "";
+  $("squadWorld").checked = false;
+  $("squadScope").hidden = true;
+  $("squadSearch").value = "";
   await afterWrite(result, result.ref);
 }
 
@@ -2692,8 +2762,9 @@ async function create() {
     stats: $("cStats").value,
   });
   for (const id of ["cNick", "cFirst", "cLast", "cBirth"]) $(id).value = "";
-  $("scope").value = "team";
-  $("search").value = "";
+  $("squadWorld").checked = false;
+  $("squadScope").hidden = true;
+  $("squadSearch").value = "";
   await afterWrite(result, result.ref);
   status("Player created and signed to your team.", "ok");
 }
@@ -2721,6 +2792,7 @@ async function instantSave(path, body, label) {
 async function refreshAfterInstant() {
   await loadPeople();
   if (view === "startView") await renderStart();
+  if (view === "squadView" && current) await pick(current.ref, true);
 }
 async function openStart() {
   if (!mayLeave()) return;
@@ -2790,15 +2862,76 @@ $("startMaxSquad").onclick = guard(async () => {
 $("startPickPlayer").onclick = guard(openSquad);
 $("startOpenBackups").onclick = guard(openBackups);
 
+// ---------------------------------------------------------------- Squad: actions and lineup swaps
+function renderSquadActions() {
+  const box = $("squadActions");
+  const me = squadTeam.find(p => p.ref === current.ref);
+  const isPlayer = current.mine && !current.staff && me;
+  const parts = [];
+  if (isPlayer) parts.push(el("span", { className: "pill" + (me.starter ? " on" : "") }, me.starter ? "Starter" : "Bench"));
+  const max = el("button", { type: "button", className: "primary small", title: "Sets every stat shown to 20. Click Save Changes after." }, "Max all stats");
+  max.onclick = () => {
+    for (const stat of $("statColumns").querySelectorAll(".stat")) stat.set(20);
+    toast("All stats set to 20. Click Save Changes to keep them.");
+  };
+  parts.push(max);
+  if (isPlayer) {
+    const g = squadGroups();
+    const swap = el("button", { type: "button", className: "small" }, me.starter ? "Move to bench" : "Make starter");
+    if (me.starter && !g.bench.length) { swap.disabled = true; swap.title = "There is nobody on the bench to swap with."; }
+    swap.onclick = () => openSwap(me);
+    parts.push(swap);
+  }
+  box.replaceChildren(...parts);
+}
+// The lineup always has 5 starters, so a change is a swap with someone in the other group.
+function openSwap(me) {
+  const g = squadGroups();
+  const ids = g.starters.map(p => p.id);
+  const commit = guard(async newIds => {
+    closeSwap();
+    await instantSave("lineup", { starters: newIds }, me.starter ? `${me.nick} moved to the bench.` : `${me.nick} is now a starter.`);
+  });
+  if (!me.starter && g.starters.length < 5) return commit([...ids, me.id]);
+  const others = me.starter ? g.bench : g.starters;
+  $("swapTitle").textContent = me.starter ? `Move ${me.nick} to the bench` : `Make ${me.nick} a starter`;
+  $("swapText").textContent = me.starter ? "Swap with which bench player?" : "Swap with which starter?";
+  $("swapList").replaceChildren(...others.map(o => el("button", { type: "button", className: "swapOption",
+    onclick: () => commit(me.starter ? ids.map(id => id === me.id ? o.id : id) : ids.map(id => id === o.id ? me.id : id)) },
+    el("b", {}, o.nick), el("small", {}, o.role || "Player"), o.overall ? el("span", { className: "rating", title: "Average stat (0–20)" }, String(Math.round(o.overall))) : "")));
+  $("swapPicker").hidden = false;
+  $("swapList").querySelector("button")?.focus();
+}
+function closeSwap() { $("swapPicker").hidden = true; }
+$("swapCancel").onclick = closeSwap;
+$("swapPicker").onclick = e => { if (e.target === $("swapPicker")) closeSwap(); };
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("swapPicker").hidden) closeSwap(); });
+
+for (const tabs of [$("squadTabs"), $("trainTabs")]) for (const b of tabs.children)
+  b.onclick = guard(() => b.dataset.tab === "training" ? openTraining() : openSquad(true));
+$("squadNewPlayer").onclick = openCreate;
+$("squadNewStaff").onclick = openStaff;
+let squadTimer;
+$("squadSearch").oninput = () => { clearTimeout(squadTimer); squadTimer = setTimeout(guard(loadPeople), 250); };
+$("squadWorld").onchange = guard(async () => {
+  $("squadScope").hidden = !$("squadWorld").checked;
+  $("squadSearch").value = "";
+  $("squadSearch").focus();
+  await loadPeople();
+});
+$("squadScope").onchange = guard(loadPeople);
+
 function openTools() {
   clearEdits();
   show("toolsView");
   $("title").textContent = "Tools";
   $("subtitle").textContent = "Bulk edits, backups, settings and help";
 }
-async function openSquad() {
-  if (view === "personView" && current) return;
-  const ref = current?.ref || (await loadPeople()).find(p => p.me)?.ref;
+async function openSquad(fromTab = false) {
+  if (view === "squadView" && current) return;
+  if (!squadTeam.length) await loadPeople();
+  const g = squadGroups();
+  const ref = (current && !fromTab ? current.ref : null) || current?.ref || g.starters[0]?.ref || g.bench[0]?.ref || squadTeam.find(p => p.me)?.ref;
   if (ref) await pick(ref);
 }
 
@@ -2806,8 +2939,10 @@ async function openSlot() {
   current = null;
   ovData = null;
   clearEdits();
-  $("search").value = "";
-  $("scope").value = "team";
+  $("squadSearch").value = "";
+  $("squadWorld").checked = false;
+  $("squadScope").hidden = true;
+  squadTeam = [];
   status("Loading saved game…");
   const people = await loadPeople();
   clearEdits();
@@ -2826,9 +2961,6 @@ wireSubTabs("incTabs");
 wireSubTabs("gearTabs");
 wireSubTabs("teamTabs");
 
-let timer;
-$("search").oninput = () => { clearTimeout(timer); timer = setTimeout(guard(loadPeople), 300); };
-$("scope").onchange = guard(loadPeople);
 $("slot").onchange = guard(openSlot);
 for (const tile of document.querySelectorAll("[data-topic]")) tile.textContent = TOPIC_ICONS[tile.dataset.topic] || "";
 $("goStart").onclick = guard(openStart);
@@ -2838,9 +2970,7 @@ $("goClub").onclick = guard(openFinances);
 $("goMarket").onclick = guard(openTransfers);
 $("goSponsors").onclick = guard(openIncome);
 $("goTools").onclick = () => mayLeave() && openTools();
-$("goTraining").onclick = guard(openTraining);
 $("teamBack").onclick = guard(openOverview);
-$("goCreate").onclick = openCreate;
 $("goBackups").onclick = guard(openBackups);
 $("goFolder").onclick = guard(() => mayLeave() && openFolder());
 $("goGuide").onclick = () => mayLeave() && openGuide();
@@ -2849,7 +2979,6 @@ $("versionBtn").onclick = guard(openWhatsNew);
 $("replayTourBtn").onclick = () => openTour(0);
 $("guideToWhatsNew").onclick = guard(openWhatsNew);
 $("guideToBackups").onclick = guard(openBackups);
-$("goStaff").onclick = openStaff;
 $("goGear").onclick = guard(openGear);
 $("goBulk").onclick = openBulk;
 $("copyAllStats").onclick = copyAllStats;
@@ -2875,7 +3004,7 @@ $("allApply").onclick = () => {
 $("save").onclick = guard(save);
 $("cancel").onclick = guard(async () => {
   clearEdits();
-  if (view === "personView" && current) await pick(current.ref, true);
+  if (view === "squadView" && current) await pick(current.ref, true);
   else if (view === "financesView") await openFinances();
   else if (view === "incomeView") await openIncome();
   else if (view === "gearView") await openGear();
@@ -3080,7 +3209,7 @@ const TOUR_STEPS = [
     title: "Find Any Player, Staff Member, or Team",
     lead: "Everything in your save file is searchable and editable in seconds.",
     points: [
-      "Use the Quick Person Picker in the sidebar to jump straight to your squad, free agents, or search by name.",
+      "Open Squad to see your starters, bench and staff, or search the whole game for anyone.",
       "Open Overview to filter and sort all 6,182 players, 534 teams (you can edit any team!), and 4,909 staff.",
       "Open Club & Money for budgets, wages, PR rating, ERS points, starting lineup, map training, map pool, and career settings.",
     ],
@@ -3143,6 +3272,5 @@ loadVersion();
 checkUpdates().catch(() => {});
 try { if (localStorage.getItem("em26_tour_done") !== "1") openTour(0); } catch {}
 </script>
-<div id="toasts" aria-live="polite"></div>
 </body>
 </html>
