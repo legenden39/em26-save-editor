@@ -34,8 +34,13 @@ Status: idea agreed, NOT designed or built yet. Nothing in this file is code.
 - Players without the Workshop packs have no photos: the editor must look fine without images.
 - Countries in the save are English names (128 in the test save, e.g. "Denmark"), not codes.
   Flags are not loose files; the editor must ship its own small flag set (e.g. flag-icons, MIT) with a name→ISO map.
-- Sponsor tier in the save is an int 0–4 (`editor.py` around line 1304 and 1330, field 5). Likely 0=D … 4=S
-  (GodPanel order D C B A S). Verify against the game before shipping.
+- Sponsor tier in the save is an int 0–4 (`editor.py` around line 1304 and 1330, field 5).
+  **Confirmed: 0=D, 1=C, 2=B, 3=A, 4=S.** Source: the game's IL2CPP metadata
+  (`EsportsManager_Data\il2cpp_data\Metadata\global-metadata.dat`) declares the tier enum right after
+  `DataSponsors` as `D, C, B, A, S`, followed by `SponsorStatus` = `Available, Unavailable, AwaitingResponse,
+  ContractSigned`. Status 0 = Available is already known to be right, so declaration order = value order.
+  The same file also lists `SponsorType` names (Hardware, Peripherals, Infrastructure, Apparel, Consumables,
+  Lifestyle, Betting, Culture, Onboarding, Automotive, Hygiene, Logistic, …) if the editor needs type labels.
 - The game has multiplayer (folder `EM2026-MULTIPLAYER-CrashLogs`). Keep the editor single-player only.
 
 ## Project rules (must follow)
