@@ -185,6 +185,7 @@ class Save:
                 self.people.append({
                     "ref": f"{s}:{i}", "s": s, "i": i, "id": text_or_empty(f[P_ID]),
                     "nick": text_or_empty(f[P_NICK]) or full or "(unnamed)", "full": full, "team": team,
+                    "country": text_or_empty(f[5]),
                     "staff": s == STAFF, "free": not team, "rating": f[P_RATING].value if f[P_RATING].kind == "int" else 0,
                     "role": STAFF_ROLES.get(f[P_ROLE].value, "") if s == STAFF else "",
                     "me": s == STAFF and text_or_empty(f[P_NICK]) == self.my_nick,
@@ -528,7 +529,8 @@ def describe(save, p):
     missing.sort(key=lambda m: m["key"])
     role = p["role"] if p["staff"] else ""
     mine = p["team"] == save.tag
-    return {"ref": p["ref"], "nick": p["nick"], "team": p["team"], "teamName": save.team_name_of(p["team"]),
+    return {"ref": p["ref"], "nick": p["nick"], "full": p["full"], "country": p["country"],
+            "team": p["team"], "teamName": save.team_name_of(p["team"]),
             "free": p["free"], "staff": p["staff"], "mine": mine, "role": role, "me": p["me"], "fields": fields,
             "stats": shown, "missing": missing, "gameDate": save.game_date, "training": player_training(save, p),
             "flags": player_flags(save, p),
@@ -956,7 +958,7 @@ def api_people(save, q, scope):
         rows = sorted(rows, key=lambda p: -p["rating"])
     else:
         rows = sorted(rows, key=lambda p: (p["nick"].lower() != q, p["staff"], not p["me"], p["nick"].lower()))
-    keys = ("ref", "id", "nick", "team", "staff", "free", "me", "role")
+    keys = ("ref", "id", "nick", "full", "country", "team", "staff", "free", "me", "role")
     starters = {x.value for x in save.team()[T_LINEUP].value if x.kind == "str"}
     return [{**{k: p[k] for k in keys}, **person_summary(save, p),
              "starter": p["team"] == save.tag and not p["staff"] and p["id"] in starters} for p in rows[:80]]
@@ -1127,7 +1129,7 @@ def api_club(save):
                           "value": round(save.doc.node(path[0]).value)})
     ers_val, _, _ = team_ers(save)
     rank = team[T_PREV_RANK].value if T_PREV_RANK < len(team) and team[T_PREV_RANK].kind == "int" else None
-    return {"team": save.team_name, "club": club, "wages": wages, "maps": map_training(save)[1],
+    return {"team": save.team_name, "tag": save.tag, "country": text_or_empty(team[3]), "club": club, "wages": wages, "maps": map_training(save)[1],
             "mapPool": active_map_pool(save), "postings": finance_postings(save),
             "ers": ers_val, "rank": rank, "lineup": team_lineup(save), "career": career_settings(save),
             "budgets": [{"key": k, "label": label, "value": finance[i].value} for k, (i, label) in BUDGETS.items()]}
@@ -1809,6 +1811,7 @@ def api_transfers(save):
         rows.append({
             "nick": nick, "ref": p["ref"] if p else "", "team": p["team"] if p else "",
             "teamName": save.team_name_of(p["team"]) if p and p["team"] else "Free",
+            "country": p["country"] if p else "",
             "rating": p["rating"] if p else 0, "role": role, "loan": nick in loans,
             "price": price, "originalPrice": orig,
             "added": read_date(added[nick][1]) if nick in added else None,
@@ -1957,7 +1960,7 @@ def api_overview(save):
         f = pick_fields(data, doc.records[STAFF][i], s_wanted)
         birth = read_date(f[10]) if 10 in f else None
         staff_rows.append({
-            "ref": p["ref"], "nick": p["nick"], "role": p["role"], "team": p["team"],
+            "ref": p["ref"], "nick": p["nick"], "full": p["full"], "role": p["role"], "team": p["team"],
             "teamName": save.team_name_of(p["team"]) if p["team"] else "Free",
             "country": text_or_empty(f[5]) if 5 in f else "",
             "age": age_on(birth, save.game_date),
@@ -2002,6 +2005,7 @@ def team_lineup(save, team_index=None):
             role = roles_map.get(f[P_ROLE].value, "") if f[P_ROLE].kind == "int" else ""
             igl = len(f) > 23 and f[23].kind == "bool" and f[23].value is True
         rows.append({"nick": nick, "ref": p["ref"] if p else "", "role": role, "igl": igl,
+                     "country": p["country"] if p else "",
                      "rating": p["rating"] if p else 0, "starter": nick in starters})
     return rows
 
@@ -2273,7 +2277,7 @@ def api_team_detail(save, tag):
     rank = team[T_PREV_RANK].value if T_PREV_RANK < len(team) and team[T_PREV_RANK].kind == "int" else None
     rating = round(team[T_RATING].value, 2) if team[T_RATING].kind == "float" else 0.0
     return {
-        "tag": text_or_empty(team[T_TAG]), "name": text_or_empty(team[T_NAME]), "mine": ti == save.team_idx,
+        "tag": text_or_empty(team[T_TAG]), "name": text_or_empty(team[T_NAME]), "country": text_or_empty(team[3]), "mine": ti == save.team_idx,
         "rank": rank, "rating": rating, "ers": ers_val, "fields": fields, "budgets": budgets,
         "maps": map_training(save, ti)[1], "lineup": team_lineup(save, ti),
     }

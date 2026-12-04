@@ -538,6 +538,38 @@
   .tierBadge.t-B { color: var(--accent-text); border-color: var(--accent-ring); background: var(--accent-soft); }
   .tierBadge.t-C { color: #93c5fd; border-color: rgba(147, 197, 253, .42); background: rgba(147, 197, 253, .12); }
   .tierBadge.t-D { color: var(--muted); border-color: var(--line-strong); background: rgba(148, 163, 184, .10); }
+  .flagWrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    vertical-align: middle;
+  }
+  .flagSvg {
+    width: 18px;
+    height: 13px;
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, .18);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: -2px;
+  }
+  .flagSvg.lg { width: 21px; height: 15px; vertical-align: -3px; }
+  .flagCode {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 13px;
+    border-radius: 2px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel2);
+    color: var(--muted);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0;
+    flex-shrink: 0;
+  }
 
   .ratPill {
     display: inline-block;
@@ -1646,7 +1678,9 @@ function squadGroups(people = squadTeam) {
 }
 function squadRow(p, label) {
   const row = el("button", { type: "button", className: "squadRow", onclick: guard(() => pick(p.ref)) },
-    el("span", { className: "squadName" }, p.nick + (p.me ? " (you)" : ""), el("small", {}, label)),
+    el("span", { className: "squadName" },
+      el("span", { style: "display:inline-flex; align-items:center; gap:6px; max-width:100%" }, flagNode(p.country), el("span", { style: "overflow:hidden; text-overflow:ellipsis" }, p.nick + (p.me ? " (you)" : ""))),
+      el("small", {}, label)),
     p.overall ? el("span", { className: "rating", title: "Average of this person's stats (0–20)" }, String(Math.round(p.overall))) : "");
   row.dataset.ref = p.ref;
   return row;
@@ -1893,7 +1927,8 @@ async function clearFlag(what, label) {
 function renderPerson() {
   setAvatar(current.nick);
   $("title").textContent = current.nick;
-  $("subtitle").textContent = [current.staff ? current.role : "Player", current.free ? "Free Agent" : current.teamName].filter(Boolean).join(" · ");
+  const subParts = [current.staff ? current.role : "Player", current.free ? "Free Agent" : current.teamName, current.country].filter(Boolean).join(" · ");
+  $("subtitle").replaceChildren(...(current.country ? [flagNode(current.country), " ", subParts] : [subParts]));
   const fMap = Object.fromEntries(current.fields.map(f => [f.key, f]));
   const kpis = [];
   if (fMap.reputation) kpis.push(kpiCard("Reputation", fMap.reputation.value, fMap.title ? TITLES[fMap.title.value] || "" : ""));
@@ -1965,7 +2000,7 @@ function renderLineupEditor(listEl, countEl, saveBtn, rows, teamTag, reloadFn) {
       status(`${r.nick} is now a free agent. A backup was made first.`, "ok");
     }) }, "Release") : "";
     return el("div", { className: "flagRow" },
-      el("div", {}, cb, name, " ", el("small", { className: "sub" }, [r.role, r.igl && "IGL", `Reputation ${r.rating}`].filter(Boolean).join(" · "))),
+      el("div", { style: "display:flex; align-items:center; gap:6px; flex-wrap:wrap" }, cb, flagNode(r.country), name, " ", el("small", { className: "sub" }, [r.role, r.igl && "IGL", `Reputation ${r.rating}`].filter(Boolean).join(" · "))),
       el("div", { style: "display:flex; gap:8px; align-items:center" }, badge, relBtn));
   }));
   if (!rows.length) listEl.append(el("div", { className: "emptyState" }, "No players in squad."));
@@ -1991,7 +2026,8 @@ async function openFinances() {
   clearEdits();
   show("financesView");
   $("title").textContent = "Club & Money";
-  $("subtitle").textContent = data.team + (data.rank ? ` · VRS/ERS #${data.rank}` : "");
+  const clubSub = [data.team, data.country, data.rank ? `VRS/ERS #${data.rank}` : ""].filter(Boolean).join(" · ");
+  $("subtitle").replaceChildren(...(data.country ? [flagNode(data.country), " ", clubSub] : [clubSub]));
   const values = Object.fromEntries(data.budgets.map(b => [b.key, b.value]));
   const sum = () => Object.values(values).reduce((a, b) => a + b, 0);
   const wages = Object.fromEntries(data.wages.map(w => [w.ref, w.value]));
@@ -2183,6 +2219,236 @@ function tierLetter(tier, label) {
 function tierBadge(tier, label) {
   const ch = tierLetter(tier, label);
   return el("span", { className: `tierBadge t-${ch}`, title: `${ch}-Tier` }, ch);
+}
+
+// Offline country flags (SVG, 4:3 viewBox="0 0 24 18") for all countries in EM26 saves.
+const COUNTRY_ISO = {
+  "albania":"AL","algeria":"DZ","andorra":"AD","angola":"AO","argentina":"AR","armenia":"AM","australia":"AU",
+  "austria":"AT","azerbaijan":"AZ","bahamas":"BS","bahrain":"BH","bangladesh":"BD","belarus":"BY","belgium":"BE",
+  "belize":"BZ","bhutan":"BT","bolivia":"BO","bosnia and herzegovina":"BA","brazil":"BR","brunei":"BN",
+  "bulgaria":"BG","cambodia":"KH","cameroon":"CM","canada":"CA","chile":"CL","china":"CN","colombia":"CO",
+  "costa rica":"CR","croatia":"HR","cuba":"CU","cyprus":"CY","czech republic":"CZ","czechia":"CZ","denmark":"DK",
+  "dominican republic":"DO","ecuador":"EC","egypt":"EG","el salvador":"SV","england":"GB","estonia":"EE",
+  "faroe islands":"FO","fiji":"FJ","finland":"FI","france":"FR","georgia":"GE","germany":"DE","ghana":"GH",
+  "greece":"GR","guatemala":"GT","haiti":"HT","honduras":"HN","hong kong":"HK","hungary":"HU","iceland":"IS",
+  "india":"IN","indonesia":"ID","iran":"IR","iraq":"IQ","ireland":"IE","israel":"IL","italy":"IT","jamaica":"JM",
+  "japan":"JP","jordan":"JO","kazakhstan":"KZ","kenya":"KE","kiribati":"KI","korea":"KR","kosovo":"XK",
+  "kuwait":"KW","kyrgyzstan":"KG","latvia":"LV","lebanon":"LB","lesotho":"LS","lithuania":"LT","luxembourg":"LU",
+  "macau":"MO","macedonia":"MK","malaysia":"MY","maldives":"MV","malta":"MT","mexico":"MX","moldova":"MD",
+  "monaco":"MC","mongolia":"MN","montenegro":"ME","morocco":"MA","myanmar":"MM","nepal":"NP","netherlands":"NL",
+  "new zealand":"NZ","nicaragua":"NI","nigeria":"NG","north macedonia":"MK","norway":"NO","oman":"OM",
+  "pakistan":"PK","palestine":"PS","panama":"PA","paraguay":"PY","peru":"PE","philippines":"PH","poland":"PL",
+  "portugal":"PT","puerto rico":"PR","qatar":"QA","romania":"RO","russia":"RU","samoa":"WS","san marino":"SM",
+  "saudi arabia":"SA","scotland":"GB","senegal":"SN","serbia":"RS","singapore":"SG","slovakia":"SK",
+  "slovenia":"SI","south africa":"ZA","south korea":"KR","spain":"ES","sri lanka":"LK","suriname":"SR",
+  "sweden":"SE","switzerland":"CH","syria":"SY","taiwan":"TW","thailand":"TH","timor-leste":"TL","togo":"TG",
+  "tunisia":"TN","turkey":"TR","turkmenistan":"TM","uganda":"UG","ukraine":"UA","united arab emirates":"AE",
+  "united kingdom":"GB","uk":"GB","united states":"US","usa":"US","uruguay":"UY","uzbekistan":"UZ",
+  "venezuela":"VE","vietnam":"VN","wales":"GB","yemen":"YE","zimbabwe":"ZW","non representative":"UN",
+};
+const _SVG_STAR = (cx, cy, r, fill) => {
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r * 0.42 : r;
+    pts.push(`${(cx + Math.cos(a) * rad).toFixed(1)},${(cy + Math.sin(a) * rad).toFixed(1)}`);
+  }
+  return `<polygon points="${pts.join(" ")}" fill="${fill}"/>`;
+};
+const _SVG_H = (...cols) => cols.map((c, i) => `<rect y="${(18 * i / cols.length).toFixed(2)}" width="24" height="${(18 / cols.length + 0.1).toFixed(2)}" fill="${c}"/>`).join("");
+const _SVG_V = (...cols) => cols.map((c, i) => `<rect x="${(24 * i / cols.length).toFixed(2)}" width="${(24 / cols.length + 0.1).toFixed(2)}" height="18" fill="${c}"/>`).join("");
+const _SVG_NX = (bg, cross, inner) => `<rect width="24" height="18" fill="${bg}"/><rect x="6.5" width="3.6" height="18" fill="${cross}"/><rect y="7.2" width="24" height="3.6" fill="${cross}"/>`
+  + (inner ? `<rect x="7.3" width="2" height="18" fill="${inner}"/><rect y="8" width="24" height="2" fill="${inner}"/>` : "");
+const _SVG_UJ = (w = 24, h = 18) => `<rect width="${w}" height="${h}" fill="#012169"/>`
+  + `<path d="M0,0 L${w},${h} M${w},0 L0,${h}" stroke="#fff" stroke-width="${(w * 0.14).toFixed(1)}"/>`
+  + `<path d="M0,0 L${w},${h} M${w},0 L0,${h}" stroke="#c8102e" stroke-width="${(w * 0.07).toFixed(1)}"/>`
+  + `<rect x="${(w * 0.4).toFixed(1)}" width="${(w * 0.2).toFixed(1)}" height="${h}" fill="#fff"/><rect y="${(h * 0.37).toFixed(1)}" width="${w}" height="${(h * 0.26).toFixed(1)}" fill="#fff"/>`
+  + `<rect x="${(w * 0.44).toFixed(1)}" width="${(w * 0.12).toFixed(1)}" height="${h}" fill="#c8102e"/><rect y="${(h * 0.42).toFixed(1)}" width="${w}" height="${(h * 0.16).toFixed(1)}" fill="#c8102e"/>`;
+const _SVG_CW = (bg, starFill = "#fff") => `<rect width="24" height="18" fill="${bg}"/><g>${_SVG_UJ(12, 9)}</g>`
+  + _SVG_STAR(18.5, 5, 1.5, starFill) + _SVG_STAR(16, 12.5, 1.5, starFill) + _SVG_STAR(20.5, 11, 1.3, starFill) + _SVG_STAR(18.5, 14.8, 1.3, starFill);
+const _SVG_CRES = (bg, fg, cx = 11.5, cy = 9, r = 4.2, sx = 15.8) =>
+  `<rect width="24" height="18" fill="${bg}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fg}"/><circle cx="${cx + r * 0.32}" cy="${cy}" r="${(r * 0.8).toFixed(1)}" fill="${bg}"/>` + _SVG_STAR(sx, cy, r * 0.42, fg);
+const _SVG_STRIPES = (cols, weights) => {
+  const sum = weights.reduce((a, b) => a + b, 0);
+  let y = 0;
+  return cols.map((c, i) => { const h = 18 * weights[i] / sum; const r = `<rect y="${y.toFixed(2)}" width="24" height="${(h + 0.1).toFixed(2)}" fill="${c}"/>`; y += h; return r; }).join("");
+};
+
+const FLAG_SVG = {
+  // Nordic crosses
+  DK: () => _SVG_NX("#c8102e", "#fff"),
+  SE: () => _SVG_NX("#006aa7", "#fecc00"),
+  FI: () => _SVG_NX("#fff", "#003580"),
+  NO: () => _SVG_NX("#ba0c2f", "#fff", "#00205b"),
+  IS: () => _SVG_NX("#02529c", "#fff", "#dc1e35"),
+  FO: () => _SVG_NX("#fff", "#0065bd", "#ed2939"),
+  // Simple horizontal bicolors & tricolors
+  PL: () => _SVG_H("#fff", "#dc143c"),
+  UA: () => _SVG_H("#005bbb", "#ffd500"),
+  ID: () => _SVG_H("#ce1126", "#fff"),
+  MC: () => _SVG_H("#ce1126", "#fff"),
+  SM: () => _SVG_H("#fff", "#5eb6e4") + `<circle cx="12" cy="9" r="2.2" fill="#d4af37"/>`,
+  DE: () => _SVG_H("#111", "#dd0000", "#ffce00"),
+  RU: () => _SVG_H("#fff", "#0039a6", "#d52b1e"),
+  NL: () => _SVG_H("#ae1c28", "#fff", "#21468b"),
+  LU: () => _SVG_H("#ed2939", "#fff", "#00a1de"),
+  AT: () => _SVG_H("#ed2939", "#fff", "#ed2939"),
+  HU: () => _SVG_H("#ce2939", "#fff", "#477050"),
+  BG: () => _SVG_H("#fff", "#00966e", "#d62612"),
+  EE: () => _SVG_H("#0072ce", "#111", "#fff"),
+  LT: () => _SVG_H("#fdb913", "#006a44", "#c1272d"),
+  LV: () => _SVG_STRIPES(["#9e3039", "#fff", "#9e3039"], [2, 1, 2]),
+  AM: () => _SVG_H("#d90012", "#0033a0", "#f2a800"),
+  YE: () => _SVG_H("#ce1126", "#fff", "#111"),
+  BO: () => _SVG_H("#d52b1e", "#f9e300", "#007934"),
+  // Horizontal with emblems/stars
+  AR: () => _SVG_H("#74acdf", "#fff", "#74acdf") + `<circle cx="12" cy="9" r="2.1" fill="#f6b40e"/>`,
+  ES: () => _SVG_STRIPES(["#aa151b", "#f1bf00", "#aa151b"], [1, 2, 1]) + `<rect x="6" y="7" width="3" height="4" rx="0.6" fill="#aa151b"/>`,
+  CO: () => _SVG_STRIPES(["#fcd116", "#003893", "#ce1126"], [2, 1, 1]),
+  EC: () => _SVG_STRIPES(["#ffd100", "#0033a0", "#ef3340"], [2, 1, 1]) + `<circle cx="12" cy="9" r="2" fill="#8b5a2b"/>`,
+  VE: () => _SVG_H("#ffcc00", "#00247d", "#cf142b") + `<path d="M8.5,10.5 Q12,7.5 15.5,10.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="1.1 1"/>`,
+  IN: () => _SVG_H("#ff9933", "#fff", "#138808") + `<circle cx="12" cy="9" r="2.1" fill="none" stroke="#000080" stroke-width="0.9"/>`,
+  IR: () => _SVG_H("#239f40", "#fff", "#da0000") + `<circle cx="12" cy="9" r="1.7" fill="#da0000"/>`,
+  IQ: () => _SVG_H("#ce1126", "#fff", "#111") + `<rect x="8.5" y="8" width="7" height="2" rx="0.5" fill="#007a3d"/>`,
+  EG: () => _SVG_H("#ce1126", "#fff", "#111") + `<circle cx="12" cy="9" r="1.8" fill="#c09300"/>`,
+  SY: () => _SVG_H("#ce1126", "#fff", "#111") + _SVG_STAR(9.2, 9, 1.5, "#007a3d") + _SVG_STAR(14.8, 9, 1.5, "#007a3d"),
+  RS: () => _SVG_H("#c6363c", "#0c4076", "#fff") + `<rect x="6.5" y="6.5" width="3.2" height="4.8" rx="0.8" fill="#d4af37"/>`,
+  HR: () => _SVG_H("#ff0000", "#fff", "#171796") + `<rect x="10" y="6.8" width="4" height="4.5" rx="0.6" fill="#ff0000" stroke="#fff" stroke-width="0.6"/>`,
+  SI: () => _SVG_H("#fff", "#005da4", "#ed1c24") + `<rect x="5" y="4.5" width="3.4" height="4" rx="0.6" fill="#005da4" stroke="#fff" stroke-width="0.5"/>`,
+  SK: () => _SVG_H("#fff", "#0b4ea2", "#ee1c25") + `<rect x="5.2" y="5.5" width="3.8" height="5.2" rx="1" fill="#ee1c25" stroke="#fff" stroke-width="0.6"/>`,
+  PY: () => _SVG_H("#d52b1e", "#fff", "#0038a8") + `<circle cx="12" cy="9" r="1.8" fill="#ffd700"/>`,
+  SV: () => _SVG_H("#0f47af", "#fff", "#0f47af") + `<circle cx="12" cy="9" r="1.9" fill="#d4af37"/>`,
+  NI: () => _SVG_H("#0067c6", "#fff", "#0067c6") + `<polygon points="12,7 14,11 10,11" fill="#d4af37"/>`,
+  HN: () => _SVG_H("#00bce4", "#fff", "#00bce4") + _SVG_STAR(12, 9, 1.2, "#00bce4") + _SVG_STAR(9, 7.8, 0.9, "#00bce4") + _SVG_STAR(15, 7.8, 0.9, "#00bce4") + _SVG_STAR(9, 10.2, 0.9, "#00bce4") + _SVG_STAR(15, 10.2, 0.9, "#00bce4"),
+  AZ: () => _SVG_H("#00b5e2", "#ef3340", "#509e2f") + `<circle cx="11.5" cy="9" r="2.2" fill="#fff"/><circle cx="12.2" cy="9" r="1.7" fill="#ef3340"/>` + _SVG_STAR(14.2, 9, 1, "#fff"),
+  GH: () => _SVG_H("#ce1126", "#fcd116", "#006b3f") + _SVG_STAR(12, 9, 2.3, "#111"),
+  MM: () => _SVG_H("#fecb00", "#34b233", "#ea2839") + _SVG_STAR(12, 9.2, 4.4, "#fff"),
+  UZ: () => _SVG_H("#1eb53a", "#fff", "#0099b5") + `<rect y="5.7" width="24" height="0.8" fill="#ce1126"/><rect y="11.5" width="24" height="0.8" fill="#ce1126"/><circle cx="4.5" cy="3" r="1.7" fill="#fff"/><circle cx="5.2" cy="3" r="1.3" fill="#1eb53a"/>`,
+  LS: () => _SVG_H("#00209f", "#fff", "#009543") + `<circle cx="12" cy="9.2" r="2" fill="#111"/>`,
+  TH: () => _SVG_STRIPES(["#a51931", "#f4f5f8", "#2d2a4a", "#f4f5f8", "#a51931"], [1, 1, 2, 1, 1]),
+  CR: () => _SVG_STRIPES(["#002b7f", "#fff", "#ce1126", "#fff", "#002b7f"], [1, 1, 2, 1, 1]),
+  SR: () => _SVG_STRIPES(["#377e3f", "#fff", "#b40a2d", "#fff", "#377e3f"], [2, 1, 4, 1, 2]) + _SVG_STAR(12, 9, 2.5, "#ecc81d"),
+  LB: () => _SVG_STRIPES(["#ed1c24", "#fff", "#ed1c24"], [1, 2, 1]) + `<polygon points="12,5.6 14.8,11.6 9.2,11.6" fill="#00a651"/>`,
+  KH: () => _SVG_STRIPES(["#032ea1", "#e00025", "#032ea1"], [1, 2, 1]) + `<path d="M8,11.5 L8,9 L10,9 L10,7.2 L12,5.8 L14,7.2 L14,9 L16,9 L16,11.5 Z" fill="#fff"/>`,
+  BZ: () => _SVG_STRIPES(["#d90f19", "#171696", "#d90f19"], [1, 6, 1]) + `<circle cx="12" cy="9" r="3.8" fill="#fff"/><circle cx="12" cy="9" r="2.6" fill="#3a8e3d"/>`,
+  UG: () => _SVG_H("#111", "#fcdc04", "#d90000", "#111", "#fcdc04", "#d90000") + `<circle cx="12" cy="9" r="2.8" fill="#fff"/><circle cx="12" cy="9" r="1.4" fill="#d90000"/>`,
+  KE: () => _SVG_STRIPES(["#111", "#fff", "#bb0000", "#fff", "#006600"], [3, 0.7, 3, 0.7, 3]) + `<ellipse cx="12" cy="9" rx="2" ry="3.6" fill="#bb0000" stroke="#fff" stroke-width="0.6"/>`,
+  HT: () => _SVG_H("#00209f", "#d21034") + `<rect x="9.5" y="7" width="5" height="4" fill="#fff"/>`,
+  AO: () => _SVG_H("#cc092f", "#111") + `<circle cx="12" cy="9" r="3.2" fill="none" stroke="#ffcb00" stroke-width="1.2" stroke-dasharray="10 6"/>` + _SVG_STAR(12, 9, 1.5, "#ffcb00"),
+  // Vertical bicolors & tricolors
+  FR: () => _SVG_V("#002395", "#fff", "#ed2939"),
+  IT: () => _SVG_V("#009246", "#fff", "#ce2b37"),
+  BE: () => _SVG_V("#111", "#fae042", "#ed2939"),
+  IE: () => _SVG_V("#169b62", "#fff", "#ff883e"),
+  RO: () => _SVG_V("#002b7f", "#fcd116", "#ce1126"),
+  PE: () => _SVG_V("#d91023", "#fff", "#d91023"),
+  NG: () => _SVG_V("#008751", "#fff", "#008751"),
+  SN: () => _SVG_V("#00853f", "#fdef42", "#e31b23") + _SVG_STAR(12, 9, 2.2, "#00853f"),
+  CM: () => _SVG_V("#007a5e", "#ce1126", "#fcd116") + _SVG_STAR(12, 9, 2.2, "#fcd116"),
+  MX: () => _SVG_V("#006847", "#fff", "#ce1126") + `<circle cx="12" cy="9" r="2.1" fill="#8b5a2b"/>`,
+  MD: () => _SVG_V("#0046ae", "#ffd200", "#cc092f") + `<circle cx="12" cy="9" r="2" fill="#8b5a2b"/>`,
+  AD: () => _SVG_V("#10069f", "#fedd00", "#d50032") + `<rect x="10.2" y="7" width="3.6" height="4" rx="0.6" fill="#d50032"/>`,
+  GT: () => _SVG_V("#4997d0", "#fff", "#4997d0") + `<circle cx="12" cy="9" r="2.1" fill="#3a8e3d"/>`,
+  MN: () => _SVG_V("#da2032", "#0066b3", "#da2032") + `<circle cx="4" cy="9" r="2" fill="#ffd900"/>`,
+  CA: () => `<rect width="24" height="18" fill="#ff0000"/><rect x="6" width="12" height="18" fill="#fff"/><path d="M12,4.5 L13.1,7.5 L15.5,6.8 L14.4,9.5 L16,10.5 L13.2,11.3 L13.5,12.8 L12.4,12.4 L12.4,14.5 L11.6,14.5 L11.6,12.4 L10.5,12.8 L10.8,11.3 L8,10.5 L9.6,9.5 L8.5,6.8 L10.9,7.5 Z" fill="#ff0000"/>`,
+  PT: () => `<rect width="9.5" height="18" fill="#006600"/><rect x="9.5" width="14.5" height="18" fill="#ff0000"/><circle cx="9.5" cy="9" r="3.4" fill="#ffcc00"/><rect x="8.2" y="7.4" width="2.6" height="3.2" rx="0.5" fill="#fff" stroke="#ff0000" stroke-width="0.6"/>`,
+  MT: () => `<rect width="12" height="18" fill="#fff"/><rect x="12" width="12" height="18" fill="#cf142b"/><path d="M3,2.5 h2 v1.5 h1.5 v2 h-1.5 v1.5 h-2 v-1.5 h-1.5 v-2 h1.5 z" fill="#ccc" stroke="#cf142b" stroke-width="0.4"/>`,
+  PK: () => `<rect width="6" height="18" fill="#fff"/><rect x="6" width="18" height="18" fill="#01411c"/><circle cx="14.8" cy="9" r="4" fill="#fff"/><circle cx="16.2" cy="8.2" r="3.3" fill="#01411c"/>` + _SVG_STAR(17.5, 6.8, 1.3, "#fff"),
+  DZ: () => `<rect width="12" height="18" fill="#006233"/><rect x="12" width="12" height="18" fill="#fff"/><circle cx="12" cy="9" r="4.2" fill="#d21034"/><circle cx="13.4" cy="9" r="3.3" fill="#fff"/><path d="M12,4.8 A4.2,4.2 0 0,0 12,13.2 A3.3,3.3 0 0,1 12,4.8" fill="#d21034"/>` + _SVG_STAR(14.5, 9, 1.5, "#d21034"),
+  // Union Jack & Commonwealth
+  GB: () => _SVG_UJ(24, 18),
+  AU: () => _SVG_CW("#012169", "#fff"),
+  NZ: () => _SVG_CW("#012169", "#cc142b"),
+  FJ: () => `<rect width="24" height="18" fill="#68bfe5"/>${_SVG_UJ(12, 9)}<rect x="16.5" y="7" width="4.4" height="5.5" rx="1" fill="#fff" stroke="#ce1126" stroke-width="0.7"/>`,
+  // Canton & stripe flags
+  US: () => Array.from({ length: 13 }, (_, i) => `<rect y="${(i * 18 / 13).toFixed(2)}" width="24" height="${(18 / 13 + 0.1).toFixed(2)}" fill="${i % 2 ? "#fff" : "#b22234"}"/>`).join("")
+    + `<rect width="10.5" height="9.7" fill="#3c3b6e"/><g fill="#fff"><circle cx="2.2" cy="2.2" r="0.7"/><circle cx="5.2" cy="2.2" r="0.7"/><circle cx="8.2" cy="2.2" r="0.7"/><circle cx="3.7" cy="4.8" r="0.7"/><circle cx="6.7" cy="4.8" r="0.7"/><circle cx="2.2" cy="7.4" r="0.7"/><circle cx="5.2" cy="7.4" r="0.7"/><circle cx="8.2" cy="7.4" r="0.7"/></g>`,
+  GR: () => Array.from({ length: 9 }, (_, i) => `<rect y="${i * 2}" width="24" height="2.1" fill="${i % 2 ? "#fff" : "#0d5eaf"}"/>`).join("")
+    + `<rect width="10" height="10" fill="#0d5eaf"/><rect x="4" width="2" height="10" fill="#fff"/><rect y="4" width="10" height="2" fill="#fff"/>`,
+  MY: () => Array.from({ length: 14 }, (_, i) => `<rect y="${(i * 18 / 14).toFixed(2)}" width="24" height="${(18 / 14 + 0.1).toFixed(2)}" fill="${i % 2 ? "#fff" : "#cc0001"}"/>`).join("")
+    + `<rect width="12" height="10.3" fill="#010066"/><circle cx="5" cy="5.1" r="2.7" fill="#ffcc00"/><circle cx="5.9" cy="5.1" r="2.2" fill="#010066"/>` + _SVG_STAR(8.4, 5.1, 1.5, "#ffcc00"),
+  UY: () => Array.from({ length: 9 }, (_, i) => `<rect y="${i * 2}" width="24" height="2.1" fill="${i % 2 ? "#0038a8" : "#fff"}"/>`).join("")
+    + `<rect width="10" height="10" fill="#fff"/><circle cx="5" cy="5" r="2.8" fill="#fcd116"/>`,
+  CL: () => `<rect width="24" height="9" fill="#fff"/><rect y="9" width="24" height="9" fill="#d52b1e"/><rect width="9" height="9" fill="#0039a6"/>` + _SVG_STAR(4.5, 4.5, 2.5, "#fff"),
+  TG: () => _SVG_H("#006a4e", "#ffce00", "#006a4e", "#ffce00", "#006a4e") + `<rect width="10" height="10.8" fill="#d21034"/>` + _SVG_STAR(5, 5.4, 2.8, "#fff"),
+  WS: () => `<rect width="24" height="18" fill="#ce1126"/><rect width="12" height="9" fill="#002b7f"/>` + _SVG_STAR(6, 2.5, 1, "#fff") + _SVG_STAR(6, 6.8, 1.2, "#fff") + _SVG_STAR(3.5, 4.5, 1, "#fff") + _SVG_STAR(8.5, 4.3, 1, "#fff"),
+  TW: () => `<rect width="24" height="18" fill="#fe0000"/><rect width="12" height="9" fill="#000095"/><circle cx="6" cy="4.5" r="2.4" fill="#fff"/>`,
+  // Triangles & chevrons
+  CZ: () => _SVG_H("#fff", "#d7141a") + `<polygon points="0,0 12,9 0,18" fill="#11457e"/>`,
+  PH: () => _SVG_H("#0038a8", "#ce1126") + `<polygon points="0,0 11,9 0,18" fill="#fff"/><circle cx="4" cy="9" r="2" fill="#fcd116"/>`,
+  CU: () => _SVG_H("#002a8f", "#fff", "#002a8f", "#fff", "#002a8f") + `<polygon points="0,0 11.5,9 0,18" fill="#cf142b"/>` + _SVG_STAR(4, 9, 2.4, "#fff"),
+  PR: () => _SVG_H("#ed0000", "#fff", "#ed0000", "#fff", "#ed0000") + `<polygon points="0,0 11.5,9 0,18" fill="#0050f0"/>` + _SVG_STAR(4, 9, 2.4, "#fff"),
+  BS: () => _SVG_H("#00abc9", "#fae042", "#00abc9") + `<polygon points="0,0 11,9 0,18" fill="#111"/>`,
+  JO: () => _SVG_H("#111", "#fff", "#007a3d") + `<polygon points="0,0 11.5,9 0,18" fill="#ce1126"/>` + _SVG_STAR(4, 9, 1.6, "#fff"),
+  PS: () => _SVG_H("#111", "#fff", "#007a3d") + `<polygon points="0,0 10.5,9 0,18" fill="#ce1126"/>`,
+  TL: () => `<rect width="24" height="18" fill="#dc241f"/><polygon points="0,0 12,9 0,18" fill="#ffc726"/><polygon points="0,0 8.5,9 0,18" fill="#111"/>` + _SVG_STAR(3.2, 9, 2, "#fff"),
+  ZW: () => _SVG_H("#006400", "#ffd200", "#d40000", "#111", "#d40000", "#ffd200", "#006400") + `<polygon points="0,0 10,9 0,18" fill="#fff" stroke="#111" stroke-width="0.8"/>` + _SVG_STAR(3.6, 9, 2.1, "#d40000"),
+  AE: () => _SVG_H("#00732f", "#fff", "#111") + `<rect width="6.5" height="18" fill="#ff0000"/>`,
+  KW: () => _SVG_H("#007a3d", "#fff", "#ce1126") + `<polygon points="0,0 6.5,6 6.5,12 0,18" fill="#111"/>`,
+  OM: () => _SVG_H("#fff", "#db161b", "#008000") + `<rect width="7" height="18" fill="#db161b"/>`,
+  // Discs, stars, crescents, crosses, iconic designs
+  JP: () => `<rect width="24" height="18" fill="#fff"/><circle cx="12" cy="9" r="5" fill="#bc002d"/>`,
+  BD: () => `<rect width="24" height="18" fill="#006a4e"/><circle cx="10.8" cy="9" r="4.8" fill="#f42a41"/>`,
+  CH: () => `<rect width="24" height="18" fill="#d52b1e"/><rect x="10.2" y="3.8" width="3.6" height="10.4" fill="#fff"/><rect x="6.8" y="7.2" width="10.4" height="3.6" fill="#fff"/>`,
+  VN: () => `<rect width="24" height="18" fill="#da251d"/>` + _SVG_STAR(12, 9, 4.8, "#ffff00"),
+  MA: () => `<rect width="24" height="18" fill="#c1272d"/>` + _SVG_STAR(12, 9, 4.2, "#006233"),
+  TR: () => _SVG_CRES("#e30a17", "#fff", 10.5, 9, 4.4, 15.6),
+  TN: () => `<rect width="24" height="18" fill="#e70013"/><circle cx="12" cy="9" r="4.8" fill="#fff"/><circle cx="12.3" cy="9" r="3.4" fill="#e70013"/><circle cx="13.3" cy="9" r="2.7" fill="#fff"/>` + _SVG_STAR(13.8, 9, 1.4, "#e70013"),
+  MV: () => `<rect width="24" height="18" fill="#d21034"/><rect x="3.5" y="3" width="17" height="12" fill="#007e3a"/><circle cx="12.6" cy="9" r="3.5" fill="#fff"/><circle cx="13.8" cy="9" r="3" fill="#007e3a"/>`,
+  SG: () => _SVG_H("#ef3340", "#fff") + `<circle cx="5.4" cy="4.5" r="3" fill="#fff"/><circle cx="6.5" cy="4.5" r="2.5" fill="#ef3340"/>` + _SVG_STAR(8.3, 3.2, 0.8, "#fff") + _SVG_STAR(9.6, 4.4, 0.8, "#fff") + _SVG_STAR(8.2, 5.7, 0.8, "#fff"),
+  CN: () => `<rect width="24" height="18" fill="#de2910"/>` + _SVG_STAR(5.2, 5.2, 2.8, "#ffde00") + _SVG_STAR(9.8, 2.5, 0.9, "#ffde00") + _SVG_STAR(11.1, 4.3, 0.9, "#ffde00") + _SVG_STAR(11.1, 6.6, 0.9, "#ffde00") + _SVG_STAR(9.7, 8.2, 0.9, "#ffde00"),
+  HK: () => `<rect width="24" height="18" fill="#de2910"/>` + _SVG_STAR(12, 9, 4.3, "#fff"),
+  MO: () => `<rect width="24" height="18" fill="#00785e"/><path d="M8,11.5 Q12,6.5 16,11.5 Z" fill="#fff"/>` + _SVG_STAR(12, 4.8, 1.3, "#ffde00"),
+  BR: () => `<rect width="24" height="18" fill="#009c3b"/><polygon points="12,2.2 21.6,9 12,15.8 2.4,9" fill="#ffdf00"/><circle cx="12" cy="9" r="3.8" fill="#002776"/><path d="M8.5,8.3 Q12,7.2 15.5,9.5" fill="none" stroke="#fff" stroke-width="0.9"/>`,
+  KR: () => `<rect width="24" height="18" fill="#fff"/><circle cx="12" cy="9" r="4.2" fill="#cd2e3a"/><path d="M7.8,9 A4.2,4.2 0 0,0 16.2,9 A2.1,2.1 0 0,1 12,9 A2.1,2.1 0 0,0 7.8,9" fill="#0047a0"/><g stroke="#111" stroke-width="1"><line x1="3.5" y1="4.8" x2="6" y2="2.5"/><line x1="18" y1="2.5" x2="20.5" y2="4.8"/><line x1="3.5" y1="13.2" x2="6" y2="15.5"/><line x1="18" y1="15.5" x2="20.5" y2="13.2"/></g>`,
+  IL: () => `<rect width="24" height="18" fill="#fff"/><rect y="2" width="24" height="2.4" fill="#0038b8"/><rect y="13.6" width="24" height="2.4" fill="#0038b8"/><polygon points="12,5.6 14.8,10.8 9.2,10.8" fill="none" stroke="#0038b8" stroke-width="0.9"/><polygon points="12,12.4 14.8,7.2 9.2,7.2" fill="none" stroke="#0038b8" stroke-width="0.9"/>`,
+  GE: () => `<rect width="24" height="18" fill="#fff"/><rect x="10.2" width="3.6" height="18" fill="#ff0000"/><rect y="7.2" width="24" height="3.6" fill="#ff0000"/><g fill="#ff0000"><rect x="4" y="2.5" width="2.2" height="0.8"/><rect x="4.7" y="1.8" width="0.8" height="2.2"/><rect x="17.8" y="2.5" width="2.2" height="0.8"/><rect x="18.5" y="1.8" width="0.8" height="2.2"/><rect x="4" y="14.7" width="2.2" height="0.8"/><rect x="4.7" y="14" width="0.8" height="2.2"/><rect x="17.8" y="14.7" width="2.2" height="0.8"/><rect x="18.5" y="14" width="0.8" height="2.2"/></g>`,
+  ZA: () => `<rect width="24" height="9" fill="#e03c31"/><rect y="9" width="24" height="9" fill="#001489"/><path d="M0,0 L11,9 L0,18 M11,9 L24,9" fill="none" stroke="#fff" stroke-width="5.2"/><path d="M0,0 L11,9 L0,18 M11,9 L24,9" fill="none" stroke="#007749" stroke-width="3.2"/><polygon points="0,2.5 7.5,9 0,15.5" fill="#ffb81c"/><polygon points="0,4.2 5.4,9 0,13.8" fill="#111"/>`,
+  JM: () => `<rect width="24" height="18" fill="#009b3a"/><polygon points="0,0 10,9 0,18" fill="#111"/><polygon points="24,0 14,9 24,18" fill="#111"/><path d="M0,0 L24,18 M24,0 L0,18" stroke="#fed100" stroke-width="2.8"/>`,
+  BA: () => `<rect width="24" height="18" fill="#002395"/><polygon points="7,0 19,0 19,18" fill="#fecb00"/>` + _SVG_STAR(5.2, 2.2, 1.1, "#fff") + _SVG_STAR(7.7, 5.8, 1.1, "#fff") + _SVG_STAR(10.2, 9.5, 1.1, "#fff") + _SVG_STAR(12.7, 13.2, 1.1, "#fff") + _SVG_STAR(15.2, 16.5, 1.1, "#fff"),
+  XK: () => `<rect width="24" height="18" fill="#244aa5"/><polygon points="12,5.8 15.8,9.5 12.2,13.6 8.5,10" fill="#d0a650"/><g fill="#fff"><circle cx="8" cy="4" r="0.8"/><circle cx="9.6" cy="3.3" r="0.8"/><circle cx="11.2" cy="2.9" r="0.8"/><circle cx="12.8" cy="2.9" r="0.8"/><circle cx="14.4" cy="3.3" r="0.8"/><circle cx="16" cy="4" r="0.8"/></g>`,
+  MK: () => `<rect width="24" height="18" fill="#d20000"/><g stroke="#ffe600" stroke-width="2"><line x1="0" y1="0" x2="24" y2="18"/><line x1="24" y1="0" x2="0" y2="18"/><line x1="12" y1="0" x2="12" y2="18"/><line x1="0" y1="9" x2="24" y2="9"/></g><circle cx="12" cy="9" r="3.6" fill="#ffe600" stroke="#d20000" stroke-width="0.9"/>`,
+  AL: () => `<rect width="24" height="18" fill="#e41e20"/><path d="M12,4.5 L14.5,6.8 L16.2,5.8 L15.5,9.5 L13.5,10.5 L14.5,13.5 L12,12 L9.5,13.5 L10.5,10.5 L8.5,9.5 L7.8,5.8 L9.5,6.8 Z" fill="#111"/>`,
+  ME: () => `<rect width="24" height="18" fill="#d4af37"/><rect x="1.5" y="1.5" width="21" height="15" fill="#c40308"/><circle cx="12" cy="9" r="3.2" fill="#d4af37"/>`,
+  KZ: () => `<rect width="24" height="18" fill="#00afca"/><rect x="1.6" y="1.5" width="1.6" height="15" fill="#fec50c"/><circle cx="13" cy="8.5" r="3.2" fill="#fec50c"/><path d="M8.5,12.5 Q13,15 17.5,12.5" fill="none" stroke="#fec50c" stroke-width="1.3"/>`,
+  KG: () => `<rect width="24" height="18" fill="#e8112d"/><circle cx="12" cy="9" r="4.2" fill="#ffef00"/><circle cx="12" cy="9" r="2.7" fill="#e8112d"/><path d="M9.6,9 L14.4,9 M12,6.6 L12,11.4" stroke="#ffef00" stroke-width="0.8"/>`,
+  TM: () => `<rect width="24" height="18" fill="#00843d"/><rect x="4" width="3.5" height="18" fill="#d22630"/><circle cx="11.5" cy="5.5" r="2.2" fill="#fff"/><circle cx="12.3" cy="5" r="1.9" fill="#00843d"/>`,
+  BY: () => `<rect width="24" height="12" fill="#d22730"/><rect y="12" width="24" height="6" fill="#009739"/><rect width="3.5" height="18" fill="#fff"/><path d="M0.5,0 L3,3 L0.5,6 L3,9 L0.5,12 L3,15 L0.5,18" fill="none" stroke="#d22730" stroke-width="1.1"/>`,
+  SA: () => `<rect width="24" height="18" fill="#006c35"/><rect x="5" y="6.5" width="14" height="2.2" rx="1" fill="#fff"/><rect x="6" y="11" width="12" height="1.2" fill="#fff"/>`,
+  QA: () => `<rect width="24" height="18" fill="#8a1538"/><polygon points="0,0 7.5,0 10,1.5 7.5,3 10,4.5 7.5,6 10,7.5 7.5,9 10,10.5 7.5,12 10,13.5 7.5,15 10,16.5 7.5,18 0,18" fill="#fff"/>`,
+  BH: () => `<rect width="24" height="18" fill="#ce1126"/><polygon points="0,0 6.5,0 9.5,1.8 6.5,3.6 9.5,5.4 6.5,7.2 9.5,9 6.5,10.8 9.5,12.6 6.5,14.4 9.5,16.2 6.5,18 0,18" fill="#fff"/>`,
+  CY: () => `<rect width="24" height="18" fill="#fff"/><path d="M7.5,9.5 L12,6.5 L16.5,7.2 L14,10.8 L9.5,11.2 Z" fill="#d57800"/><path d="M9,13.5 Q12,12 15,13.5" fill="none" stroke="#4e5b31" stroke-width="1.1"/>`,
+  DO: () => `<rect width="12" height="9" fill="#002d62"/><rect x="12" width="12" height="9" fill="#ce1126"/><rect y="9" width="12" height="9" fill="#ce1126"/><rect x="12" y="9" width="12" height="9" fill="#002d62"/><rect x="10.2" width="3.6" height="18" fill="#fff"/><rect y="7.2" width="24" height="3.6" fill="#fff"/><circle cx="12" cy="9" r="1.4" fill="#2e7d32"/>`,
+  PA: () => `<rect width="12" height="9" fill="#fff"/><rect x="12" width="12" height="9" fill="#d21034"/><rect y="9" width="12" height="9" fill="#005293"/><rect x="12" y="9" width="12" height="9" fill="#fff"/>` + _SVG_STAR(6, 4.5, 2, "#005293") + _SVG_STAR(18, 13.5, 2, "#d21034"),
+  BT: () => `<polygon points="0,0 24,0 0,18" fill="#ffd520"/><polygon points="24,0 24,18 0,18" fill="#ff4e12"/><path d="M7,12 Q12,6 17,6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`,
+  NP: () => `<rect width="24" height="18" fill="#0b111c"/><polygon points="4,1 18,9 9,9 18,17 4,17" fill="#dc143c" stroke="#003893" stroke-width="1.4"/>`,
+  LK: () => `<rect width="24" height="18" fill="#ffbe29"/><rect x="1.5" y="1.5" width="3.2" height="15" fill="#00534e"/><rect x="4.7" y="1.5" width="3.2" height="15" fill="#eb7400"/><rect x="9" y="1.5" width="13.5" height="15" fill="#8d153a"/><circle cx="15.8" cy="9" r="3" fill="#ffbe29"/>`,
+  BN: () => `<rect width="24" height="18" fill="#f7e017"/><path d="M0,3 L24,12.5" stroke="#fff" stroke-width="3.6"/><path d="M0,6.2 L24,15.7" stroke="#111" stroke-width="3.2"/><circle cx="12" cy="9" r="2.8" fill="#cf1126"/>`,
+  KI: () => `<rect width="24" height="10" fill="#ce1126"/><circle cx="12" cy="9.5" r="3.4" fill="#fcd116"/><rect y="10" width="24" height="8" fill="#003f87"/><path d="M0,11.5 Q3,10 6,11.5 T12,11.5 T18,11.5 T24,11.5 M0,14.8 Q3,13.3 6,14.8 T12,14.8 T18,14.8 T24,14.8" fill="none" stroke="#fff" stroke-width="1.3"/>`,
+  UN: () => `<rect width="24" height="18" fill="#1e293b"/><circle cx="12" cy="9" r="5" fill="none" stroke="#94a3b8" stroke-width="1.1"/><ellipse cx="12" cy="9" rx="2.3" ry="5" fill="none" stroke="#94a3b8" stroke-width="0.9"/><line x1="7" y1="9" x2="17" y2="9" stroke="#94a3b8" stroke-width="0.9"/>`,
+};
+const _flagCache = {};
+function countryIso(country) {
+  if (!country) return "";
+  return COUNTRY_ISO[String(country).trim().toLowerCase()] || "";
+}
+function flagSvgHtml(country, large = false) {
+  const iso = countryIso(country);
+  if (!iso || !FLAG_SVG[iso]) return "";
+  const key = iso + (large ? ":lg" : "");
+  if (!_flagCache[key]) {
+    _flagCache[key] = `<svg class="flagSvg${large ? " lg" : ""}" viewBox="0 0 24 18" aria-hidden="true">${FLAG_SVG[iso]()}</svg>`;
+  }
+  return _flagCache[key];
+}
+function flagNode(country, { withText = false, large = false } = {}) {
+  const name = String(country || "").trim();
+  if (!name) return withText ? document.createTextNode("–") : "";
+  const svg = flagSvgHtml(name, large);
+  const wrap = el("span", { className: "flagWrap", title: name });
+  if (svg) wrap.innerHTML = svg;
+  else wrap.append(el("span", { className: "flagCode" }, name.slice(0, 2).toUpperCase()));
+  if (withText) wrap.append(document.createTextNode(name));
+  return wrap;
 }
 
 async function openIncome() {
@@ -2514,7 +2780,7 @@ async function openTransfers() {
         status(`${r.nick} was removed from the transfer list. A backup was made first.`, "ok");
       }) }, "Remove");
       return el("tr", {},
-        el("td", {}, nameCell),
+        el("td", {}, el("span", { style: "display:inline-flex; align-items:center; gap:6px" }, flagNode(r.country), nameCell)),
         el("td", {}, r.teamName),
         el("td", {}, r.role || "–"),
         el("td", {}, el("span", { className: "ratPill " + (r.rating >= 80 ? "hi" : r.rating >= 60 ? "good" : "") }, r.rating)),
@@ -2653,7 +2919,8 @@ async function openTeam(tag) {
   show("teamView");
   setAvatar(data.tag || data.name);
   $("title").textContent = data.name;
-  $("subtitle").replaceChildren([data.tag, data.rank && `VRS/ERS #${data.rank}`, `Rating ${data.rating.toFixed(1)}`].filter(Boolean).join(" · "),
+  const teamSub = [data.tag, data.country, data.rank && `VRS/ERS #${data.rank}`, `Rating ${data.rating.toFixed(1)}`].filter(Boolean).join(" · ");
+  $("subtitle").replaceChildren(...(data.country ? [flagNode(data.country), " ", teamSub] : [teamSub]),
     el("span", { className: "expBadge", title: "Experimental: editing other teams is not yet verified in game." }, "Experimental"));
   const fields = [...data.fields];
   if (data.ers !== null && data.ers !== undefined) {
@@ -2754,7 +3021,7 @@ function renderOverview() {
       if (p.willRetire) tags.push(el("span", { className: "tag bad" }, "Retiring"));
       if (p.retired) tags.push(el("span", { className: "tag bad" }, "Retired"));
       return el("tr", { className: "clickable" + (p.team === ovData.myTag ? " mine" : ""), onclick: guard(() => pick(p.ref)) },
-        el("td", {}, el("b", {}, p.nick)), el("td", {}, p.teamName), el("td", {}, p.country || "–"),
+        el("td", {}, el("b", {}, p.nick)), el("td", {}, p.teamName), el("td", {}, flagNode(p.country, { withText: true })),
         el("td", {}, p.age ?? "–"), el("td", {}, p.role || "–"),
         el("td", {}, el("span", { className: "ratPill " + (p.rating >= 80 ? "hi" : p.rating >= 60 ? "good" : "") }, p.rating)),
         el("td", {}, p.title || "–"), el("td", {}, p.potential != null ? p.potential + " %" : "–"),
@@ -2772,7 +3039,7 @@ function renderOverview() {
         onclick: () => { ovTab = "players"; ovTeamTag = t.tag; $("ovSearch").value = ""; $("ovPlayerFilter").value = "all"; $("ovPlayerRole").value = "all"; ovLimit = 100; renderOverview(); status(`Showing players on ${t.name}.`); }
       },
         el("td", {}, t.rank < 9999 ? "#" + t.rank : "–"), el("td", {}, el("b", {}, t.name), " ", el("small", { className: "sub" }, t.tag)),
-        el("td", {}, t.country || "–"),
+        el("td", {}, flagNode(t.country, { withText: true })),
         el("td", {}, el("span", { className: "ratPill " + (t.rating >= 17 ? "hi" : t.rating >= 13 ? "good" : "") }, t.rating.toFixed(1))),
         el("td", {}, t.pr),
         el("td", {}, Math.round(t.ers)), el("td", {}, t.squad),
@@ -2794,7 +3061,7 @@ function renderOverview() {
       className: "clickable" + (s.team === ovData.myTag ? " mine" : ""), onclick: guard(() => pick(s.ref))
     },
       el("td", {}, el("b", {}, s.nick)), el("td", {}, s.role || "–"), el("td", {}, s.teamName),
-      el("td", {}, s.country || "–"), el("td", {}, s.age ?? "–"),
+      el("td", {}, flagNode(s.country, { withText: true })), el("td", {}, s.age ?? "–"),
       el("td", {}, el("span", { className: "ratPill " + (s.rating >= 80 ? "hi" : s.rating >= 60 ? "good" : "") }, s.rating)),
       el("td", {}, s.wage ? "$" + s.wage.toLocaleString("en-US") : "–"))));
   }
@@ -2938,7 +3205,8 @@ async function renderStart() {
   startData = club;
   const me = people.people.find(p => p.me);
   $("title").textContent = club.team;
-  $("subtitle").textContent = [me && "Manager " + me.nick, people.gameDate, club.rank && "World rank #" + club.rank].filter(Boolean).join(" · ");
+  const startSub = [club.country, me && "Manager " + me.nick, people.gameDate, club.rank && "World rank #" + club.rank].filter(Boolean).join(" · ");
+  $("subtitle").replaceChildren(...(club.country ? [flagNode(club.country), " ", startSub] : [startSub]));
   const total = club.budgets.reduce((n, b) => n + b.value, 0);
   $("startMoney").textContent = usd(total);
   const free = club.budgets.find(b => b.key === "unallocated");
@@ -2949,7 +3217,7 @@ async function renderStart() {
   $("startPlayersSub").textContent = `${starters.length} starters · ${bench.length} on the bench`;
   $("startMaxSquad").disabled = !squad.length;
   const chip = r => el("button", { type: "button", className: "chip" + (r.starter ? " starter" : ""), disabled: !r.ref,
-    onclick: guard(() => pick(r.ref)) }, r.nick, r.role ? el("small", {}, r.role) : "");
+    onclick: guard(() => pick(r.ref)) }, flagNode(r.country), r.nick, r.role ? el("small", {}, r.role) : "");
   const chips = [];
   if (starters.length) chips.push(el("div", { className: "chipSep" }, "Starters"), ...starters.map(chip));
   if (bench.length) chips.push(el("div", { className: "chipSep" }, "Bench"), ...bench.map(chip));
