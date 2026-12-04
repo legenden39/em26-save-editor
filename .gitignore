@@ -16,3 +16,7 @@ GEMINI.md
 
 # The save folder each player picked (local path)
 settings.json
+
+# Release builds
+dist/
+.build-cache/

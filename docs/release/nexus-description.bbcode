@@ -1,0 +1,49 @@
+[size=5][b]EM26 Save Editor[/b][/size]
+[size=3]A save editor for Esports Manager 2026 – by JuiceZm[/size]
+
+Edit your club, players, staff, money, transfers, sponsors, gear and much more. The editor runs on your own PC in its own window, makes a [b]backup before every change[/b] and refuses to save while the game is running.
+
+[size=4][b]Features[/b][/size]
+[list]
+[*][b]Players and staff[/b] – every attribute, add missing stats, copy/paste stats, contracts and wages, potential, mood, status, reputation, transfer requests, wage demands and retirement plans. Create new players and staff, move or release anyone.
+[*][b]Club[/b] – money and budgets, PR rating, ERS points, lineup and bench, map training and map pool, trophies, career settings, and resets for bankruptcy, inactivity and lawsuit warnings.
+[*][b]Market[/b] – transfer list prices, add or remove listed players.
+[*][b]Sponsors and prizes[/b] – sign or drop sponsors, objective progress and rewards, tournament prize pools.
+[*][b]Gear and shop[/b] – equip any item, stock the best gear for free, boost gear bonuses, change shop prices.
+[*][b]Overview[/b] – searchable tables of all players, teams and staff; edit any team.
+[*]Team-wide training plan and bulk edits for the whole squad.
+[*][b]Safety[/b] – automatic backups with one-click restore, and a full check of the file before it is written.
+[*][b]Updates[/b] – the editor tells you when a new version is out and can update itself with one click.
+[/list]
+
+Features marked [b]Experimental[/b] in the editor change the save file correctly but have not been confirmed in the game yet. Feedback is very welcome!
+
+[size=4][b]Installation (Windows)[/b][/size]
+[list=1]
+[*]Download the main file and extract it to a normal folder, for example [i]Documents\EM26-Save-Editor[/i] (not Program Files).
+[*][b]Close Esports Manager 2026 completely.[/b]
+[*]Double-click [b]Start EM26 Save Editor.bat[/b].
+[/list]
+Nothing to install – Python is included. The editor opens in its own window; close the window to stop it.
+If Windows says "Windows protected your PC", click [i]More info → Run anyway[/i]. The full source code is on GitHub.
+
+[size=4][b]Linux / Steam Deck[/b][/size]
+Extract the zip and run [i]start-linux.sh[/i] (needs python3, which SteamOS has). On the Steam Deck use Desktop Mode. The editor finds your saves inside the Proton folder. Less tested than Windows – please report problems.
+
+[size=4][b]FAQ[/b][/size]
+[b]It can't find my saves.[/b]
+Open [i]Settings[/i] in the editor and paste your save folder. On Windows it is [i]%USERPROFILE%\AppData\LocalLow\NeuronaGames\EsportsManager\Save[/i].
+
+[b]Something went wrong in my game.[/b]
+Open [i]Backups[/i] in the editor and restore the newest backup. Then tell me what you changed in the bugs tab.
+
+[b]Does it work with Steam achievements?[/b]
+No. The editor can change achievement progress in the save, but Steam only unlocks an achievement when the game itself counts it.
+
+[b]Is it safe?[/b]
+It only runs on your PC (127.0.0.1). The only internet access is the optional update check to the project's GitHub page, which sends no personal data and can be turned off in Settings.
+
+[size=4][b]Links[/b][/size]
+Source code, issues and changelog: [url=https://github.com/legenden39/em26-save-editor]github.com/legenden39/em26-save-editor[/url]
+
+[size=2]Fan-made tool. Not affiliated with Neurona Games. Use at your own risk and keep your backups. Licensed under MIT.[/size]
