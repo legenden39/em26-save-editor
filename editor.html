@@ -1120,6 +1120,12 @@
 "use strict";
 const token = location.hash.slice(1);
 const $ = id => document.getElementById(id);
+// Tell the editor this window is open. When the last window closes, the editor stops by itself.
+const lifeline = path => fetch("/api/" + path, { method: "POST", headers: { "X-Token": token }, body: "{}", keepalive: true }).catch(() => {});
+lifeline("ping");
+setInterval(() => lifeline("ping"), 10000);
+addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lifeline("ping"); });
+addEventListener("pagehide", () => lifeline("bye"));
 const VIEWS = ["personView", "overviewView", "transfersView", "trainingView", "teamView", "achievementsView", "createView", "staffView", "bulkView", "financesView", "incomeView", "gearView", "backupView"];
 const NAV = { goOverview: "overviewView", goTransfers: "transfersView", goFinances: "financesView", goTraining: "trainingView", goIncome: "incomeView", goAchievements: "achievementsView", goGear: "gearView", goCreate: "createView", goStaff: "staffView", goBulk: "bulkView", goBackups: "backupView" };
 const ROLES = { 1: "Coach", 2: "Physiotherapist", 4: "Scout", 8: "Psychologist", 16: "Analyst", 32: "PR Manager", 64: "CFO", 128: "Lawyer", 256: "Event Manager" };

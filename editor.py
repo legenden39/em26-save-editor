@@ -1,5 +1,5 @@
 """Lokal editor til gemte spil i Esports Manager 2026. Start: python editor.py"""
-import datetime, json, os, re, secrets, shutil, subprocess, sys, threading, time, webbrowser
+import datetime, glob, json, os, re, secrets, shutil, subprocess, sys, threading, time, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -7,8 +7,27 @@ sys.dont_write_bytecode = True
 from savefile import EMPTY_DATE, Doc, FormatError, Raw, container_header, pack, pack_date, parse, raw_of, read_date, skip
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SAVE_ROOT = os.path.expandvars(r"%USERPROFILE%\AppData\LocalLow\NeuronaGames\EsportsManager\Save")
+
+
+def find_save_root():
+    """The game's save folder: EM26_SAVE_DIR if set, else Windows, else a Steam Proton prefix (Linux / Steam Deck)."""
+    if os.environ.get("EM26_SAVE_DIR"):
+        return os.path.abspath(os.environ["EM26_SAVE_DIR"])
+    tail = os.path.join("AppData", "LocalLow", "NeuronaGames", "EsportsManager", "Save")
+    if os.name == "nt":
+        return os.path.join(os.environ.get("USERPROFILE", os.path.expanduser("~")), tail)
+    home = os.path.expanduser("~")
+    prefix = os.path.join("steamapps", "compatdata", "*", "pfx", "drive_c", "users", "steamuser", tail)
+    libraries = [os.path.join(home, p) for p in (".steam/steam", ".local/share/Steam",
+                                                 ".var/app/com.valvesoftware.Steam/.local/share/Steam")]
+    libraries += glob.glob("/run/media/*") + glob.glob("/run/media/*/*") + glob.glob("/media/*/*")  # SD cards, drives
+    hits = [h for lib in libraries for h in glob.glob(os.path.join(lib, prefix))]
+    return max(hits, key=os.path.getmtime) if hits else os.path.join(home, tail)
+
+
+SAVE_ROOT = find_save_root()
 PORT = 8765
+PING_SECONDS, CLOSE_GRACE_SECONDS = 10, 25  # the page pings; after a window closes, wait this long before stopping
 BACKUPS_KEPT = 10  # pr. gemt spil, plus den allerførste
 
 # ---------------------------------------------------------------- filens opbygning
@@ -134,8 +153,13 @@ class UserError(Exception):
 
 
 def game_running():
-    r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq EsportsManager.exe"], capture_output=True)
-    return b"EsportsManager.exe" in r.stdout
+    if os.name == "nt":
+        r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq EsportsManager.exe"], capture_output=True)
+        return b"EsportsManager.exe" in r.stdout
+    try:  # Linux / Steam Deck: the game runs as EsportsManager.exe under Proton
+        return subprocess.run(["pgrep", "-f", "EsportsManager.exe"], capture_output=True).returncode == 0
+    except FileNotFoundError:
+        return False
 
 
 def text_or_empty(node):
@@ -2273,6 +2297,12 @@ def make_server(store, port=0):
                     return self.reply(200, f.read(), "text/html; charset=utf-8")
             if self.headers.get("X-Token") != TOKEN:
                 return self.reply(403, {"error": "Åbn editoren via linket fra terminalen."})
+            if url.path == "/api/ping":
+                self.server.alive()
+                return self.reply(200, {"ok": True})
+            if url.path == "/api/bye":
+                self.server.goodbye()
+                return self.reply(200, {"ok": True})
             try:
                 if url.path == "/api/slots":
                     return self.reply(200, store.slots())
@@ -2326,6 +2356,25 @@ def make_server(store, port=0):
 
     class Server(ThreadingHTTPServer):
         allow_reuse_address = False
+        # Let a save in progress finish before the program exits.
+        daemon_threads = False
+        block_on_close = True
+        auto_close = False  # stop when the last editor window closes (not in test mode)
+        last_ping = 0.0
+
+        def alive(self):
+            self.last_ping = time.monotonic()
+
+        def goodbye(self):
+            """A window closed. Stop unless a window pings within the grace period (reload, other window)."""
+            if not self.auto_close:
+                return
+            bye = time.monotonic()
+
+            def check():
+                if self.last_ping < bye:
+                    self.shutdown()
+            threading.Timer(CLOSE_GRACE_SECONDS, check).start()
 
     return Server(("127.0.0.1", port), Handler)
 
@@ -2343,25 +2392,39 @@ def load_token():
 TOKEN = load_token()
 
 
+def app_browsers():
+    """Chromium browsers that can show the editor as its own app window, best first: Chrome, Edge, Brave, Chromium."""
+    if os.name == "nt":
+        pf, pf86, local = (os.environ.get(k, "") for k in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"))
+        paths = [os.path.join(base, *rest) for rest in (("Google", "Chrome", "Application", "chrome.exe"),
+                                                        ("Microsoft", "Edge", "Application", "msedge.exe"),
+                                                        ("BraveSoftware", "Brave-Browser", "Application", "brave.exe"))
+                 for base in (pf, pf86, local) if base]
+    elif sys.platform == "darwin":
+        paths = [f"/Applications/{app}.app/Contents/MacOS/{app}"
+                 for app in ("Google Chrome", "Microsoft Edge", "Brave Browser", "Chromium")]
+    else:
+        paths = [shutil.which(n) or "" for n in ("google-chrome", "google-chrome-stable", "microsoft-edge",
+                                                  "microsoft-edge-stable", "brave-browser", "chromium", "chromium-browser")]
+    return [p for p in paths if p and os.path.isfile(p)]
+
+
 def open_browser(address):
-    """Åbn editoren synligt i forgrunden i Chrome/Edge (arver aldrig SW_HIDE fra baggrundsprocesser)."""
-    si = subprocess.STARTUPINFO()
-    si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-    si.wShowWindow = 1  # SW_SHOWNORMAL
-    candidates = [
-        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
-        os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"),
-        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
-    ]
-    for exe in candidates:
-        if os.path.isfile(exe):
-            try:
-                subprocess.Popen([exe, "--new-window", address], startupinfo=si)
-                return
-            except Exception:
-                pass
+    """Open the editor in its own app window (no address bar or tabs). Falls back to a normal browser tab."""
+    kw = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    if os.name == "nt":
+        si = subprocess.STARTUPINFO()
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 1  # SW_SHOWNORMAL: never inherit a hidden window from pythonw
+        kw["startupinfo"] = si
+    else:
+        kw["start_new_session"] = True
+    for exe in app_browsers():
+        try:
+            subprocess.Popen([exe, f"--app={address}", "--window-size=1440,920"], **kw)
+            return
+        except Exception:
+            pass
     try:
         os.startfile(address)
     except Exception:
@@ -2396,8 +2459,10 @@ if __name__ == "__main__":
         print("Editoren kører. Åbn:", address, flush=True)
         print("Luk den igen med Ctrl+C.", flush=True)
     if not test_root:
+        server.auto_close = True
         threading.Timer(0.25, open_browser, args=(address,)).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
+    server.server_close()  # waits for a save in progress
