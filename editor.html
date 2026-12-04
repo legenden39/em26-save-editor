@@ -326,6 +326,66 @@
   }
   .asideFoot a { color: var(--accent-text); text-decoration: none; font-weight: 700; }
   .asideFoot a:hover { text-decoration: underline; }
+  .verBtn {
+    background: var(--panel); border: 1px solid var(--line-strong); color: var(--muted);
+    padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .verBtn:hover { border-color: var(--accent); color: var(--accent-text); filter: none; }
+
+  /* Experimental badges */
+  .expBadge {
+    display: inline-flex; align-items: center; vertical-align: middle;
+    font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+    padding: 1px 6px; border-radius: 3px;
+    background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, .42); color: var(--warn);
+    margin-left: 6px; line-height: 1.4;
+  }
+  aside button.nav .expBadge { margin-left: auto; font-size: 9px; padding: 1px 5px; }
+
+  /* Guide & What's New formatting */
+  .guideGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .guideCard { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .guideCard h3 { margin: 0 0 10px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; color: var(--accent-text); }
+  .guideCard p { margin: 0 0 10px; color: var(--text); font-size: 13.5px; line-height: 1.55; }
+  .guideCard p:last-child { margin-bottom: 0; }
+  .guideList { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 13px; line-height: 1.5; color: var(--text); }
+  .guideList b { color: var(--text); }
+  .guideCard code, .releaseCard code {
+    background: var(--card-inner); border: 1px solid var(--line); border-radius: 4px;
+    padding: 1px 5px; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; color: var(--accent-text);
+    overflow-wrap: anywhere; word-break: break-word;
+  }
+  .menuMap { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .menuItem { background: var(--card-inner); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+  .menuItem b { display: block; font-size: 13px; margin-bottom: 3px; }
+  .menuItem span { font-size: 12.5px; color: var(--muted); }
+
+  .releaseCard { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .releaseHead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .releaseHead h2 { margin: 0; font-size: 17px; font-weight: 800; }
+  .releaseCard h4 { margin: 12px 0 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--accent-text); }
+  .releaseCard ul { margin: 0 0 6px; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.5; }
+
+  /* Welcome Tour Modal */
+  .modalBack {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(4, 7, 12, .76); backdrop-filter: blur(6px);
+    display: grid; place-items: center; padding: 20px;
+  }
+  .modalBox {
+    width: 100%; max-width: 540px;
+    background: var(--panel); border: 1px solid var(--accent-ring); border-top: 3px solid var(--accent);
+    border-radius: 8px; padding: 22px 24px; box-shadow: 0 22px 60px rgba(0,0,0,.55);
+  }
+  .tourTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .tourStep { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--accent-text); }
+  .tourDots { display: flex; gap: 6px; }
+  .tourDot { width: 8px; height: 8px; border-radius: 99px; background: var(--line-strong); transition: background .15s, width .15s; }
+  .tourDot.on { width: 22px; background: var(--accent); }
+  .modalBox h2 { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
+  .modalBox p { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+  .tourPoints { margin: 0 0 18px; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; line-height: 1.5; }
+  .tourFoot { display: flex; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
 
   /* Main content */
   main {
@@ -672,24 +732,26 @@
       <div class="navCat">Club &amp; Team</div>
       <button class="nav" id="goOverview"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Overview</button>
       <button class="nav" id="goFinances"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 18h20M12 3 3 8v2h18V8z"/></svg>Club &amp; Finances</button>
-      <button class="nav" id="goTraining"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Training Plan</button>
+      <button class="nav" id="goTraining"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Training Plan<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
       <button class="nav" id="goBulk"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Bulk Team Edit</button>
     </div>
 
     <div class="navGroup">
       <div class="navCat">Market &amp; Income</div>
-      <button class="nav" id="goTransfers"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/><path d="M18 7l-3 3M6 17l3-3"/></svg>Transfer List</button>
-      <button class="nav" id="goIncome"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 0 1-12 0zM6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3"/></svg>Sponsors &amp; Prizes</button>
-      <button class="nav" id="goGear"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="14" width="4" height="6" rx="2"/><rect x="18" y="14" width="4" height="6" rx="2"/></svg>Gear &amp; Shop</button>
+      <button class="nav" id="goTransfers"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/><path d="M18 7l-3 3M6 17l3-3"/></svg>Transfer List<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
+      <button class="nav" id="goIncome"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 0 1-12 0zM6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3"/></svg>Sponsors &amp; Prizes<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
+      <button class="nav" id="goGear"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="14" width="4" height="6" rx="2"/><rect x="18" y="14" width="4" height="6" rx="2"/></svg>Gear &amp; Shop<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
     </div>
 
     <div class="navGroup">
       <div class="navCat">Create &amp; System</div>
       <button class="nav" id="goCreate"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>New Player</button>
-      <button class="nav" id="goStaff"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5"/></svg>New Staff</button>
-      <button class="nav" id="goAchievements"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>Achievements</button>
+      <button class="nav" id="goStaff"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5"/></svg>New Staff<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
+      <button class="nav" id="goAchievements"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>Achievements<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
       <button class="nav" id="goBackups"><svg viewBox="0 0 24 24"><path d="M4 7a8 8 0 1 1-1 7"/><path d="M4 3v4h4M12 8v5l3 2"/></svg>Backups</button>
       <button class="nav" id="goFolder"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Settings</button>
+      <button class="nav" id="goGuide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>Guide</button>
+      <button class="nav" id="goWhatsNew"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>What's New</button>
     </div>
 
     <div class="rosterBox">
@@ -705,7 +767,7 @@
     </div>
 
     <div class="asideFoot">
-      <span id="versionSlot">EM26</span>
+      <button type="button" class="verBtn" id="versionBtn" title="View changelog (What's New)">v…</button>
       <a href="https://www.nexusmods.com/profile/JuiceZm" target="_blank" rel="noopener">by JuiceZm · Nexus</a>
     </div>
   </aside>
@@ -738,7 +800,7 @@
         <button data-tab="stats" class="on">Attributes</button>
         <button data-tab="contract">Contract &amp; Transfer</button>
         <button data-tab="profile">Profile</button>
-        <button data-tab="training" id="trainingTab">Training</button>
+        <button data-tab="training" id="trainingTab">Training<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
       </div>
       <div id="stats">
         <div class="panel subtle">
@@ -746,8 +808,8 @@
             <label for="allValue" style="margin:0">Set all stats to</label>
             <input id="allValue" type="number" min="1" max="20" step="0.1" value="20" style="width:84px">
             <button id="allApply" type="button">Apply</button>
-            <button id="copyAllStats" type="button">Copy all</button>
-            <button id="pasteAllStats" type="button" disabled>Paste all</button>
+            <button id="copyAllStats" type="button" title="Experimental: stat copy/paste is not yet verified in game.">Copy all</button>
+            <button id="pasteAllStats" type="button" disabled title="Experimental: stat copy/paste is not yet verified in game.">Paste all</button>
             <span style="flex:1"></span>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap">
               <label for="addSelect" style="margin:0; white-space:nowrap">Add stat</label>
@@ -764,11 +826,11 @@
           <div class="grid" id="contractGrid"></div>
         </div>
         <div class="panel" id="flagsBox" hidden>
-          <h3 class="section" style="margin-top:0">Transfer Requests, Wage Demands &amp; Retirement</h3>
+          <h3 class="section" style="margin-top:0">Transfer Requests, Wage Demands &amp; Retirement<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Experimental</span></h3>
           <div id="flagsList"></div>
         </div>
         <div class="panel" id="moveBox" hidden>
-          <h3 class="section" style="margin-top:0">Move to Another Team</h3>
+          <h3 class="section" style="margin-top:0">Move to Another Team<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Experimental</span></h3>
           <p class="hint">Move this person directly to any team in the game with a new contract.</p>
           <div class="row" style="margin-bottom:0">
             <input id="moveSearch" placeholder="Search for team…" aria-label="Search target team" style="width:170px">
@@ -779,6 +841,7 @@
           </div>
         </div>
         <div class="panel" id="releaseBox" hidden>
+          <h3 class="section" style="margin-top:0">Release<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Experimental</span></h3>
           <p class="hint" id="releaseText"></p>
           <button id="releaseButton" class="danger">Release to Free Agents</button>
         </div>
@@ -806,7 +869,7 @@
       <div id="finEconomy">
         <div class="panel accent">
           <div class="row" style="margin:0; align-items:end">
-            <div><label for="total">Total club funds ($)</label><input id="total" class="total" type="number" min="0" step="1000"></div>
+            <div><label for="total">Total club funds ($)<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></label><input id="total" class="total" type="number" min="0" step="1000"></div>
             <div><label for="pot">Add/subtract difference in</label><select id="pot"></select></div>
           </div>
           <p class="hint" style="margin:10px 0 0">Club funds are the sum of the 5 budgets below. Editing the total automatically adjusts the selected budget.</p>
@@ -832,12 +895,12 @@
 
       <div id="finClub" hidden>
         <div class="panel">
-          <h3 class="section" style="margin-top:0">Club Details, PR, ERS &amp; Veto Maps</h3>
+          <h3 class="section" style="margin-top:0">Club Details, PR, ERS &amp; Veto Maps<span class="expBadge" title="Experimental: PR, ERS, colors and veto maps are not yet verified in game.">Experimental</span></h3>
           <div class="grid" id="clubGrid"></div>
           <p class="hint" style="margin:12px 0 0">PR Rating (0–100) is your club's reputation. ERS points are used for the world ranking (the game may recalculate them after the next match/update).</p>
         </div>
         <div class="panel">
-          <h3 class="section" style="margin-top:0">Starting Lineup &amp; Bench</h3>
+          <h3 class="section" style="margin-top:0">Starting Lineup &amp; Bench<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></h3>
           <p class="hint">Choose which 5 players start. Players moved to the starting lineup have their bench time cleared.</p>
           <div id="lineupList"></div>
           <div class="row" style="margin:12px 0 0">
@@ -849,7 +912,7 @@
 
       <div id="finMaps" hidden>
         <div class="panel">
-          <h3 class="section" style="margin-top:0">Team Map Training (0–100)</h3>
+          <h3 class="section" style="margin-top:0">Team Map Training (0–100)<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></h3>
           <div class="row">
             <label for="mapAll" style="margin:0">Set all maps to</label>
             <input id="mapAll" type="number" min="0" max="100" value="100" style="width:90px">
@@ -858,7 +921,7 @@
           <div class="grid" id="mapGrid"></div>
         </div>
         <div class="panel" id="mapPoolPanel">
-          <h3 class="section" style="margin-top:0">Active Map Pool (7 Maps)</h3>
+          <h3 class="section" style="margin-top:0">Active Map Pool (7 Maps)<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></h3>
           <p class="hint">Choose which 7 maps are in the game's active tournament map pool (e.g. bring Overpass or Train back).</p>
           <div class="mapPoolGrid" id="mapPoolGrid"></div>
           <div class="row" style="margin:14px 0 0">
@@ -870,7 +933,7 @@
 
       <div id="finCareer" hidden>
         <div class="panel">
-          <h3 class="section" style="margin-top:0">Career Settings</h3>
+          <h3 class="section" style="margin-top:0">Career Settings<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></h3>
           <p class="hint">Modify career rules, cooldowns and safety resets directly in the save file.</p>
           <div class="grid" id="careerGrid"></div>
         </div>
@@ -1131,16 +1194,16 @@
           <div><label for="bStats">Set all stats to (1–20)</label><input id="bStats" type="number" min="1" max="20" step="0.1" placeholder="unchanged"></div>
           <div><label for="bMood">Mood</label><select id="bMood"></select></div>
           <div><label for="bStatus">Status</label><select id="bStatus"></select></div>
-          <div><label for="bTitle">Reputation Title (players only)</label><select id="bTitle"></select></div>
+          <div><label for="bTitle">Reputation Title (players only)<span class="expBadge" title="Experimental: not yet verified in game.">Exp</span></label><select id="bTitle"></select></div>
           <div><label for="bEnd">Extend contracts until</label><input id="bEnd" type="date"></div>
-          <div><label for="bWage">Monthly wage ($)</label><input id="bWage" type="number" min="0" step="100" placeholder="unchanged"></div>
-          <div><label for="bPotential">Potential / Ceiling (%) (players only)</label><input id="bPotential" type="number" min="10" max="100" step="1" placeholder="unchanged"></div>
+          <div><label for="bWage">Monthly wage ($)<span class="expBadge" title="Experimental: not yet verified in game.">Exp</span></label><input id="bWage" type="number" min="0" step="100" placeholder="unchanged"></div>
+          <div><label for="bPotential">Potential / Ceiling (%) (players only)<span class="expBadge" title="Experimental: not yet verified in game.">Exp</span></label><input id="bPotential" type="number" min="10" max="100" step="1" placeholder="unchanged"></div>
         </div>
         <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px">
           <label style="color:var(--text); margin:0"><input type="checkbox" id="bMissing" style="width:auto; margin-right:8px">
             Also add missing stats used by each person's role</label>
           <label style="color:var(--text); margin:0"><input type="checkbox" id="bClearFlags" style="width:auto; margin-right:8px">
-            Also clear transfer requests, wage demands, transfer lock and retirement plans (players only)</label>
+            Also clear transfer requests, wage demands, transfer lock and retirement plans (players only)<span class="expBadge" title="Experimental: not yet verified in game.">Exp</span></label>
         </div>
         <div style="margin-top:16px"><button class="primary" id="bulkButton">Apply to Team</button></div>
       </div>
@@ -1219,7 +1282,107 @@
         </p>
       </div>
     </div>
+
+    <!-- GUIDE -->
+    <div id="guideView" hidden>
+      <div class="panel accent">
+        <div class="row" style="margin:0; justify-content:space-between">
+          <div>
+            <b style="font-size:15px">New to EM26 Save Editor?</b>
+            <div class="sub">Take the quick 4-step walkthrough or read the reference cards below.</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button id="replayTourBtn" type="button" class="primary">Start Welcome Tour</button>
+            <button id="guideToWhatsNew" type="button">What's New</button>
+            <button id="guideToBackups" type="button">Open Backups</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="guideGrid">
+        <div class="guideCard">
+          <h3>1. Close the Game Before Saving</h3>
+          <p>Always close <b>Esports Manager 2026</b> completely before clicking <b>Save Changes</b>. If the game is running, it will either refuse to save or overwrite your edits when it saves.</p>
+          <p>The editor only patches the exact bytes you changed and verifies the entire save file structure before writing to disk.</p>
+        </div>
+
+        <div class="guideCard">
+          <h3>2. Automatic Backups &amp; Restore</h3>
+          <p>Before every write, the editor automatically backs up both <code>SlotData.mpack</code> and <code>SlotMeta.mpack</code> into the <code>backup/</code> folder.</p>
+          <ul class="guideList">
+            <li>Your <b>original save before your very first edit</b> is kept permanently.</li>
+            <li>Up to <b>10 recent backups</b> per save slot are kept automatically.</li>
+            <li>Open <b>Backups</b> in the menu for one-click restore (which also backs up your current save first).</li>
+          </ul>
+        </div>
+
+        <div class="guideCard">
+          <h3>3. Save Folder &amp; Settings</h3>
+          <p>The editor detects your saves automatically. If none show up, open <b>Settings</b> and paste your save folder path:</p>
+          <ul class="guideList">
+            <li><b>Windows:</b> <code>%USERPROFILE%\AppData\LocalLow\NeuronaGames\EsportsManager\Save</code></li>
+            <li><b>Linux / Steam Deck:</b> <code>~/.local/share/Steam/steamapps/compatdata/&lt;id&gt;/pfx/drive_c/users/steamuser/AppData/LocalLow/NeuronaGames/EsportsManager/Save</code></li>
+          </ul>
+          <p style="margin-top:8px">You can also check for new versions or toggle automatic GitHub update checks on the <b>Settings</b> page.</p>
+        </div>
+
+        <div class="guideCard">
+          <h3>4. What "Experimental" Means</h3>
+          <p>Features marked with <span class="expBadge" style="margin-left:0">Exp</span> or <span class="expBadge" style="margin-left:0">Experimental</span> have been reverse-engineered and verified on save copies, but have not yet been confirmed in-game across all scenarios.</p>
+          <p>Your automatic backup is always taken first — test your changes in game and restore from <b>Backups</b> anytime if something behaves unexpectedly.</p>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:14px">
+        <h3 class="section" style="margin-top:0">5. What Each Menu Does</h3>
+        <div class="menuMap">
+          <div class="menuItem"><b>Quick Person Picker</b><span>Jump directly to any player or staff member on your team, free agents, or search by name.</span></div>
+          <div class="menuItem"><b>Overview</b><span>Searchable, sortable tables for all 6,182 players, 534 teams (including editing any team), and 4,909 staff.</span></div>
+          <div class="menuItem"><b>Club &amp; Finances</b><span>Club funds, 5 budgets, monthly wages, ledger, PR rating, ERS points, starting lineup, map training, map pool, and career settings/safety resets.</span></div>
+          <div class="menuItem"><b>Training Plan</b><span>Edit training focus for your entire squad across Coach, Psychologist, and Physiotherapist in one matrix.</span></div>
+          <div class="menuItem"><b>Bulk Team Edit</b><span>Update stats, mood, status, reputation title, contracts, wages, potential, or clear flags for your whole team at once.</span></div>
+          <div class="menuItem"><b>Transfer List</b><span>Adjust transfer &amp; loan prices, bulk-scale visible prices, or add and remove players on the transfer list.</span></div>
+          <div class="menuItem"><b>Sponsors &amp; Prizes</b><span>Edit sponsor rewards and objective progress, upgrade item rewards, sign/drop sponsors, and adjust tournament prize pools.</span></div>
+          <div class="menuItem"><b>Gear &amp; Shop</b><span>Equip any item per slot, stock top gear for free, view combined stat bonuses, boost equipped gear bonuses, and edit shop prices.</span></div>
+          <div class="menuItem"><b>New Player / New Staff</b><span>Create a custom player or hire a custom staff member directly onto your team.</span></div>
+          <div class="menuItem"><b>Achievements</b><span>View and edit progress for all 15 Steam achievements (use "Target − 1" if Steam triggers on the next in-game action).</span></div>
+        </div>
+      </div>
+
+      <div class="guideCard">
+        <h3>6. Known Limitations</h3>
+        <ul class="guideList">
+          <li><b>Computed game values:</b> Market value, health bar, and potential star ratings are calculated by the game dynamically and are not stored as editable numbers in the save file.</li>
+          <li><b>Values the game may recalculate:</b> Shop prices, ERS points, and boosted gear bonuses may be refreshed by the game when loading a save or advancing a day.</li>
+          <li><b>Conflictiveness stat:</b> In Esports Manager 2026, a <b>high</b> Conflictiveness number is good (at 10+, the player keeps troubles to themselves). Never lower it to "improve" a player.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- WHAT'S NEW -->
+    <div id="whatsNewView" hidden>
+      <div id="changelogBody"></div>
+    </div>
   </main>
+</div>
+
+<!-- WELCOME TOUR MODAL -->
+<div id="tourModal" class="modalBack" hidden role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+  <div class="modalBox">
+    <div class="tourTop">
+      <span class="tourStep" id="tourStep">Step 1 of 4</span>
+      <div class="tourDots" id="tourDots"></div>
+    </div>
+    <h2 id="tourTitle"></h2>
+    <p id="tourLead"></p>
+    <ul class="tourPoints" id="tourPoints"></ul>
+    <div class="tourFoot">
+      <button id="tourSkip" type="button">Skip tour</button>
+      <span style="flex:1"></span>
+      <button id="tourPrev" type="button">Back</button>
+      <button id="tourNext" type="button" class="primary">Next</button>
+    </div>
+  </div>
 </div>
 
 <footer>
@@ -1239,8 +1402,8 @@ lifeline("ping");
 setInterval(() => lifeline("ping"), 10000);
 addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lifeline("ping"); });
 addEventListener("pagehide", () => lifeline("bye"));
-const VIEWS = ["personView", "overviewView", "transfersView", "trainingView", "teamView", "achievementsView", "createView", "staffView", "bulkView", "financesView", "incomeView", "gearView", "backupView", "folderView"];
-const NAV = { goOverview: "overviewView", goTransfers: "transfersView", goFinances: "financesView", goTraining: "trainingView", goIncome: "incomeView", goAchievements: "achievementsView", goGear: "gearView", goCreate: "createView", goStaff: "staffView", goBulk: "bulkView", goBackups: "backupView", goFolder: "folderView" };
+const VIEWS = ["personView", "overviewView", "transfersView", "trainingView", "teamView", "achievementsView", "createView", "staffView", "bulkView", "financesView", "incomeView", "gearView", "backupView", "folderView", "guideView", "whatsNewView"];
+const NAV = { goOverview: "overviewView", goTransfers: "transfersView", goFinances: "financesView", goTraining: "trainingView", goIncome: "incomeView", goAchievements: "achievementsView", goGear: "gearView", goCreate: "createView", goStaff: "staffView", goBulk: "bulkView", goBackups: "backupView", goFolder: "folderView", goGuide: "guideView", goWhatsNew: "whatsNewView" };
 const ROLES = { 1: "Coach", 2: "Physiotherapist", 4: "Scout", 8: "Psychologist", 16: "Analyst", 32: "PR Manager", 64: "CFO", 128: "Lawyer", 256: "Event Manager" };
 const MOODS = "Crushed Burnout Irritated Depressed Nervous Focused Calm Happy Motivated Charged".split(" ");
 const STATUSES = "Injured Sick Vacation OnEvent Active".split(" ");
@@ -1405,7 +1568,12 @@ function fieldBox(f, group = "fields") {
     const value = numeric && input.value !== "" ? Number(input.value) : f.kind === "color" ? input.value.toUpperCase() : input.value;
     track(input, group, f.key, f.value, value, f.kind === "vetomap");
   };
-  return el("div", { className: f.kind === "longtext" ? "wide" : "" }, el("label", { htmlFor: id }, f.label), input);
+  const EXP_FIELDS = new Set(["title", "potential", "color", "color2", "pr", "ers", "firstPick", "firstBan"]);
+  const lbl = el("label", { htmlFor: id }, f.label);
+  if (EXP_FIELDS.has(f.key)) {
+    lbl.append(el("span", { className: "expBadge", title: "Experimental: not yet verified in game. Automatic backup is always created before saving." }, "Exp"));
+  }
+  return el("div", { className: f.kind === "longtext" ? "wide" : "" }, lbl, input);
 }
 
 function renderTraining() {
@@ -2287,7 +2455,8 @@ async function openTeam(tag) {
   show("teamView");
   setAvatar(data.tag || data.name);
   $("title").textContent = data.name;
-  $("subtitle").textContent = [data.tag, data.rank && `VRS/ERS #${data.rank}`, `Rating ${data.rating.toFixed(1)}`].filter(Boolean).join(" · ");
+  $("subtitle").replaceChildren([data.tag, data.rank && `VRS/ERS #${data.rank}`, `Rating ${data.rating.toFixed(1)}`].filter(Boolean).join(" · "),
+    el("span", { className: "expBadge", title: "Experimental: editing other teams is not yet verified in game." }, "Experimental"));
   const fields = [...data.fields];
   if (data.ers !== null && data.ers !== undefined) {
     fields.push({ key: "ers", label: "ERS Points (0–3000)", kind: "number", value: data.ers });
@@ -2593,6 +2762,12 @@ $("teamBack").onclick = guard(openOverview);
 $("goCreate").onclick = openCreate;
 $("goBackups").onclick = guard(openBackups);
 $("goFolder").onclick = guard(() => mayLeave() && openFolder());
+$("goGuide").onclick = () => mayLeave() && openGuide();
+$("goWhatsNew").onclick = guard(openWhatsNew);
+$("versionBtn").onclick = guard(openWhatsNew);
+$("replayTourBtn").onclick = () => openTour(0);
+$("guideToWhatsNew").onclick = guard(openWhatsNew);
+$("guideToBackups").onclick = guard(openBackups);
 $("goStaff").onclick = openStaff;
 $("goIncome").onclick = guard(openIncome);
 $("goAchievements").onclick = guard(openAchievements);
@@ -2745,9 +2920,157 @@ $("updEnabled").onchange = guard(async () => {
   showUpdateBanner(lastUpdate);
 });
 
+// ---- Guide, What's New (CHANGELOG.md) and Welcome Tour
+function openGuide() {
+  clearEdits();
+  show("guideView");
+  $("title").textContent = "Guide";
+  $("subtitle").textContent = "Getting started, safety rules, menus, and known limitations";
+  status("");
+}
+
+function renderInlineMd(text) {
+  const nodes = [];
+  const re = /(`[^`]+`|\*\*[^*]+\*\*)/g;
+  let last = 0, m;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) nodes.push(text.slice(last, m.index));
+    const tok = m[0];
+    if (tok.startsWith("`")) nodes.push(el("code", {}, tok.slice(1, -1)));
+    else nodes.push(el("b", {}, tok.slice(2, -2)));
+    last = m.index + tok.length;
+  }
+  if (last < text.length) nodes.push(text.slice(last));
+  return nodes;
+}
+
+function renderChangelog(text, currentVersion) {
+  const lines = String(text || "").replace(/\r\n/g, "\n").split("\n");
+  const cards = [];
+  let card = null, ul = null, lastLi = null;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line || line.startsWith("# ") || (!card && !line.startsWith("## "))) continue;
+    if (line.startsWith("## ")) {
+      const heading = line.slice(3).trim();
+      const isCurrent = currentVersion && heading.startsWith(currentVersion);
+      const isUnreleased = heading.toLowerCase().startsWith("unreleased");
+      const badge = isCurrent ? el("span", { className: "tag ok" }, "Installed")
+        : isUnreleased ? el("span", { className: "tag info" }, "Latest changes") : "";
+      card = el("section", { className: "releaseCard" },
+        el("div", { className: "releaseHead" }, el("h2", {}, heading), badge));
+      cards.push(card);
+      ul = null;
+      lastLi = null;
+    } else if (line.startsWith("### ") && card) {
+      card.append(el("h4", {}, line.slice(4).trim()));
+      ul = null;
+      lastLi = null;
+    } else if (line.startsWith("- ") && card) {
+      if (!ul) { ul = el("ul", {}); card.append(ul); }
+      lastLi = el("li", {}, ...renderInlineMd(line.slice(2).trim()));
+      ul.append(lastLi);
+    } else if (lastLi && /^\s+/.test(raw)) {
+      lastLi.append(" ", ...renderInlineMd(line));
+    } else if (card) {
+      card.append(el("p", { className: "hint", style: "margin:6px 0" }, ...renderInlineMd(line)));
+      ul = null;
+      lastLi = null;
+    }
+  }
+  return cards;
+}
+
+async function openWhatsNew() {
+  if (!mayLeave()) return;
+  const data = await api("changelog");
+  clearEdits();
+  show("whatsNewView");
+  if (data.version) $("versionBtn").textContent = "v" + data.version;
+  $("title").textContent = "What's New";
+  $("subtitle").textContent = `EM26 Save Editor by JuiceZm · Version ${data.version || ""}`;
+  const cards = renderChangelog(data.text, data.version);
+  if (cards.length) $("changelogBody").replaceChildren(...cards);
+  else $("changelogBody").replaceChildren(el("div", { className: "emptyState" }, "No changelog entries found."));
+  status("");
+}
+
+const TOUR_STEPS = [
+  {
+    title: "Welcome to EM26 Save Editor by JuiceZm",
+    lead: "Edit your Esports Manager 2026 career safely with zero external dependencies.",
+    points: [
+      "Always close Esports Manager 2026 completely before saving — the editor automatically checks and prevents unsafe writes.",
+      "Every save creates a full automatic backup first, and your original save before your first edit is kept permanently.",
+      "You can switch between 4 color themes anytime using the swatches in the top-right corner.",
+    ],
+  },
+  {
+    title: "Find Any Player, Staff Member, or Team",
+    lead: "Everything in your save file is searchable and editable in seconds.",
+    points: [
+      "Use the Quick Person Picker in the sidebar to jump straight to your squad, free agents, or search by name.",
+      "Open Overview to filter and sort all 6,182 players, 534 teams (you can edit any team!), and 4,909 staff.",
+      "Open Club & Finances for budgets, wages, PR rating, ERS points, starting lineup, map training, map pool, and career settings.",
+    ],
+  },
+  {
+    title: "Edit Clearly & Save with Ctrl+S",
+    lead: "Nothing is written to disk until you explicitly save.",
+    points: [
+      "Any field you modify highlights in amber, and the bottom bar tracks your exact number of unsaved changes.",
+      "Press Save Changes (or Ctrl+S) to verify and write your edits, or Discard to undo everything on the current page.",
+      "Need to undo an older change? Open Backups for one-click restore.",
+    ],
+  },
+  {
+    title: "Experimental Badges & Help",
+    lead: "Know what is confirmed in-game and where to get help.",
+    points: [
+      "Items marked Exp / Experimental are tested on save copies but not yet verified in-game — backups always protect you.",
+      "Click the version badge at the bottom of the sidebar anytime to read What's New.",
+      "Open Guide in the sidebar whenever you want the full reference or to replay this tour.",
+    ],
+  },
+];
+let tourIdx = 0;
+function renderTour() {
+  const s = TOUR_STEPS[tourIdx];
+  $("tourStep").textContent = `Step ${tourIdx + 1} of ${TOUR_STEPS.length}`;
+  $("tourDots").replaceChildren(...TOUR_STEPS.map((_, i) => el("span", { className: "tourDot" + (i === tourIdx ? " on" : "") })));
+  $("tourTitle").textContent = s.title;
+  $("tourLead").textContent = s.lead;
+  $("tourPoints").replaceChildren(...s.points.map(t => el("li", {}, t)));
+  $("tourPrev").hidden = tourIdx === 0;
+  $("tourNext").textContent = tourIdx === TOUR_STEPS.length - 1 ? "Get started" : "Next";
+}
+function openTour(start = 0) {
+  tourIdx = start;
+  renderTour();
+  $("tourModal").hidden = false;
+}
+function closeTour() {
+  $("tourModal").hidden = true;
+  try { localStorage.setItem("em26_tour_done", "1"); } catch {}
+}
+$("tourSkip").onclick = closeTour;
+$("tourPrev").onclick = () => { if (tourIdx > 0) { tourIdx--; renderTour(); } };
+$("tourNext").onclick = () => { if (tourIdx < TOUR_STEPS.length - 1) { tourIdx++; renderTour(); } else closeTour(); };
+$("tourModal").onclick = e => { if (e.target === $("tourModal")) closeTour(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("tourModal").hidden) closeTour(); });
+
+async function loadVersion() {
+  try {
+    const data = await api("changelog");
+    if (data.version) $("versionBtn").textContent = "v" + data.version;
+  } catch {}
+}
+
 clearEdits();
 guard(loadSlots)();
+loadVersion();
 checkUpdates().catch(() => {});
+try { if (localStorage.getItem("em26_tour_done") !== "1") openTour(0); } catch {}
 </script>
 </body>
 </html>

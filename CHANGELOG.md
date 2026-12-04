@@ -4,6 +4,12 @@ All notable changes to the EM26 Save Editor. The newest version is at the top.
 
 ## Unreleased
 
+### Added
+- **What's New** page displaying the formatted changelog, accessible from the sidebar and by clicking the version badge at the bottom of the menu.
+- **Guide** page covering safety rules, automatic backups and restore, save folder locations, menu overview, Experimental badges, and known limitations.
+- First-start 4-step **Welcome Tour** (skippable, stored in `localStorage`, and replayable anytime from Guide).
+- **Experimental** badges on features not yet verified in game.
+
 ### Changed
 - Translated the entire editor UI, error messages, and console output to English.
 - Redesigned the editor in the Tactical Broadcast style with the JuiceZm Voltage Crest logo, inline SVG favicon, multi-size Windows icon (`branding/icon.ico`), and refined spacing, tables, loading indicator, and empty states.
