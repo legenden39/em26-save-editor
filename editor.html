@@ -389,6 +389,16 @@
     border: 1px solid var(--line);
   }
   .assetBar .sub { margin: 0; }
+  .dateQuickRow {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .dateQuickRow button {
+    padding: 3px 7px;
+    font-size: 11px;
+  }
   h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.015em; line-height: 1.2; }
   .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
   .hint { color: var(--muted); margin: 0 0 14px; font-size: 13px; line-height: 1.5; }
@@ -1951,6 +1961,13 @@ const FIELD_HELP = {
   potential: "How good this player can become. Allowed: 10–100 %.",
   wage: "Monthly wage. Allowed: 0–10,000,000.",
 };
+function shiftIsoDate(iso, { days = 0, years = 0 } = {}) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || "").trim());
+  const d = m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : new Date();
+  if (years) d.setUTCFullYear(d.getUTCFullYear() + years);
+  if (days) d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
 function fieldBox(f, group = "fields") {
   const numeric = f.kind === "number" || f.kind === "select" || f.kind === "money" || f.kind === "percent" || f.kind === "int100" || f.kind === "int10k";
   const id = group + "_" + f.key;
@@ -1972,7 +1989,16 @@ function fieldBox(f, group = "fields") {
   if (EXP_FIELDS.has(f.key)) {
     lbl.append(el("span", { className: "expBadge", title: "Experimental: not yet verified in game. Automatic backup is always created before saving." }, "Exp"));
   }
-  return el("div", { className: f.kind === "longtext" ? "wide" : "" }, lbl, input);
+  const extra = [];
+  if (group === "fields" && f.kind === "date" && (f.key === "start" || f.key === "end")) {
+    const shifts = [["-1y", { years: -1 }], ["-30d", { days: -30 }], ["+30d", { days: 30 }], ["+1y", { years: 1 }], ["+2y", { years: 2 }]];
+    extra.push(el("div", { className: "dateQuickRow" }, ...shifts.map(([label, delta]) =>
+      el("button", { type: "button", className: "small", title: `Shift ${f.label.toLowerCase()} by ${label}`, onclick: () => {
+        input.value = shiftIsoDate(input.value || current?.gameDate, delta);
+        input.oninput();
+      } }, label))));
+  }
+  return el("div", { className: f.kind === "longtext" ? "wide" : "" }, lbl, input, ...extra);
 }
 
 function renderTraining() {
@@ -3530,6 +3556,26 @@ function renderSquadActions() {
     toast("All stats set to 20. Click Save Changes to keep them.");
   };
   parts.push(max);
+  if (current.stats?.length) {
+    const initMap = Object.fromEntries(current.stats.map(s => [String(s.key), s.initial]));
+    const hasDiff = current.stats.some(s => s.initial !== undefined && s.initial !== s.value);
+    const rst = el("button", { type: "button", className: "small",
+      title: "Sets every stat back to its earliest recorded game value in this save. Click Save Changes after." }, "Reset to game values");
+    rst.onclick = () => {
+      let changed = 0;
+      for (const box of $("statColumns").querySelectorAll(".stat")) {
+        const k = box.dataset.stat;
+        if (k in initMap && initMap[k] !== undefined) {
+          box.set(initMap[k]);
+          changed++;
+        } else if (k in edits.addStats) {
+          box.set(0);
+        }
+      }
+      toast(hasDiff || changed ? "Stats reset to original game values. Click Save Changes to keep them." : "Stats are already at their original game values.");
+    };
+    parts.push(rst);
+  }
   if (isPlayer) {
     const g = squadGroups();
     const swap = el("button", { type: "button", className: "small" }, me.starter ? "Move to bench" : "Make starter");

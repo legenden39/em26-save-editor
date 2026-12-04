@@ -772,7 +772,8 @@ def describe(save, p):
     for key in sorted(stats):
         values = stats[key][1].value[0].value
         shown.append({"key": key, "name": NAMES[key] if key < len(NAMES) else f"Stat {key}",
-                      "group": group_of(key), "value": round(values[-1].value, 1)})
+                      "group": group_of(key), "value": round(values[-1].value, 1),
+                      "initial": round(values[0].value, 1)})
     wanted = ROLE_STATS.get(role_key(save, p), [])
     # Only stats the game gives this role can be added; anything else could break the save in the game.
     missing = [{"key": k, "name": NAMES[k], "group": group_of(k), "suggested": True}
