@@ -227,22 +227,24 @@
   }
 
   /* Guide & What's New formatting */
-  .guideGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
-  .guideCard { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; box-shadow: var(--shadow); }
-  .guideCard h3 { margin: 0 0 10px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; color: var(--accent-text); }
-  .guideCard p { margin: 0 0 10px; color: var(--text); font-size: 13.5px; line-height: 1.55; }
+  .guideGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .guideGrid > .panel { margin-bottom: 0; }
+  .guideHero { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .guideHero .cardActions { margin-top: 0; }
+  .guideCard p { margin: 8px 0 10px; color: var(--text); font-size: 13.5px; line-height: 1.55; }
   .guideCard p:last-child { margin-bottom: 0; }
-  .guideList { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 13px; line-height: 1.5; color: var(--text); }
+  .guideList { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 13px; line-height: 1.5; color: var(--text); }
   .guideList b { color: var(--text); }
+  .guideCard a { color: var(--accent-text); }
   .guideCard code, .releaseCard code {
     background: var(--card-inner); border: 1px solid var(--line); border-radius: 4px;
     padding: 1px 5px; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; color: var(--accent-text);
     overflow-wrap: anywhere; word-break: break-word;
   }
-  .menuMap { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .menuMap { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
   .menuItem { background: var(--card-inner); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
-  .menuItem b { display: block; font-size: 13px; margin-bottom: 3px; }
-  .menuItem span { font-size: 12.5px; color: var(--muted); }
+  .menuItem b { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 6px; }
+  .menuItem > span { display: block; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 
   .releaseCard { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--shadow); }
   .releaseHead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
@@ -1308,76 +1310,84 @@
 
     <!-- GUIDE -->
     <div id="guideView" hidden>
-      <div class="panel accent">
-        <div class="row" style="margin:0; justify-content:space-between">
-          <div>
-            <b style="font-size:15px">New to EM26 Save Editor?</b>
-            <div class="sub">Take the quick 4-step walkthrough or read the reference cards below.</div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap">
-            <button id="replayTourBtn" type="button" class="primary">Start Welcome Tour</button>
-            <button id="guideToWhatsNew" type="button">What's New</button>
-            <button id="guideToBackups" type="button">Open Backups</button>
-          </div>
+      <p class="pageIntro">Everything you need to edit your career safely: how saving works, where your backups are, and what each page in the menu does.</p>
+      <div class="panel accent guideHero">
+        <div>
+          <b style="font-size:15px">New here?</b>
+          <div class="sub">The welcome tour shows the menu in four short steps.</div>
+        </div>
+        <div class="cardActions">
+          <button id="replayTourBtn" type="button" class="primary">Show the welcome tour again</button>
+          <button id="guideToWhatsNew" type="button">What's new</button>
+          <button id="guideToBackups" type="button">Open Backups</button>
         </div>
       </div>
 
       <div class="guideGrid">
-        <div class="guideCard">
-          <h3>1. Close the Game Before Saving</h3>
-          <p>Always close <b>Esports Manager 2026</b> completely before clicking <b>Save Changes</b>. If the game is running, it will either refuse to save or overwrite your edits when it saves.</p>
-          <p>The editor only patches the exact bytes you changed and verifies the entire save file structure before writing to disk.</p>
-        </div>
+        <section class="panel guideCard">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="guide"></span>Getting started</h3>
+          <p>Always <b>close the game</b> completely before you save. If Esports Manager 2026 is still running, it can overwrite your changes the next time it saves.</p>
+          <p>The editor makes a <b>backup before every save</b>, and only writes the values you changed. Pick your saved game in the <b>Save</b> list at the top, make your changes, then click <b>Save Changes</b> (or press Ctrl+S).</p>
+        </section>
 
-        <div class="guideCard">
-          <h3>2. Automatic Backups &amp; Restore</h3>
-          <p>Before every write, the editor automatically backs up both <code>SlotData.mpack</code> and <code>SlotMeta.mpack</code> into the <code>backup/</code> folder.</p>
+        <section class="panel guideCard">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="backups"></span>Backups and restore</h3>
+          <p>Open <b>Tools → Backups</b> to see every automatic backup of the saved game and restore one with a click.</p>
           <ul class="guideList">
-            <li>Your <b>original save before your very first edit</b> is kept permanently.</li>
-            <li>Up to <b>10 recent backups</b> per save slot are kept automatically.</li>
-            <li>Open <b>Backups</b> in the menu for one-click restore (which also backs up your current save first).</li>
+            <li>Restoring also backs up the file from just before, so you can always go back.</li>
+            <li>Your original save from before your very first edit is always kept, plus the 10 newest backups.</li>
           </ul>
-        </div>
+        </section>
 
-        <div class="guideCard">
-          <h3>3. Save Folder &amp; Settings</h3>
-          <p>The editor detects your saves automatically. If none show up, open <b>Settings</b> and paste your save folder path:</p>
+        <section class="panel guideCard">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="settings"></span>Where your saves are</h3>
+          <p>The editor finds your saves by itself. If it does not, open <b>Tools → Settings</b> and pick the folder:</p>
           <ul class="guideList">
             <li><b>Windows:</b> <code>%USERPROFILE%\AppData\LocalLow\NeuronaGames\EsportsManager\Save</code></li>
             <li><b>Linux / Steam Deck:</b> <code>~/.local/share/Steam/steamapps/compatdata/&lt;id&gt;/pfx/drive_c/users/steamuser/AppData/LocalLow/NeuronaGames/EsportsManager/Save</code></li>
           </ul>
-          <p style="margin-top:8px">You can also check for new versions or toggle automatic GitHub update checks on the <b>Settings</b> page.</p>
-        </div>
+          <p>Settings is also where you check for updates.</p>
+        </section>
 
-        <div class="guideCard">
-          <h3>4. What "Experimental" Means</h3>
-          <p>Features marked with <span class="expBadge" style="margin-left:0">Exp</span> or <span class="expBadge" style="margin-left:0">Experimental</span> have been reverse-engineered and verified on save copies, but have not yet been confirmed in-game across all scenarios.</p>
-          <p>Your automatic backup is always taken first — test your changes in game and restore from <b>Backups</b> anytime if something behaves unexpectedly.</p>
-        </div>
+        <section class="panel guideCard">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="safety"></span>What "Experimental" means</h3>
+          <p>Parts marked <span class="expBadge" style="margin-left:0">Experimental</span> work on save copies but are <b>not yet verified in game</b>.</p>
+          <p>A backup is always made before you save, so try the change in game and restore it from Backups if something looks wrong.</p>
+        </section>
       </div>
 
-      <div class="panel" style="margin-top:14px">
-        <h3 class="section" style="margin-top:0">5. What Each Menu Does</h3>
+      <section class="panel guideCard">
+        <h3 class="cardHead"><span class="topicIcon" data-topic="tools"></span>What each menu item does</h3>
         <div class="menuMap">
-          <div class="menuItem"><b>Quick Person Picker</b><span>Jump directly to any player or staff member on your team, free agents, or search by name.</span></div>
-          <div class="menuItem"><b>Overview</b><span>Searchable, sortable tables for all 6,182 players, 534 teams (including editing any team), and 4,909 staff.</span></div>
-          <div class="menuItem"><b>Club &amp; Money</b><span>Club funds, 5 budgets, monthly wages, ledger, PR rating, ERS points, starting lineup, map training, map pool, and career settings/safety resets.</span></div>
-          <div class="menuItem"><b>Training Plan</b><span>Edit training focus for your entire squad across Coach, Psychologist, and Physiotherapist in one matrix.</span></div>
-          <div class="menuItem"><b>Bulk Team Edit</b><span>Update stats, mood, status, reputation title, contracts, wages, potential, or clear flags for your whole team at once.</span></div>
-          <div class="menuItem"><b>Transfer List</b><span>Adjust transfer &amp; loan prices, bulk-scale visible prices, or add and remove players on the transfer list.</span></div>
-          <div class="menuItem"><b>Sponsors &amp; Prizes</b><span>Edit sponsor rewards and objective progress, upgrade item rewards, sign/drop sponsors, and adjust tournament prize pools.</span></div>
-          <div class="menuItem"><b>Gear &amp; Shop</b><span>Equip any item per slot, stock top gear for free, view combined stat bonuses, boost equipped gear bonuses, and edit shop prices.</span></div>
-          <div class="menuItem"><b>New Player / New Staff</b><span>Create a custom player or hire a custom staff member directly onto your team.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="start"></span>Start</b><span>Club money with "+ $1M" and "Set amount", "Max whole squad", your squad at a glance and your newest backup. These buttons save at once, and you can Undo from the message that pops up.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="squad"></span>Squad</b><span>Your starters, bench and staff, with a search of the whole game. Add people with "+ New player" or "+ New staff", click anyone to edit them, and use Make starter / Move to bench to swap. The Training plan tab has Starters and Bench groups.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="club"></span>Club &amp; Money</b><span>Budgets, wages, club profile (PR, ERS, colours, veto maps), lineup, map training and map pool, career settings and safety resets, and the ledger of money in and out.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="market"></span>Market</b><span>Four tabs: Transfers, Players, Teams and Staff. From Teams you can edit any team in the game.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="sponsors"></span>Sponsors</b><span>Your sponsors, signing a new sponsor, and tournament prizes.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="gear"></span>Gear</b><span>The gear your team has equipped, a boost for it, and shop prices.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="tools"></span>Tools</b><span>Whole squad bulk edit, Backups, Settings, this Guide and What's new.</span></div>
         </div>
-      </div>
+      </section>
 
-      <div class="guideCard">
-        <h3>6. Known Limitations</h3>
-        <ul class="guideList">
-          <li><b>Computed game values:</b> Market value, health bar, and potential star ratings are calculated by the game dynamically and are not stored as editable numbers in the save file.</li>
-          <li><b>Values the game may recalculate:</b> Shop prices, ERS points, and boosted gear bonuses may be refreshed by the game when loading a save or advancing a day.</li>
-          <li><b>Conflictiveness stat:</b> In Esports Manager 2026, a <b>high</b> Conflictiveness number is good (at 10+, the player keeps troubles to themselves). Never lower it to "improve" a player.</li>
-        </ul>
+      <div class="guideGrid">
+        <section class="panel guideCard">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="stats"></span>Known limits</h3>
+          <ul class="guideList">
+            <li><b>Values the game works out itself:</b> market value, the health bar and potential stars are calculated by the game, so they are not stored in the save and cannot be edited.</li>
+            <li><b>Values the game may reset:</b> shop prices, ERS points and boosted gear can be recalculated by the game when it loads the save or moves to a new day.</li>
+            <li><b>Conflictiveness:</b> a <b>high</b> number is good (at 10 or more the player keeps troubles to themselves). Do not lower it to "improve" a player.</li>
+          </ul>
+        </section>
+
+        <section class="panel guideCard">
+          <h3 class="cardHead"><span class="topicIcon" data-topic="reputation"></span>About</h3>
+          <ul class="guideList">
+            <li><b>EM26 Save Editor</b> by <a href="https://www.nexusmods.com/profile/JuiceZm" target="_blank" rel="noopener noreferrer">JuiceZm</a></li>
+            <li>Version <b id="guideVersion">…</b>, also shown at the bottom of the sidebar. Click it there to see What's new.</li>
+            <li>Free and open source under the MIT licence.</li>
+            <li>A fan-made tool, not affiliated with or endorsed by the game's makers.</li>
+          </ul>
+        </section>
       </div>
     </div>
 
@@ -1404,7 +1414,7 @@
 <div id="tourModal" class="modalBack" hidden role="dialog" aria-modal="true" aria-labelledby="tourTitle">
   <div class="modalBox">
     <div class="tourTop">
-      <span class="tourStep" id="tourStep">Step 1 of 4</span>
+      <span class="tourStep" id="tourStep">Step 1</span>
       <div class="tourDots" id="tourDots"></div>
     </div>
     <h2 id="tourTitle"></h2>
@@ -3221,7 +3231,8 @@ function openGuide() {
   clearEdits();
   show("guideView");
   $("title").textContent = "Guide";
-  $("subtitle").textContent = "Getting started, safety rules, menus, and known limitations";
+  $("subtitle").textContent = "How saving works, backups, and what each page does";
+  $("guideVersion").textContent = $("versionBtn").textContent.replace(/^v/, "") || "unknown";
   status("");
 }
 
@@ -3293,39 +3304,39 @@ async function openWhatsNew() {
 
 const TOUR_STEPS = [
   {
-    title: "Welcome to EM26 Save Editor by JuiceZm",
-    lead: "Edit your Esports Manager 2026 career safely with zero external dependencies.",
+    title: "Welcome to EM26 Save Editor",
+    lead: "A quick look around. Everything lives in the menu on the left.",
     points: [
-      "Always close Esports Manager 2026 completely before saving — the editor automatically checks and prevents unsafe writes.",
-      "Every save creates a full automatic backup first, and your original save before your first edit is kept permanently.",
-      "Use the menu on the left: Start, Squad, Club & Money, Market, Sponsors, Gear and Tools.",
+      "Start, Squad, Club & Money, Market, Sponsors and Gear are for editing. Tools has backups, settings and the guide.",
+      "Always close the game completely before you save.",
+      "The editor makes a backup before every save, so you can always go back.",
     ],
   },
   {
-    title: "Find Any Player, Staff Member, or Team",
-    lead: "Everything in your save file is searchable and editable in seconds.",
+    title: "Start: money and stats in one click",
+    lead: "The things most people come for, right on the first page.",
     points: [
-      "Open Squad to see your starters, bench and staff, or search the whole game for anyone.",
-      "Open Overview to filter and sort all 6,182 players, 534 teams (you can edit any team!), and 4,909 staff.",
-      "Open Club & Money for budgets, wages, PR rating, ERS points, starting lineup, map training, map pool, and career settings.",
+      "\u201c+ $1M\u201d or \u201cSet amount\u201d changes your club money.",
+      "\u201cMax whole squad\u201d sets every player stat on your team to the top.",
+      "These buttons save at once. Changed your mind? Click Undo in the message that pops up.",
     ],
   },
   {
-    title: "Edit Clearly & Save with Ctrl+S",
-    lead: "Nothing is written to disk until you explicitly save.",
+    title: "Squad: your players and staff",
+    lead: "Click anyone to edit stats, contract, mood and more.",
     points: [
-      "Any field you modify highlights in amber, and the bottom bar tracks your exact number of unsaved changes.",
-      "Press Save Changes (or Ctrl+S) to verify and write your edits, or Discard to undo everything on the current page.",
-      "Need to undo an older change? Open Backups for one-click restore.",
+      "Starters, bench and staff are grouped, and the search finds anyone in the whole game.",
+      "Make starter / Move to bench swaps players, and \u201c+ New player\u201d or \u201c+ New staff\u201d adds someone.",
+      "On other pages, change what you want and click Save Changes (or press Ctrl+S).",
     ],
   },
   {
-    title: "Experimental Badges & Help",
-    lead: "Know what is confirmed in-game and where to get help.",
+    title: "Need help? Tools \u2192 Guide",
+    lead: "The guide explains every page, backups and known limits.",
     points: [
-      "Items marked Exp / Experimental are tested on save copies but not yet verified in-game — backups always protect you.",
-      "Click the version badge at the bottom of the sidebar anytime to read What's New.",
-      "Open Guide in the sidebar whenever you want the full reference or to replay this tour.",
+      "Open Tools and pick Guide whenever you want to read more or see this tour again.",
+      "Tools \u2192 Backups restores an older version of your save with a click.",
+      "Click the version number at the bottom of the sidebar to see what's new.",
     ],
   },
 ];
