@@ -58,6 +58,11 @@ assert 'id="lists"' not in html and 'class="rosterBox"' not in html and "personV
 assert "function squadGroups(" in html and "function openSwap(" in html
 assert re.search(r'goSquad: \["squadView"', html)
 
+# Training plan: starters and bench in their own groups, with one focus for the whole group
+for i in ('id="trainGroupStarters"', 'id="trainGroupBench"', "Same focus for whole group"):
+    assert i in html, i
+assert 'id="trainBody"' not in html
+
 # Only the role's own stats can be added: no free "Add stat" list
 assert 'id="addSelect"' not in html and 'id="addButton"' not in html
 

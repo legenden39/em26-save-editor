@@ -8,14 +8,17 @@ All notable changes to the EM26 Save Editor. The newest version is at the top.
 - New Start page: club money with "+ $1M" and "Set amount", "Max whole squad", your squad at a glance and the newest backup. These buttons save at once, and the message that pops up has an Undo button.
 - Small "?" tips that explain a field and its allowed range.
 - New Squad page: your starters, bench and staff in one list (with role and average stat), search the whole game, "+ New player" / "+ New staff", and the person editor beside it. "Make starter" and "Move to bench" ask who to swap with and save at once, with Undo.
+- Training plan split into Starters and Bench, each with a "Same focus for whole group" row.
 
 ### Fixed
+- Picking an attribute a player already trains with that trainer now swaps the two, so the plan can always be saved.
 - Only the stats a role really has in the game can be added. For example, an Analyst can no longer be given AWP. The CEO's stats now match the game.
 
 ### Changed
 - New short menu with icons: Start, Squad, Club & Money, Market, Sponsors, Gear and Tools. Bulk edits, backups, settings, guide and what's new live on the Tools page; the training plan and new player/staff are in Squad.
 - One colour style that matches the JuiceZm logo (the theme switcher is gone).
 - Messages now also pop up in the bottom-right corner.
+- Shorter save messages: "Saved. A backup was made first." instead of the full backup path.
 
 ### Added
 - **What's New** page displaying the formatted changelog, accessible from the sidebar and by clicking the version badge at the bottom of the menu.

@@ -666,6 +666,11 @@
   .swapOption { display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 12px; }
   .swapOption small { color: var(--muted); flex: 1; }
   @media (max-width: 1000px) { .squadLayout { grid-template-columns: 1fr; } .squadList { position: static; max-height: 320px; } }
+  /* Training plan groups */
+  .trainSelect { padding: 5px 7px; margin: 2px 4px 2px 0; }
+  .trainGroupHead td { padding-top: 16px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 800; color: var(--accent-text); border-bottom: 1px solid var(--line-strong); }
+  .trainSameRow td { background: var(--accent-soft); }
+  .trainSameRow b { font-size: 12.5px; }
 </style>
 </head>
 <body>
@@ -1082,12 +1087,13 @@
         <button type="button" data-tab="players">Players</button>
         <button type="button" data-tab="training" class="on">Training plan</button>
       </div>
-      <p class="hint">Team-wide training matrix for all players on your squad. Edit focus for multiple players at once, then click Save Changes.</p>
+      <p class="pageIntro">Pick what each trainer works on with each player. Starters and bench are split, and the first row of each group sets the same focus for everyone in it. Click Save Changes when you are done.</p>
       <div class="panel">
         <div class="tableWrap">
-          <table class="list">
+          <table class="list trainTable">
             <thead id="trainHead"></thead>
-            <tbody id="trainBody"></tbody>
+            <tbody id="trainGroupStarters"></tbody>
+            <tbody id="trainGroupBench"></tbody>
           </table>
         </div>
       </div>
@@ -1433,7 +1439,11 @@ const TOPIC_ICONS = {
 };
 const icon = topic => el("span", { className: "topicIcon", ariaHidden: "true" }, TOPIC_ICONS[topic] || "");
 // "?" next to a label; the tip shows on hover and keyboard focus.
-const help = text => el("span", { className: "helpTip", tabIndex: 0, role: "note", ariaLabel: "Help", dataset: { tip: text } }, "?");
+const help = text => {
+  const tip = el("span", { className: "helpTip", tabIndex: 0, role: "note", ariaLabel: "Help: " + text }, "?");
+  tip.dataset.tip = text;
+  return tip;
+};
 const ROLES = { 1: "Coach", 2: "Physiotherapist", 4: "Scout", 8: "Psychologist", 16: "Analyst", 32: "PR Manager", 64: "CFO", 128: "Lawyer", 256: "Event Manager" };
 const MOODS = "Crushed Burnout Irritated Depressed Nervous Focused Calm Happy Motivated Charged".split(" ");
 const STATUSES = "Injured Sick Vacation OnEvent Active".split(" ");
@@ -1808,7 +1818,7 @@ async function clearFlag(what, label) {
   status("Updating…");
   const result = await api("clearFlags", {}, { stamp, ref: current.ref, what });
   await afterWrite(result, current.ref);
-  status(`${label} completed for ${current.nick}. Backup: ${result.backup}`, "ok");
+  status(`${label} completed for ${current.nick}. A backup was made first.`, "ok");
 }
 
 function renderPerson() {
@@ -1883,7 +1893,7 @@ function renderLineupEditor(listEl, countEl, saveBtn, rows, teamTag, reloadFn) {
       status("Releasing…");
       const res = await api("release", {}, { stamp, ref: r.ref, anyTeam: true });
       await reloadFn();
-      status(`${r.nick} is now a free agent. Backup: ${res.backup}`, "ok");
+      status(`${r.nick} is now a free agent. A backup was made first.`, "ok");
     }) }, "Release") : "";
     return el("div", { className: "flagRow" },
       el("div", {}, cb, name, " ", el("small", { className: "sub" }, [r.role, r.igl && "IGL", `Reputation ${r.rating}`].filter(Boolean).join(" · "))),
@@ -1895,7 +1905,7 @@ function renderLineupEditor(listEl, countEl, saveBtn, rows, teamTag, reloadFn) {
     status("Saving starting lineup…");
     const result = await api("lineup", {}, { stamp, starters, teamTag: teamTag || undefined });
     await reloadFn();
-    status("Starting lineup saved. Backup: " + result.backup, "ok");
+    status("Starting lineup saved. A backup was made first.", "ok");
   });
   update();
 }
@@ -2029,7 +2039,7 @@ async function openFinances() {
       status("Saving active map pool…");
       const res = await api("mapPool", {}, { stamp, maps });
       await openFinances();
-      status("Active map pool saved. Backup: " + res.backup, "ok");
+      status("Active map pool saved. A backup was made first.", "ok");
     });
     updateMp();
   }
@@ -2116,7 +2126,7 @@ async function openIncome() {
         const res = await api("sponsorDrop", {}, { stamp, sponsorId: s.id });
         clearEdits();
         await openIncome();
-        status(`${res.name} has been dropped. Backup: ${res.backup}`, "ok");
+        status(`${res.name} has been dropped. A backup was made first.`, "ok");
       }) }, "Drop")),
     el("div", { className: "grid" }, ...s.goals.map((g, i) => {
       const state = g.paid ? "paid" : g.done ? "completed" : "in progress";
@@ -2148,7 +2158,7 @@ async function openIncome() {
           const res = await api("sponsorResetGoal", {}, { stamp, key: g.key });
           clearEdits();
           await openIncome();
-          status("Objective reset. Backup: " + res.backup, "ok");
+          status("Objective reset. A backup was made first.", "ok");
         }) }, "Reset") : "";
         progParts.push(el("div", { style: "display:flex; gap:6px; align-items:center; margin-top:6px; flex-wrap:wrap" },
           el("small", { className: "sub" }, "Progress:"), pIn, el("small", { className: "sub" }, `/ ${g.target}`), nearBtn, doneBtn, resetBtn));
@@ -2175,7 +2185,7 @@ async function openIncome() {
           const res = await api("sponsorSign", {}, { stamp, sponsorId: s.id });
           clearEdits();
           await openIncome();
-          status(`${res.name} is now a sponsor for your team. Backup: ${res.backup}`, "ok");
+          status(`${res.name} is now a sponsor for your team. A backup was made first.`, "ok");
         }) }, s.typeTaken ? "Type taken" : "Sign");
       return el("tr", {},
         el("td", {}, el("b", {}, s.name)),
@@ -2280,7 +2290,7 @@ async function openGear() {
     const res = await api("gearStockBest", {}, { stamp });
     clearEdits();
     await openGear();
-    status(`Added ${res.added} top gear items to your inventory for free. Backup: ${res.backup}`, "ok");
+    status(`Added ${res.added} top gear items to your inventory for free. A backup was made first.`, "ok");
   });
   const label = Object.fromEntries(data.slots.map(s => [s.slot, s.label]));
   const rows = data.shop.slice().sort((a, b) => a.slot - b.slot || a.stars - b.stars).map(g => {
@@ -2365,7 +2375,7 @@ async function bulk() {
   status("Updating team…");
   const result = await api("team", {}, body);
   await loadPeople();
-  status(`Updated ${result.count} people. Backup: ${result.backup}`, "ok");
+  status(`Updated ${result.count} people. A backup was made first.`, "ok");
 }
 
 async function openTransfers() {
@@ -2411,7 +2421,7 @@ async function openTransfers() {
         const res = await api("transferRemove", {}, { stamp, nick: r.nick });
         clearEdits();
         await openTransfers();
-        status(`${r.nick} was removed from the transfer list. Backup: ${res.backup}`, "ok");
+        status(`${r.nick} was removed from the transfer list. A backup was made first.`, "ok");
       }) }, "Remove");
       return el("tr", {},
         el("td", {}, nameCell),
@@ -2444,7 +2454,7 @@ async function openTransfers() {
     const res = await api("transferAdd", {}, { stamp, ref, price: Number($("trAddPrice").value), loan: $("trAddLoan").value === "1" });
     clearEdits();
     await openTransfers();
-    status(`${res.nick} was added to the transfer list. Backup: ${res.backup}`, "ok");
+    status(`${res.nick} was added to the transfer list. A backup was made first.`, "ok");
   });
   await fillAddSelect();
   $("trSearch").value = "";
@@ -2482,17 +2492,25 @@ async function openTraining() {
   $("trainHead").replaceChildren(el("tr", {},
     el("th", {}, "Player"),
     ...data.trainers.map(t => el("th", {}, `${t.role} (${t.name})`))));
-  $("trainBody").replaceChildren(...data.players.map(p => {
+  const focusSelect = (t, label) => el("select", { className: "trainSelect", ariaLabel: label },
+    ...t.options.map(([k, n]) => el("option", { value: k }, n)));
+  // One player row; returns the row and its selects per trainer so the group row can set them.
+  const playerRow = p => {
     const nameCell = p.ref ? el("button", { type: "button", className: "link", onclick: guard(() => pick(p.ref)) }, p.nick) : p.nick;
+    const perTrainer = {};
     const cols = data.trainers.map(t => {
       const orig = p.plans[t.trainer] || [];
       const picks = orig.length ? [...orig] : t.options.slice(0, t.count).map(o => o[0]);
       const key = `${p.nick}::${t.trainer}`;
       const selects = picks.map((val, i) => {
-        const sel = el("select", { style: "padding:5px 7px; margin:2px 4px 2px 0", ariaLabel: `${p.nick} ${t.role} focus ${i + 1}` },
-          ...t.options.map(([k, n]) => el("option", { value: k }, n)));
+        const sel = focusSelect(t, `${p.nick} ${t.role} focus ${i + 1}`);
         sel.value = val;
+        sel.dataset.prev = val;
         sel.onchange = () => {
+          // The game needs different attributes per trainer: if this pick was already in another slot, swap them.
+          const twin = selects.find(s => s !== sel && s.value === sel.value);
+          if (twin) { twin.value = sel.dataset.prev; twin.dataset.prev = twin.value; }
+          sel.dataset.prev = sel.value;
           const now = selects.map(s => Number(s.value));
           const same = orig.length && now.every((v, k) => v === orig[k]);
           if (same) delete edits.teamTraining[key]; else edits.teamTraining[key] = now;
@@ -2501,13 +2519,39 @@ async function openTraining() {
         };
         return sel;
       });
+      perTrainer[t.trainer] = selects;
       return el("td", { style: "white-space:normal" }, ...selects);
     });
-    return el("tr", {},
-      el("td", {}, nameCell, " ", el("span", { className: "tag " + (p.starter ? "ok" : "") }, p.starter ? "Starter" : "Bench")),
-      ...cols);
-  }));
-  if (!data.trainers.length) $("trainBody").replaceChildren(el("tr", {}, el("td", { className: "hint" }, "Your team does not have any trainers with a training plan yet.")));
+    return { row: el("tr", {}, el("td", {}, nameCell), ...cols), perTrainer };
+  };
+  // Header and "same focus" row for a group, then its players.
+  const fillGroup = (body, title, players, empty) => {
+    const rows = players.map(playerRow);
+    const head = el("tr", { className: "trainGroupHead" }, el("td", { colSpan: data.trainers.length + 1 }, `${title} (${players.length})`));
+    if (!players.length) return body.replaceChildren(head, el("tr", {}, el("td", { colSpan: data.trainers.length + 1, className: "hint" }, empty)));
+    const same = el("tr", { className: "trainSameRow" },
+      el("td", {}, el("b", {}, "Same focus for whole group"), help(`Sets this focus for all ${players.length} ${title.toLowerCase()} at once. You can still change single players after.`)),
+      ...data.trainers.map(t => el("td", { style: "white-space:normal" }, ...Array.from({ length: t.count }, (_, i) => {
+        const sel = focusSelect(t, `${title} ${t.role} focus ${i + 1} for everyone`);
+        sel.prepend(el("option", { value: "" }, "—"));
+        sel.value = "";
+        sel.onchange = () => {
+          if (sel.value === "") return;
+          for (const r of rows) {
+            const target = r.perTrainer[t.trainer]?.[i];
+            if (target) { target.value = sel.value; target.onchange(); }
+          }
+        };
+        return sel;
+      }))));
+    body.replaceChildren(head, same, ...rows.map(r => r.row));
+  };
+  fillGroup($("trainGroupStarters"), "Starters", data.players.filter(p => p.starter), "No starters set.");
+  fillGroup($("trainGroupBench"), "Bench", data.players.filter(p => !p.starter), "Nobody on the bench.");
+  if (!data.trainers.length) {
+    $("trainGroupStarters").replaceChildren(el("tr", {}, el("td", { className: "hint" }, "Your team does not have any trainers with a training plan yet.")));
+    $("trainGroupBench").replaceChildren();
+  }
   status("");
 }
 
@@ -2692,7 +2736,7 @@ async function restore(r) {
   const result = await api("restore", {}, { file: r.file });
   await loadPeople();
   await openBackups();
-  status("Backup restored. New backup of previous file: " + result.backup, "ok");
+  status("Backup restored. Your file from just before was backed up too.", "ok");
 }
 
 async function release() {
@@ -2701,7 +2745,7 @@ async function release() {
   status("Releasing…");
   const result = await api("release", {}, { stamp, ref: current.ref, anyTeam: !current.mine });
   await afterWrite(result, result.ref);
-  status(`${current.nick} is now a free agent. Backup: ${result.backup}`, "ok");
+  status(`${current.nick} is now a free agent. A backup was made first.`, "ok");
 }
 
 async function movePerson() {
@@ -2712,7 +2756,7 @@ async function movePerson() {
   status("Moving…");
   const result = await api("move", {}, { stamp, ref: current.ref, team: tag, end: $("moveEnd").value, wage: Number($("moveWage").value) });
   await afterWrite(result, result.ref);
-  status(`${current.nick} was moved to ${teamLabel}. Backup: ${result.backup}`, "ok");
+  status(`${current.nick} was moved to ${teamLabel}. A backup was made first.`, "ok");
 }
 
 function openCreate() {
@@ -2729,7 +2773,7 @@ async function afterWrite(result, ref) {
   clearEdits();
   await loadPeople();
   await pick(ref, true);
-  status("Saved. Backup: " + result.backup, "ok");
+  status("Saved. A backup was made first.", "ok");
 }
 
 async function save() {
@@ -2738,8 +2782,8 @@ async function save() {
   try {
     const result = await api("save", {}, { stamp, ref: view === "squadView" ? current.ref : null, teamTag: view === "teamView" ? currentTeamTag : null, ...edits });
     if (view === "squadView") await afterWrite(result, current.ref);
-    else if (view === "teamView") { clearEdits(); await openTeam(currentTeamTag); status("Saved. Backup: " + result.backup, "ok"); }
-    else { clearEdits(); await ({ incomeView: openIncome, gearView: openGear, transfersView: openTransfers, trainingView: openTraining }[view] || openFinances)(); status("Saved. Backup: " + result.backup, "ok"); }
+    else if (view === "teamView") { clearEdits(); await openTeam(currentTeamTag); status("Saved. A backup was made first.", "ok"); }
+    else { clearEdits(); await ({ incomeView: openIncome, gearView: openGear, transfersView: openTransfers, trainingView: openTraining }[view] || openFinances)(); status("Saved. A backup was made first.", "ok"); }
   } finally { refreshSave(); }
 }
 
