@@ -8,6 +8,7 @@ All notable changes to the EM26 Save Editor. The newest version is at the top.
 - New Start page: club money with "+ $1M" and "Set amount", "Max whole squad", your squad at a glance and the newest backup. These buttons save at once, and the message that pops up has an Undo button.
 - Small "?" tips that explain a field and its allowed range. Number fields now stop values outside the range the game allows (stats 0–20, PR 0–100, budgets up to 2,000,000,000, wages up to 10,000,000, potential 10–100 %, ERS 0–3,000).
 - A short intro at the top of every page, and a moving bar while a page loads.
+- Guide and welcome tour rewritten for the new menu: getting started, backups, where your saves are, what each menu item does, known limits and About.
 - Clear messages when a list is empty (no wages, no ledger entries, no tournaments, no shop items).
 - New Squad page: your starters, bench and staff in one list (with role and average stat), search the whole game, "+ New player" / "+ New staff", and the person editor beside it. "Make starter" and "Move to bench" ask who to swap with and save at once, with Undo.
 - Training plan split into Starters and Bench, each with a "Same focus for whole group" row.

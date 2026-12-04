@@ -2656,7 +2656,7 @@ let ovData = null, ovTab = "players", ovLimit = 100, ovTeamTag = "";
 const ovSort = { players: { key: "rating", dir: -1 }, teams: { key: "ers", dir: -1 }, staff: { key: "rating", dir: -1 } };
 async function openOverview() {
   if (!mayLeave()) return;
-  status("Loading overview…");
+  status("Loading everyone in the game…");
   ovData = await api("overview");
   clearEdits();
   show("overviewView");
