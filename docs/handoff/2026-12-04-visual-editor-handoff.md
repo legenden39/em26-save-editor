@@ -1,0 +1,54 @@
+# Hand-over: make the desktop editor more visual (inspired by GodPanel)
+
+Status: idea agreed, NOT designed or built yet. Nothing in this file is code.
+
+## Decisions so far (Kasper)
+- Finish the desktop editor first. An in-game app (BepInEx, C#) is a separate project for later.
+- Take inspiration from the GodPanel mod (nexusmods.com/esportsmanager2026/mods/2), do not copy its layout.
+  Keep what our editor already does better (no install, automatic backups, Undo, bulk edit).
+- Wanted:
+  - player and staff photos, team logos, sponsor logos and tournament logos shown in the editor
+  - country flags next to players, staff and teams
+  - sponsor tier shown as a letter (S/A/B/C/D) instead of "Tier 4"
+  - upload your own photo for a player (and others); it should also show in the game
+- Open question, not answered yet: which GodPanel features to add now. Proposal:
+  1. Academy squad, staff, finances and ERS
+  2. Player quick buttons: Max attributes, reset to game values, contract dates ± days/years
+  3. Sponsor quests: Complete all / Claim
+  4. More tournament fields: name, city, country, LAN/online, tier, ERS fund
+  Later or never: more than 3 training maps (Experimental), "Wonderkid" creation, rebuilding tournament brackets (in-game only).
+
+## Facts found on Kasper's PC
+- Images are plain PNG files from Steam Workshop packs:
+  `C:\Program Files (x86)\Steam\steamapps\workshop\content\2749950\<id>\<Type>\<key>.png`
+  - Types and keys: `Players/<nick>.png`, `Staffs/<name>.png`, `Teams/<team name>.png`,
+    `Sponsors/<sponsor id>.png` (e.g. `117.png` = G FUEL), `Tournaments/<name>.png`.
+  - Main packs: 3790789526 "EM26 Face Megapack" (players, staff), 3790790555 "EM26 Logo Megapack"
+    (teams, sponsors, tournaments). Several packs overlap; the game reads them in some priority order (unknown).
+  - Each pack has a `workshop.json` (`"kind": "Images"`).
+- The game's own folder for custom images (empty now, GodPanel likely writes here):
+  `%USERPROFILE%\AppData\LocalLow\NeuronaGames\EsportsManager\CustomAssets\{Players,Staffs,Teams,Sponsors,Tournaments}`
+  Writing a PNG here should make it show in game. To verify on a test install. "Default photo" = remove our file
+  (move it to a backup, never delete).
+- The game logs `No player photo '<nick>', loading default` in `Player.log` when a photo is missing.
+- Players without the Workshop packs have no photos: the editor must look fine without images.
+- Countries in the save are English names (128 in the test save, e.g. "Denmark"), not codes.
+  Flags are not loose files; the editor must ship its own small flag set (e.g. flag-icons, MIT) with a name→ISO map.
+- Sponsor tier in the save is an int 0–4 (`editor.py` around line 1304 and 1330, field 5). Likely 0=D … 4=S
+  (GodPanel order D C B A S). Verify against the game before shipping.
+- The game has multiplayer (folder `EM2026-MULTIPLAYER-CrashLogs`). Keep the editor single-player only.
+
+## Project rules (must follow)
+- `editor.py` is a Python stdlib server; `editor.html` is one plain-JS page with helpers `el()`, `api()`,
+  `guard()`, `status()`, `toast()`, `help()`, `icon()`. No external libraries, no internet at runtime.
+- UI text is English. Talk to Kasper in Danish.
+- Never write Kasper's email anywhere.
+- Test only on COPIES of saves; never delete backups.
+- Tests: `python <repo>\tools\examples\testNN.py <repo>` for NN = 10…22, run from a temp folder outside the repo.
+- Commit only, never push. Achievements were removed and must not be mentioned.
+
+## Git state (4 Dec 2026)
+- Branch `claude/guide-tour-18e719` has two commits not yet in `main`:
+  `279e328` Guide, What's new and welcome tour; `dafb6a2` Add MIT license.
+- Local `main` is 2 commits behind `origin/main` (034427b release prep, b48a24e README without achievements)
+  and 15 ahead. Merge `origin/main` into `main` before any push; expect conflicts in README.md / CHANGELOG.md.
