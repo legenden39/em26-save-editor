@@ -49,6 +49,11 @@ Pick the ones Nexus offers that fit:
 - English
 
 Do NOT use any multiplayer tag. The editor is single-player only.
+No adult tags.
+
+**Generative AI usage** (required, and moderators act on undisclosed AI use):
+- Mod Content: **AI-Generated** (the code and UI were mostly written with Claude and Gemini).
+- Media: **AI-Generated** (the banner and the page text were made with AI).
 
 ## Images
 - **Header image (banner):** `branding/export/nexus-header.png` (1920 × 560, made for Nexus: the title and buttons Nexus
