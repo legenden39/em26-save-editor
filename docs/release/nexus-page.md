@@ -66,9 +66,7 @@ No adult tags.
 ## Changelog tab
 Copy the bullet list from `dist/release-notes-X.Y.Z.md` into the version's changelog on Nexus.
 
-## While the GitHub repo is private
-- No GitHub links in the Nexus text: they would show "404" to players.
-- The editor's own "Update now" check uses GitHub releases, so it finds nothing yet. Players update by downloading
-  the new zip from Nexus and extracting it over the old folder. Backups and settings are kept.
-- When the repo goes public: add the GitHub link back under Credits, make a GitHub release with the same zip, and
-  the in-editor update works again.
+## GitHub
+The repo is public (since 5 Dec 2026). The Nexus text links to it for source code and GitHub Issues, and the
+editor's "Update now" uses GitHub releases: every Nexus release also needs a GitHub release with the same zip
+(see `RELEASING.md`), or players are not told about it.

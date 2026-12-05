@@ -2,6 +2,13 @@
 
 What is new in each version of the EM26 Save Editor. The newest version is at the top.
 
+## Unreleased
+
+- **Links to the mod page:** the Nexus link in the menu, the bug report line in the guide, README and READ ME FIRST
+  now open the EM26 Save Editor page on Nexus Mods. The source code and GitHub Issues are public too.
+- **Start file:** if the python folder is missing, the editor uses the Python installed on your PC, and tells you
+  where to get Python if there is none.
+
 ## 0.9.0 – first public preview
 
 The first public version. This is what you get:
