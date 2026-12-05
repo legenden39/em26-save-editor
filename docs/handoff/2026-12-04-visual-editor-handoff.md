@@ -2,7 +2,7 @@
 
 Status: idea agreed, NOT designed or built yet. Nothing in this file is code.
 
-## Decisions so far (Kasper)
+## Decisions so far (JuiceZm)
 - Finish the desktop editor first. An in-game app (BepInEx, C#) is a separate project for later.
 - Take inspiration from the GodPanel mod (nexusmods.com/esportsmanager2026/mods/2), do not copy its layout.
   Keep what our editor already does better (no install, automatic backups, Undo, bulk edit).
@@ -18,7 +18,7 @@ Status: idea agreed, NOT designed or built yet. Nothing in this file is code.
   4. More tournament fields: name, city, country, LAN/online, tier, ERS fund
   Later or never: more than 3 training maps (Experimental), "Wonderkid" creation, rebuilding tournament brackets (in-game only).
 
-## Facts found on Kasper's PC
+## Facts found on the author's PC
 - Images are plain PNG files from Steam Workshop packs:
   `C:\Program Files (x86)\Steam\steamapps\workshop\content\2749950\<id>\<Type>\<key>.png`
   - Types and keys: `Players/<nick>.png`, `Staffs/<name>.png`, `Teams/<team name>.png`,
@@ -49,7 +49,7 @@ Not fully confirmed: the game code is IL2CPP and the order is not visible withou
   Evidence: the iamgri mod's install guide (`iamgri mod - Installation Guide.md` in the game folder, section 4) says the
   game reads "Custom Images" and "Real images" before the "EM26 Face Megapack", so their older photos cover the newer
   ones. Their ids (3788254489, 3789999343) are lower than the Face Megapack's (3790789526). It could also be
-  subscription order; both give the same result on Kasper's PC.
+  subscription order; both give the same result on the author's PC.
   Image packs installed here, lowest id first: 3787082475 tournament icons, 3788254489 Custom Images,
   3789995397 World Updated images, 3789999343 Real images, 3790789526 EM26 Face Megapack,
   3790790555 EM26 Logo Megapack, 3842401654 ASSETS UPDATE - NOVEMBER 2026, 3845742917 Laterano team logos.
@@ -67,8 +67,8 @@ Not fully confirmed: the game code is IL2CPP and the order is not visible withou
 ## Project rules (must follow)
 - `editor.py` is a Python stdlib server; `editor.html` is one plain-JS page with helpers `el()`, `api()`,
   `guard()`, `status()`, `toast()`, `help()`, `icon()`. No external libraries, no internet at runtime.
-- UI text is English. Talk to Kasper in Danish.
-- Never write Kasper's email anywhere.
+- UI text is English. Talk to JuiceZm in Danish.
+- Never write the author's email anywhere.
 - Test only on COPIES of saves; never delete backups.
 - Tests: `python <repo>\tools\examples\testNN.py <repo>` for NN = 10…22, run from a temp folder outside the repo.
 - Commit only, never push. Achievements were removed and must not be mentioned.

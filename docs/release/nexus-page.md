@@ -30,15 +30,15 @@ not promise less than that, or the page contradicts the LICENSE file. Settings t
 - Modification permission: allowed, with credit
 - Conversion permission: allowed, with credit
 - Asset use permission: allowed, with credit
-- Assets in mods that are sold: Kasper's choice (MIT allows it)
+- Assets in mods that are sold: the author's choice (MIT allows it)
 - Assets in mods that earn donation points: allowed, with credit
 - AI modification and training: allowed (MIT does not forbid it)
 - Forks / parallel versions: allowed, with credit
 - **Author notes:** "MIT licence. Credit JuiceZm and link back to this page."
 - **File credits:** "Includes Python 3.13 (python.org, PSF licence). Country flags drawn for the editor."
-- **Donation points:** Kasper's choice.
+- **Donation points:** the author's choice.
 
-If Kasper wants stricter rules (like asking first before re-uploads), the LICENSE file must change too.
+If the author wants stricter rules (like asking first before re-uploads), the LICENSE file must change too.
 
 ## Tags
 Pick the ones Nexus offers that fit:
