@@ -41,6 +41,9 @@ give Spiller A sine egne værdier, og vi tester begge dele.
 **Market → Teams**
 13. Åbn et andet hold (ikke dit eget) og skift deres penge eller navn.
 
+**Squad → + New player**
+15. Klik **✨ Wonderkid**, skriv et nickname og klik **Create Player**.
+
 **Tools → Whole squad**
 14. Sæt **reputation title**, **monthly wage** og **potential** for hele holdet, og sæt flueben i
     "Also clear transfer requests …". Tryk **Apply to Team**. (Gøres FØRST, se ovenfor.)
@@ -65,5 +68,6 @@ Tryk **Save Changes** til sidst (og hvis en side beder om det undervejs).
 | 12 | Turneringen har det nye navn og den nye by i kalenderen | |
 | 13 | Det andet hold har de nye penge / det nye navn | |
 | 14 | Resten af holdet (ikke Spiller A) har den nye title, løn og potential, og ingen transfer request | |
+| 15 | Wonderkid'en er på dit hold, er 16 år og har meget højt potentiale | |
 
 Spil også et par dage frem i spillet og gem. Skriv det, hvis noget går ned eller ser mærkeligt ud.

@@ -1483,6 +1483,8 @@ def api_create(store, save, body):
                          int(body.get("role", 0)))
     edits.update(signing)
     edits.update(creation_stats(save, p, body))
+    if body.get("potential") not in (None, ""):
+        edits.update(potential_edits(save, p, body["potential"]))
     if body.get("birth"):
         edits[base + (FIELDS["birth"][0],)] = encode_field("date", None, body["birth"], "Birth Date")
     return {"backup": store.write(save, body.get("stamp"), edits), "ref": p["ref"]}

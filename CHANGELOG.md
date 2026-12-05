@@ -4,6 +4,11 @@ What is new in each version of the EM26 Save Editor. The newest version is at th
 
 ## Unreleased
 
+- **Wonderkid:** a new button on the New Player page fills in a 16-year-old with 95–100 % potential and all stats
+  12. Change anything you like, enter a nickname and click Create Player.
+- **Potential for new players:** the New Player page has a Potential / Ceiling field. Marked Experimental.
+- **Update message:** when a new version is out, the message also links to the Nexus Mods page, if you would rather
+  download it yourself.
 - **Links to the mod page:** the Nexus link in the menu, the bug report line in the guide, README and READ ME FIRST
   now open the EM26 Save Editor page on Nexus Mods. The source code and GitHub Issues are public too.
 - **Start file:** if the python folder is missing, the editor uses the Python installed on your PC, and tells you

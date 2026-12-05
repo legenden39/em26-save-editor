@@ -1667,6 +1667,10 @@
     <div id="createView" hidden>
       <p class="pageIntro">Makes a brand-new player from an unused blank free agent in the game and signs them straight to your team. Only the nickname is required.</p>
       <div class="panel">
+        <div class="row" style="margin:0 0 14px; align-items:center; gap:10px; flex-wrap:wrap">
+          <button type="button" id="wonderkidButton">✨ Wonderkid</button>
+          <span class="hint" style="margin:0">Fills in a 16-year-old with 95–100 % potential and good stats for their age. Change anything you like before you click Create Player.</span>
+        </div>
         <div class="grid">
           <div><label for="cNick">Nickname *</label><input id="cNick" maxlength="30"></div>
           <div><label for="cFirst">First Name</label><input id="cFirst"></div>
@@ -1677,6 +1681,7 @@
           <div><label for="cEnd">Contract until</label><input id="cEnd" type="date"></div>
           <div><label for="cWage">Monthly wage ($)<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Allowed: 0–10,000,000 per month.">?</span></label><input id="cWage" type="number" min="0" max="10000000" step="100" value="3000"></div>
           <div><label for="cStats">All stats<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Allowed: 1–20. Leave empty to keep the stats they already have.">?</span></label><input id="cStats" type="number" min="1" max="20" step="0.1" placeholder="keep existing"></div>
+          <div><label for="cPot">Potential / Ceiling (%)<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="How good the player can become. Allowed: 10–100 %. Leave empty to keep what they already have.">?</span><span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></label><input id="cPot" type="number" min="10" max="100" step="1" placeholder="keep existing"></div>
         </div>
         <div style="margin-top:16px"><button class="primary" id="createButton">Create Player</button></div>
       </div>
@@ -1956,7 +1961,7 @@ const MOODS = "Crushed Burnout Irritated Depressed Nervous Focused Calm Happy Mo
 const STATUSES = "Injured Sick Vacation OnEvent Active".split(" ");
 const TITLES = "NoName Novice Competitor Prodigy Decent Sensation WorldStar Superstar WorldElite Legend".split(" ");
 const MAP_NAMES = ["Dust II", "Inferno", "Mirage", "Nuke", "Overpass", "Ancient", "Train", "Anubis", "Cache"];
-let stamp = "", view = "squadView", current = null, currentTeamTag = "", edits, defaultEnd = "", takenRoles = [];
+let stamp = "", view = "squadView", current = null, currentTeamTag = "", edits, defaultEnd = "", takenRoles = [], gameDate = "";
 
 function el(tag, props, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -2545,6 +2550,7 @@ async function loadPeople() {
   const data = await api("people", world ? { q, scope: $("squadScope").value } : { scope: "team" });
   stamp = data.stamp;
   defaultEnd = data.defaultEnd;
+  gameDate = data.gameDate || gameDate;
   takenRoles = data.takenRoles;
   if (!world) squadTeam = data.people;
   renderSquadList(data.people, world, q);
@@ -4328,14 +4334,25 @@ async function create() {
   const result = await api("create", {}, {
     stamp, nick: $("cNick").value, first: $("cFirst").value, last: $("cLast").value, birth: $("cBirth").value,
     role: Number($("cRole").value), role2: Number($("cRole2").value), end: $("cEnd").value, wage: Number($("cWage").value),
-    stats: $("cStats").value,
+    stats: $("cStats").value, potential: $("cPot").value,
   });
-  for (const id of ["cNick", "cFirst", "cLast", "cBirth"]) $(id).value = "";
+  for (const id of ["cNick", "cFirst", "cLast", "cBirth", "cPot"]) $(id).value = "";
   $("squadWorld").checked = false;
   $("squadScope").hidden = true;
   $("squadSearch").value = "";
   await afterWrite(result, result.ref);
   status("Player created and signed to your team.", "ok");
+}
+
+// A young talent: 16 years old on the game's date, 95–100 % potential, all stats 12. Fills the form only.
+function fillWonderkid() {
+  const [y, m, d] = (gameDate || new Date().toISOString().slice(0, 10)).split("-").map(Number);
+  const born = new Date(Date.UTC(y - 16, m - 1, d) - Math.floor(Math.random() * 300) * 86400000);
+  $("cBirth").value = born.toISOString().slice(0, 10);
+  $("cPot").value = 95 + Math.floor(Math.random() * 6);
+  $("cStats").value = 12;
+  status(`Wonderkid filled in: 16 years old, ${$("cPot").value} % potential, all stats 12. Enter a nickname and click Create Player.`, "ok");
+  if (!$("cNick").value.trim()) $("cNick").focus();
 }
 
 // ---------------------------------------------------------------- Start page
@@ -4637,6 +4654,7 @@ $("bulkButton").onclick = guard(bulk);
 $("releaseButton").onclick = guard(release);
 $("moveButton").onclick = guard(movePerson);
 $("createButton").onclick = guard(create);
+$("wonderkidButton").onclick = fillWonderkid;
 $("signButton").onclick = guard(sign);
 $("allApply").onclick = () => {
   const value = Number($("allValue").value);
@@ -4698,12 +4716,13 @@ $("folderPath").onkeydown = e => { if (e.key === "Enter") $("folderUse").click()
 
 // ---- Updates and news (from the project's GitHub page)
 let lastUpdate = null;
+const NEXUS_URL = "https://www.nexusmods.com/esportsmanager2026/mods/130";
 const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function showUpdateState(u) {
   if (!u) { $("updState").textContent = "Checking…"; return; }
   $("updEnabled").checked = u.enabled;
   $("updState").textContent = !u.enabled ? `You have version ${u.current}. Update checks are off.`
-    : u.newer ? `Version ${u.latest} is available (you have ${u.current}).`
+    : u.newer ? `Version ${u.latest} is available (you have ${u.current}). Click Update now, or download it from the Nexus page.`
     : u.latest ? `You have the newest version (${u.current}).`
     : `You have version ${u.current}. Could not reach GitHub right now.`;
   $("updInstallNow").hidden = !(u.newer && u.canInstall && u.asset);
@@ -4717,6 +4736,7 @@ function showUpdateBanner(u) {
     el("button", { type: "button", onclick: () => { notes.hidden = !notes.hidden; } }, "What's new"),
     u.canInstall && u.asset ? el("button", { type: "button", className: "primary", onclick: guard(installUpdate) }, "Update now")
       : el("a", { href: u.url, target: "_blank", rel: "noopener" }, "Download page"),
+    el("a", { href: NEXUS_URL + "?tab=files", target: "_blank", rel: "noopener", title: "Download the new version yourself from Nexus Mods" }, "Nexus page"),
     el("button", { type: "button", onclick: () => { sessionStorage.setItem("updateLater", u.latest); b.hidden = true; } }, "Later"),
   ];
   b.replaceChildren(el("b", {}, `Version ${u.latest} is available`), ` (you have ${u.current}). `,
