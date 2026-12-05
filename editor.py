@@ -388,6 +388,7 @@ class AssetCatalog:
         self.packs = []
         self.custom_map = {t: {} for t in ASSET_TYPES}
         self.workshop_map = {t: {} for t in ASSET_TYPES}
+        self.workshop_pack = {t: {} for t in ASSET_TYPES}
         self._loaded = False
 
     def custom_dir(self):
@@ -407,16 +408,39 @@ class AssetCatalog:
             custom_map = {t: _scan_image_folder(os.path.join(cdir, t)) for t in ASSET_TYPES}
             packs = workshop_image_packs()
             workshop_map = {t: {} for t in ASSET_TYPES}
+            workshop_pack = {t: {} for t in ASSET_TYPES}
             # Ascending Workshop ID order: first pack with an image wins (matches the game).
-            for pack in packs:
+            for idx, pack in enumerate(packs):
                 for t in ASSET_TYPES:
                     for key, path in _scan_image_folder(os.path.join(pack["path"], t)).items():
-                        workshop_map[t].setdefault(key, path)
+                        if key not in workshop_map[t]:
+                            workshop_map[t][key] = path
+                            workshop_pack[t][key] = idx
             self.packs = packs
             self.custom_map = custom_map
             self.workshop_map = workshop_map
+            self.workshop_pack = workshop_pack
             self.version += 1
             self._loaded = True
+
+    def source_of(self, kind, key):
+        """Return ('custom', None), ('workshop', pack_name), or (None, None)."""
+        if kind not in ASSET_TYPES:
+            return None, None
+        k = str(key or "").strip().lower()
+        if not k or "/" in k or "\\" in k or ".." in k:
+            return None, None
+        self.ensure()
+        with self.lock:
+            p = self.custom_map[kind].get(k)
+            if p and os.path.isfile(p):
+                return "custom", None
+            p = self.workshop_map[kind].get(k)
+            if p and os.path.isfile(p):
+                idx = self.workshop_pack[kind].get(k)
+                name = self.packs[idx]["name"] if idx is not None and 0 <= idx < len(self.packs) else ""
+                return "workshop", name
+        return None, None
 
     def resolve(self, kind, key):
         if kind not in ASSET_TYPES:
@@ -447,6 +471,7 @@ class AssetCatalog:
                 "packs": [{"id": p["id"], "name": p["name"]} for p in self.packs],
                 "custom": custom,
                 "available": avail,
+                "sources": {t: dict(self.workshop_pack[t]) for t in ASSET_TYPES},
             }
 
     def _validate_key(self, kind, key):

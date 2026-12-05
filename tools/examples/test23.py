@@ -91,8 +91,12 @@ try:
     assert [p["id"] for p in m["packs"]] == ["100", "200"], m["packs"]
     p_s1mple, src_s1mple = store.assets.resolve("Players", "s1mple")
     assert src_s1mple == "workshop" and open(p_s1mple, "rb").read() == PNG_A  # pack 100 beats pack 200
+    assert store.assets.source_of("Players", "s1mple") == ("workshop", "Older Pack")
+    assert m["sources"]["Players"]["s1mple"] == 0 and m["packs"][0]["name"] == "Older Pack"
     p_zywoo, src_zywoo = store.assets.resolve("Players", "zywoo")
     assert src_zywoo == "custom" and open(p_zywoo, "rb").read() == PNG_C  # CustomAssets beats pack 200
+    assert store.assets.source_of("Players", "zywoo") == ("custom", None)
+    assert store.assets.source_of("Players", "nobody_at_all") == (None, None)
     assert store.assets.resolve("Players", "ignored") == (None, None)  # Tactics pack ignored
     assert store.assets.resolve("Players", "../workshop") == (None, None)  # path traversal blocked
     assert store.assets.resolve("BadType", "s1mple") == (None, None)
@@ -181,5 +185,30 @@ finally:
         os.environ.pop("EM26_WORKSHOP_DIR", None)
     else:
         os.environ["EM26_WORKSHOP_DIR"] = old_ws
+
+# 5. Photo/logo controls UI contract: clickable avatar button with camera icon, popover with "Now showing",
+#    grouped player action row without photo buttons, and Starter/Bench badge next to title
+assert '<button type="button" class="avatar" id="pageAvatar" hidden></button>' in html
+assert "cameraBadgeEl()" in html and 'className: "camBadge"' in html
+assert 'id="photoPopover"' in html and 'role="dialog"' in html
+assert '"Now showing: "' in html
+assert "Your own ${noun}" in html and "Workshop: ${pname}" in html and "No ${noun} (initials)" in html
+assert "Upload new ${noun}" in html and "Use the game's ${noun}" in html
+assert "Also shows in the game. Your old ${noun} is kept in Backups." in html
+assert "function editableLogoButton(" in html
+
+# Starter/Bench badge sits next to the title, not in the action row
+assert '<span class="statusBadge" id="titleBadge" hidden></span>' in html
+assert 'setTitleBadge(me.starter ? "Starter" : "Bench"' in html
+
+# Player action row has Stats & Lineup groups separated by a divider, and NO photo buttons or Starter pill
+sa_m = re.search(r"function renderSquadActions\(\)\s*\{(.*?)\n\}", html, re.S)
+assert sa_m, "renderSquadActions not found"
+sa_body = sa_m.group(1)
+assert '"Stats"' in sa_body and '"Lineup"' in sa_body and 'className: "actionSep"' in sa_body
+assert '"Reset stats to game values"' in sa_body
+for forbidden in ("Upload photo", "Replace photo", "Reset photo", "pickAndUploadAsset", "resetAssetToDefault", '"Starter"'):
+    assert forbidden not in sa_body, f"{forbidden} should not be in renderSquadActions"
+print("photo popover, grouped player actions & Starter badge verified")
 
 print("ALL VISUAL TESTS PASSED")
