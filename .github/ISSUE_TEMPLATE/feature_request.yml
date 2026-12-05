@@ -1,0 +1,15 @@
+name: Feature request
+description: Something you would like to edit that the editor cannot do yet
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to change in your save?
+      description: Where do you see it in the game? A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help you?
