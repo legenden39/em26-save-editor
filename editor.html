@@ -225,9 +225,6 @@
     background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, .42); color: var(--warn);
     margin-left: 6px; line-height: 1.4;
   }
-  button.primary .expBadge {
-    background: rgba(8, 11, 16, .82); border-color: rgba(245, 158, 11, .72); color: #fbbf24;
-  }
 
   /* Guide & What's New formatting */
   .guideGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px; }
@@ -399,12 +396,14 @@
     display: inline-grid;
     place-items: center;
     padding: 0;
-    border: 1px solid var(--line-strong);
-    border-radius: 7px;
-    background: transparent;
+    border: 1px solid var(--accent-ring);
+    border-radius: 8px;
+    background: var(--card-inner);
     cursor: pointer;
     flex-shrink: 0;
+    overflow: hidden;
     vertical-align: middle;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, .35);
     transition: border-color .15s, box-shadow .15s;
   }
   .logoBtn:hover, .logoBtn:focus-visible {
@@ -412,6 +411,24 @@
     box-shadow: 0 0 0 2px var(--accent-ring);
     filter: none;
     outline: none;
+  }
+  .logoBtn .thumb {
+    border: 0;
+    border-radius: 0;
+    padding-bottom: 16px;
+  }
+  .logoBtn .thumb.md { width: 46px; height: 46px; font-size: 13px; }
+  .logoBtn .thumb.lg { width: 52px; height: 52px; font-size: 15px; }
+  .logoBtn .thumb.xl { width: 58px; height: 58px; font-size: 17px; }
+  .logoBtn .avatarEditStrip {
+    height: 17px;
+    font-size: 8.5px;
+    gap: 3px;
+  }
+  .logoBtn .avatarEditStrip svg { width: 9.5px; height: 9.5px; }
+  .logoBtn:hover .avatarEditStrip, .logoBtn:focus-visible .avatarEditStrip {
+    background: var(--accent);
+    color: var(--accent-btn-text);
   }
   .pickerBox {
     width: min(860px, calc(100vw - 32px));
@@ -1081,6 +1098,7 @@
   <div class="slotBox">
     <label for="slot">Save</label>
     <select id="slot"></select>
+    <button type="button" class="small" id="reloadSaveBtn" title="Load the newest version of this save, for example after you played in the game">&#x21bb; Reload</button>
   </div>
   <div class="topRight">
     <div class="topState" id="topState"><span class="dot"></span><span id="topStateText">Ready</span></div>
@@ -1371,9 +1389,9 @@
 
       <div id="incMine">
         <div class="row" style="margin-bottom:12px">
-          <p class="hint" style="margin:0; flex:1; min-width:220px">Edit money rewards, upgrade item rewards (e.g. to 5★), complete or claim objectives, or drop a sponsor to sign a stronger one.</p>
-          <button id="spCompleteAllBtn" type="button" class="small" title="Marks all unpaid objectives as completed (progress set to target) without claiming rewards.">Complete all objectives<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></button>
-          <button id="spClaimAllBtn" type="button" class="small primary" title="Claims all unpaid objectives (including unfinished ones), adding money to your Unallocated budget and gear to your inventory.">Claim all rewards<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></button>
+          <p class="hint" style="margin:0; flex:1; min-width:220px">Edit money rewards, upgrade item rewards (e.g. to 5★), complete or claim objectives, or drop a sponsor to sign a stronger one.<span class="expBadge" title="Experimental: Complete all and Claim are not yet verified in game. A backup is made before every save.">Experimental</span></p>
+          <button id="spCompleteAllBtn" type="button" class="small" title="Marks all unpaid objectives as completed (progress set to target) without claiming rewards.">Complete all objectives</button>
+          <button id="spClaimAllBtn" type="button" class="small primary" title="Claims all unpaid objectives (including unfinished ones), adding money to your Unallocated budget and gear to your inventory.">Claim all rewards</button>
         </div>
         <div id="sponsorList"></div>
       </div>
@@ -1951,10 +1969,11 @@ function status(text, kind = "") {
   if (text && (kind === "error" || kind === "ok")) toast(text, { kind });
 }
 // Small message bottom right. undo: async function shown as an "Undo" button.
-function toast(message, { kind = "ok", undo = null, ms = 8000 } = {}) {
+function toast(message, { kind = "ok", undo = null, action = null, ms = 8000 } = {}) {
   const box = el("div", { className: "toast " + kind, role: kind === "error" ? "alert" : "status" }, el("span", {}, message));
   const close = () => box.remove();
   if (undo) box.append(el("button", { type: "button", className: "undoBtn", onclick: async () => { close(); try { await undo(); } catch (e) { toast(e.message, { kind: "error" }); } } }, "Undo"));
+  if (action) box.append(el("button", { type: "button", className: "undoBtn", onclick: async () => { close(); try { await action.fn(); } catch (e) { toast(e.message, { kind: "error" }); } } }, action.label));
   box.append(el("button", { type: "button", className: "ghost", ariaLabel: "Close", onclick: close }, "✕"));
   $("toasts").append(box);
   while ($("toasts").children.length > 4) $("toasts").firstChild.remove();
@@ -1995,7 +2014,13 @@ async function api(path, params = {}, body) {
   }
 }
 const guard = fn => async (...args) => {
-  try { await fn(...args); } catch (e) { status(e.message, "error"); }
+  try { await fn(...args); } catch (e) {
+    if (/game saved after you opened/i.test(e.message)) {
+      $("status").textContent = e.message;
+      $("status").className = "error";
+      toast(e.message, { kind: "error", ms: 60000, action: { label: "Reload", fn: () => reloadSave() } });
+    } else status(e.message, "error");
+  }
 };
 const editCount = () => Object.entries(edits).reduce((n, [k, g]) => n + (k === "tournamentEdits"
   ? Object.values(g).reduce((m, p) => m + Object.keys(p).length, 0) : Object.keys(g).length), 0);
@@ -2344,7 +2369,7 @@ function editableLogoButton({ type, key, altKeys = [], label, size = "lg", kind 
     title: `Change ${noun}`,
     ariaLabel: `Change ${noun} for ${label}`,
     ariaHaspopup: "dialog",
-  }, avatarThumb(type, keys, label, { size, kind }), cameraBadgeEl());
+  }, avatarThumb(type, keys, label, { size, kind }), avatarEditStripEl());
   btn.setAttribute("aria-expanded", "false");
   btn.onclick = e => {
     e.stopPropagation();
@@ -2357,12 +2382,22 @@ function renderAssetBar(box, { type, key, altKeys = [], label, kind = "logo", on
   const keys = [key, ...altKeys].filter(Boolean);
   const srcText = assetSourceText(type, keys, kind);
   const noun = kind === "logo" ? "logo" : "photo";
+  const logoBtn = editableLogoButton({ type, key, altKeys, label, size: "xl", kind, onDone });
+  const changeBtn = el("button", {
+    type: "button",
+    className: "small",
+    onclick: e => {
+      e.stopPropagation();
+      openPhotoPopover(changeBtn, { type, key, altKeys, label, kind, onDone });
+    },
+  }, `Change ${noun}`);
   box.replaceChildren(
-    editableLogoButton({ type, key, altKeys, label, size: "lg", kind, onDone }),
+    logoBtn,
     el("div", { style: "flex:1; min-width:160px" },
       el("div", { style: "font-weight:700; font-size:13px" },
         `${kind === "logo" ? "Logo" : "Photo"} · `, el("span", { className: "sub", style: "font-weight:600" }, srcText)),
-      el("p", { className: "sub" }, `Click the ${noun} to upload your own or switch back to the game's ${noun}. Also shows in the game.`)));
+      el("p", { className: "sub" }, `Browse existing ${noun}s, upload your own, or switch back to the game's ${noun}. Also shows in the game.`)),
+    changeBtn);
 }
 function candidateKeys(keys) {
   const out = [];
@@ -3401,7 +3436,6 @@ async function openIncome() {
   show("incomeView");
   $("title").textContent = "Sponsors & Prizes";
   $("subtitle").textContent = `${data.team} · ${data.sponsors.length} sponsors · ${data.tournaments.length} tournaments`;
-  const expBadgeEl = () => el("span", { className: "expBadge", title: "Experimental: not yet verified in game." }, "Experimental");
   const confirmSponsorClaim = (goals, scopeLabel = "") => {
     const unpaid = goals.filter(g => !g.paid);
     if (!unpaid.length) return false;
@@ -3467,7 +3501,7 @@ async function openIncome() {
         clearEdits();
         await openIncome();
         status(`Completed ${res.count} objective${res.count === 1 ? "" : "s"} for ${s.name}. A backup was made first.`, "ok");
-      }) }, "Complete all", expBadgeEl()) : "",
+      }) }, "Complete all") : "",
       spUnpaid ? el("button", { type: "button", className: "small primary",
         title: "Claims all unpaid objectives for this sponsor (including unfinished ones), adding money to your Unallocated budget and gear to your inventory.",
         onclick: guard(async () => {
@@ -3481,7 +3515,7 @@ async function openIncome() {
         if (res.moneyAdded) parts.push(`+$${res.moneyAdded.toLocaleString("en-US")}`);
         if (res.itemsAdded) parts.push(`+${res.itemsAdded} gear`);
         status(parts.join(" · ") + ". A backup was made first.", "ok");
-      }) }, "Claim all", expBadgeEl()) : "",
+      }) }, "Claim all") : "",
       el("button", { type: "button", className: "small danger", onclick: guard(async () => {
         if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
         if (!confirm(`Drop sponsor ${s.name}?`)) return;
@@ -3520,7 +3554,7 @@ async function openIncome() {
         await openIncome();
         const extra = res.moneyAdded ? ` (+$${res.moneyAdded.toLocaleString("en-US")})` : res.itemsAdded ? " (+1 gear item)" : "";
         status(`Objective claimed${extra}. A backup was made first.`, "ok");
-      }) }, "Claim", expBadgeEl()) : "";
+      }) }, "Claim") : "";
       const resetBtn = (g.paid || g.done) ? el("button", { type: "button", className: "small", onclick: guard(async () => {
         if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
         status("Resetting objective…");
@@ -4309,6 +4343,40 @@ const usd = n => "$" + Math.round(n).toLocaleString("en-US");
 const BUDGET_MAX = 2_000_000_000;
 let startData = null;
 // Writes the save at once and offers Undo (restores the backup made just before the write).
+// ---- Notice when the game saved again, and load the newest save
+async function fetchSaveStamp() {
+  if (!$("slot").value) return "";
+  try {
+    const res = await fetch("/api/saveStamp?" + new URLSearchParams({ slot: $("slot").value }), { headers: { "X-Token": token } });
+    return res.ok ? (await res.json()).stamp || "" : "";
+  } catch { return ""; }
+}
+async function reloadSave(newStamp = "") {
+  const s = newStamp || await fetchSaveStamp();
+  if (s) stamp = s;
+  clearEdits();
+  dropUndo();
+  const active = Object.keys(MENU).find(id => $(id).classList.contains("on")) || "goStart";
+  $(active).click();
+}
+let stampNotice = "";
+async function checkSaveStamp() {
+  if (!stamp || inflight || document.visibilityState !== "visible") return;
+  const s = await fetchSaveStamp();
+  if (!s || s === stamp || s === stampNotice || inflight) return;
+  if (!dirty()) {
+    await reloadSave(s);
+    toast("The game saved again, so the newest save is now loaded.", { kind: "ok" });
+    return;
+  }
+  stampNotice = s;
+  toast("The game saved again. Your unsaved changes are for the older save. Reload to see the newest save; your unsaved changes will be lost.",
+    { kind: "error", ms: 60000, action: { label: "Reload", fn: () => reloadSave(s) } });
+}
+setInterval(checkSaveStamp, 5000);
+addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkSaveStamp(); });
+$("reloadSaveBtn").onclick = () => mayLeave() && guard(() => reloadSave())();
+
 function dropUndo() { for (const b of document.querySelectorAll(".toast .undoBtn")) b.remove(); }
 async function instantSave(path, body, label) {
   if (dirty()) throw new Error("Save or discard your changes first.");

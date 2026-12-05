@@ -642,11 +642,19 @@ class Store:
                 self.current = Save(slot_id, stamp, doc, meta)
             return self.current
 
+    def save_stamp(self, slot_id):
+        """Time stamp of a saved game's data file, so the page notices when the game saved again."""
+        name = str(slot_id or "")
+        path = os.path.join(self.root_dir, name, "SlotData.mpack")
+        if not name or name in (".", "..") or name != os.path.basename(name) or not os.path.isfile(path):
+            raise UserError("Unknown save slot.")
+        return {"stamp": str(os.stat(path).st_mtime_ns)}
+
     def write(self, save, stamp, edits):
         """Verify, create backup and save. Returns the backup path."""
         with self.lock:
             if str(save.stamp) != str(stamp):
-                raise UserError("The game saved after you opened this page. Reload the page and try again.")
+                raise UserError("The game saved after you opened this page. Click Reload to load the newest save, then make your change again.")
             if not edits:
                 raise UserError("There are no changes to save.")
             self.check_game()
@@ -2942,6 +2950,8 @@ def make_server(store, port=0):
                         body.get("type", ""), body.get("key", ""), body.get("altKeys") or ()))
                 if url.path == "/api/slots":
                     return self.reply(200, store.slots())
+                if url.path == "/api/saveStamp":
+                    return self.reply(200, store.save_stamp(q.get("slot", "")))
                 if url.path == "/api/saveDir":
                     if body is not None:
                         return self.reply(200, store.set_save_dir(body.get("path", "")))
