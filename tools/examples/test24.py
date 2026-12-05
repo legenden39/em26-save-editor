@@ -68,12 +68,12 @@ except e.UserError:
 print("sponsor complete-all & claim verified:", res_claim_all["claimed"], "remaining objectives claimed")
 
 assert "spCompleteAllBtn" in html and "spClaimAllBtn" in html
-# Sponsor Complete all / Claim buttons carry the Experimental badge and clear confirmation + unfinished tooltip
-assert re.search(r'id="spCompleteAllBtn"[^>]*>Complete all objectives<span class="expBadge" title="Experimental: not yet verified in game\.">Experimental</span></button>', html)
-assert re.search(r'id="spClaimAllBtn"[^>]*unfinished[^>]*>Claim all rewards<span class="expBadge" title="Experimental: not yet verified in game\.">Experimental</span></button>', html)
-assert '"Complete all", expBadgeEl()' in html
-assert '"Claim all", expBadgeEl()' in html
-assert '"Claim", expBadgeEl()' in html
+# Sponsor Complete all / Claim: one Experimental badge for the section, none on the buttons, clear confirmation + unfinished tooltip
+mine = html[html.index('<div id="incMine">'):html.index('<div id="sponsorList">')]
+assert mine.count('class="expBadge"') == 1, "one Experimental badge for the sponsor goals section"
+assert re.search(r'id="spCompleteAllBtn"[^>]*>Complete all objectives</button>', html)
+assert re.search(r'id="spClaimAllBtn"[^>]*unfinished[^>]*>Claim all rewards</button>', html)
+assert "expBadgeEl" not in html
 assert "const confirmSponsorClaim = " in html
 assert html.count("confirmSponsorClaim(") >= 3
 assert "Unallocated budget" in html and "Gear added to inventory" in html and "unfinished objective" in html

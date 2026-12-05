@@ -225,9 +225,6 @@
     background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, .42); color: var(--warn);
     margin-left: 6px; line-height: 1.4;
   }
-  button.primary .expBadge {
-    background: rgba(8, 11, 16, .82); border-color: rgba(245, 158, 11, .72); color: #fbbf24;
-  }
 
   /* Guide & What's New formatting */
   .guideGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px; }
@@ -1174,9 +1171,9 @@
 
       <div id="incMine">
         <div class="row" style="margin-bottom:12px">
-          <p class="hint" style="margin:0; flex:1; min-width:220px">Edit money rewards, upgrade item rewards (e.g. to 5★), complete or claim objectives, or drop a sponsor to sign a stronger one.</p>
-          <button id="spCompleteAllBtn" type="button" class="small" title="Marks all unpaid objectives as completed (progress set to target) without claiming rewards.">Complete all objectives<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></button>
-          <button id="spClaimAllBtn" type="button" class="small primary" title="Claims all unpaid objectives (including unfinished ones), adding money to your Unallocated budget and gear to your inventory.">Claim all rewards<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></button>
+          <p class="hint" style="margin:0; flex:1; min-width:220px">Edit money rewards, upgrade item rewards (e.g. to 5★), complete or claim objectives, or drop a sponsor to sign a stronger one.<span class="expBadge" title="Experimental: Complete all and Claim are not yet verified in game. A backup is made before every save.">Experimental</span></p>
+          <button id="spCompleteAllBtn" type="button" class="small" title="Marks all unpaid objectives as completed (progress set to target) without claiming rewards.">Complete all objectives</button>
+          <button id="spClaimAllBtn" type="button" class="small primary" title="Claims all unpaid objectives (including unfinished ones), adding money to your Unallocated budget and gear to your inventory.">Claim all rewards</button>
         </div>
         <div id="sponsorList"></div>
       </div>
@@ -2857,7 +2854,6 @@ async function openIncome() {
   show("incomeView");
   $("title").textContent = "Sponsors & Prizes";
   $("subtitle").textContent = `${data.team} · ${data.sponsors.length} sponsors · ${data.tournaments.length} tournaments`;
-  const expBadgeEl = () => el("span", { className: "expBadge", title: "Experimental: not yet verified in game." }, "Experimental");
   const confirmSponsorClaim = (goals, scopeLabel = "") => {
     const unpaid = goals.filter(g => !g.paid);
     if (!unpaid.length) return false;
@@ -2923,7 +2919,7 @@ async function openIncome() {
         clearEdits();
         await openIncome();
         status(`Completed ${res.count} objective${res.count === 1 ? "" : "s"} for ${s.name}. A backup was made first.`, "ok");
-      }) }, "Complete all", expBadgeEl()) : "",
+      }) }, "Complete all") : "",
       spUnpaid ? el("button", { type: "button", className: "small primary",
         title: "Claims all unpaid objectives for this sponsor (including unfinished ones), adding money to your Unallocated budget and gear to your inventory.",
         onclick: guard(async () => {
@@ -2937,7 +2933,7 @@ async function openIncome() {
         if (res.moneyAdded) parts.push(`+$${res.moneyAdded.toLocaleString("en-US")}`);
         if (res.itemsAdded) parts.push(`+${res.itemsAdded} gear`);
         status(parts.join(" · ") + ". A backup was made first.", "ok");
-      }) }, "Claim all", expBadgeEl()) : "",
+      }) }, "Claim all") : "",
       el("button", { type: "button", className: "small", onclick: () => pickAndUploadAsset({ type: "Sponsors", key: s.id, altKeys: [s.name], label: s.name, onDone: refreshSp }) }, spCustom ? "Replace logo" : "Upload logo"),
       spCustom ? el("button", { type: "button", className: "small", onclick: guard(() => resetAssetToDefault({ type: "Sponsors", key: s.id, altKeys: [s.name], label: s.name, onDone: refreshSp })) }, "Reset logo") : "",
       el("button", { type: "button", className: "small danger", onclick: guard(async () => {
@@ -2978,7 +2974,7 @@ async function openIncome() {
         await openIncome();
         const extra = res.moneyAdded ? ` (+$${res.moneyAdded.toLocaleString("en-US")})` : res.itemsAdded ? " (+1 gear item)" : "";
         status(`Objective claimed${extra}. A backup was made first.`, "ok");
-      }) }, "Claim", expBadgeEl()) : "";
+      }) }, "Claim") : "";
       const resetBtn = (g.paid || g.done) ? el("button", { type: "button", className: "small", onclick: guard(async () => {
         if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
         status("Resetting objective…");
