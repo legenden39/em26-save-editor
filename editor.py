@@ -489,7 +489,7 @@ class AssetCatalog:
         try:
             raw = base64.b64decode(text, validate=True)
         except Exception:
-            raise UserError("The image could not be decoded. Please pick a PNG, JPG or WebP image.")
+            raise UserError("The uploaded PNG data could not be decoded.")
         if len(raw) < 16 or not raw.startswith(b"\x89PNG\r\n\x1a\n"):
             raise UserError("Only valid PNG images can be saved.")
         if len(raw) > MAX_ASSET_BYTES:
