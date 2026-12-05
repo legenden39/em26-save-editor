@@ -24,7 +24,10 @@ TOP = "EM26-Save-Editor"
 PROGRAM = ["editor.py", "editor.html", "savefile.py", "updater.py", "CHANGELOG.md", "README.md", "READ ME FIRST.txt", "LICENSE"]
 OPTIONAL = ["branding"]  # included when present (logo, icon)
 SKIP_DIRS = {"export"}  # branding/export: images for the Nexus page, not needed by the program
-PY = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
+# The bundled Python for Windows. Pinned: python.org only publishes the embeddable package for some versions (newer
+# 3.13 security releases have none), and the checksum makes sure the download is exactly the file we tested with.
+PY = "3.13.15"
+PY_SHA256 = "d1f04d990aee1253d8569e8e5104e30fa9f5fa830899f14843448872d936a2cf"
 PY_URL = f"https://www.python.org/ftp/python/{PY}/python-{PY}-embed-amd64.zip"
 CACHE = os.path.join(ROOT, ".build-cache")
 DIST = os.path.join(ROOT, "dist")
@@ -69,6 +72,9 @@ def embeddable_python():
             shutil.copyfileobj(r, f)
         os.replace(path + ".part", path)
     data = open(path, "rb").read()
+    if hashlib.sha256(data).hexdigest() != PY_SHA256:
+        os.remove(path)
+        sys.exit(f"The downloaded {os.path.basename(PY_URL)} has the wrong checksum. Nothing was built; try again.")
     zipfile.ZipFile(io.BytesIO(data)).testzip()
     return data
 
