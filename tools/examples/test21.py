@@ -78,8 +78,8 @@ for v, nxt in (("financesView", "incomeView"), ("incomeView", "gearView"), ("gea
     part = html[html.index(f'id="{v}"'):html.index(f'id="{nxt}"')]
     assert 'class="pageIntro"' in part and 'class="cardHead"' in part, v
 
-# Loading, empty states and Experimental badges: core features carry no badge, menu items never do
-assert html.count('class="expBadge"') >= 5
+# Loading and empty states. The Experimental badges were removed everywhere (Dec 2026)
+assert "expBadge" not in html and "Experimental" not in html
 assert "is-loading" in html and "loadTimer" in html
 for core in ('<label for="total">', "Starting lineup &amp; bench"):
     i = html.index(core)

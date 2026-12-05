@@ -68,9 +68,9 @@ except e.UserError:
 print("sponsor complete-all & claim verified:", res_claim_all["claimed"], "remaining objectives claimed")
 
 assert "spCompleteAllBtn" in html and "spClaimAllBtn" in html
-# Sponsor Complete all / Claim: one Experimental badge for the section, none on the buttons, clear confirmation + unfinished tooltip
+# Sponsor Complete all / Claim: no Experimental badge, clear confirmation + unfinished tooltip
 mine = html[html.index('<div id="incMine">'):html.index('<div id="sponsorList">')]
-assert mine.count('class="expBadge"') == 1, "one Experimental badge for the sponsor goals section"
+assert 'expBadge' not in mine
 assert re.search(r'id="spCompleteAllBtn"[^>]*>Complete all objectives</button>', html)
 assert re.search(r'id="spClaimAllBtn"[^>]*unfinished[^>]*>Claim all rewards</button>', html)
 assert "expBadgeEl" not in html

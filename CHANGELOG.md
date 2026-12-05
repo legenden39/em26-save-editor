@@ -6,12 +6,12 @@ What is new in each version of the EM26 Save Editor. The newest version is at th
 
 - **Wonderkid:** a new button on the New Player page fills in a 16-year-old with 95–100 % potential and all stats
   12. Change anything you like, enter a nickname and click Create Player.
-- **Potential for new players:** the New Player page has a Potential / Ceiling field. Marked Experimental.
+- **Potential for new players:** the New Player page has a Potential / Ceiling field.
 - **What changed?** Each backup in Tools → Backups has a "What changed?" button. It shows what is different in your
   save now: your club's money and profile, every person with their old and new values (your own team first), and
   which other parts of the game changed.
-- **Whole squad:** reputation title, wage, potential and clearing transfer requests are checked in the game and no
-  longer marked Experimental.
+- **No more Experimental marks:** the small "Experimental" labels are gone. A backup is still made before every save,
+  so you can always go back in Tools → Backups if something looks wrong in the game.
 - **Update message:** when a new version is out, the message also links to the Nexus Mods page, if you would rather
   download it yourself.
 - **Links to the mod page:** the Nexus link in the menu, the bug report line in the guide, README and READ ME FIRST

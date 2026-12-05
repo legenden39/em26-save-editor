@@ -88,9 +88,6 @@ How to change something:
 The buttons on the Start page save at once.
 Changed your mind? Click **Undo** in the message that pops up.
 
-Some parts are marked **Experimental**.
-They work in the save file, but they have not been checked in the game yet.
-
 ![The Squad page](docs/images/squad.png)
 
 ![The Club & Money page](docs/images/club.png)

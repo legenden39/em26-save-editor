@@ -217,14 +217,6 @@
   }
   .verBtn:hover { border-color: var(--accent); color: var(--accent-text); filter: none; }
 
-  /* Experimental badges */
-  .expBadge {
-    display: inline-flex; align-items: center; vertical-align: middle;
-    font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
-    padding: 1px 6px; border-radius: 3px;
-    background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, .42); color: var(--warn);
-    margin-left: 6px; line-height: 1.4;
-  }
 
   /* Guide & What's New formatting */
   .guideGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px; }
@@ -1228,7 +1220,7 @@
             <button data-tab="stats" class="on">Attributes</button>
             <button data-tab="contract">Contract &amp; Transfer</button>
             <button data-tab="profile">Profile</button>
-            <button data-tab="training" id="trainingTab">Training<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></button>
+            <button data-tab="training" id="trainingTab">Training</button>
           </div>
           <div id="stats">
             <div class="panel subtle">
@@ -1236,8 +1228,8 @@
                 <label for="allValue" style="margin:0">Set all stats to</label>
                 <input id="allValue" type="number" min="1" max="20" step="0.1" value="20" style="width:84px">
                 <button id="allApply" type="button">Apply</button>
-                <button id="copyAllStats" type="button" title="Experimental: stat copy/paste is not yet verified in game.">Copy all</button>
-                <button id="pasteAllStats" type="button" disabled title="Experimental: stat copy/paste is not yet verified in game.">Paste all</button>
+                <button id="copyAllStats" type="button" title="Copy all stats of this person">Copy all</button>
+                <button id="pasteAllStats" type="button" disabled title="Paste the copied stats onto this person">Paste all</button>
                 <span style="flex:1"></span>
                 <span class="sub">Only the stats this role has in the game are shown. Stats marked "missing" can be filled in.<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Stats go from 0–20 in the game. 'Set all stats to' accepts 1–20.">?</span></span>
               </div>
@@ -1250,11 +1242,11 @@
               <div class="grid" id="contractGrid"></div>
             </div>
             <div class="panel" id="flagsBox" hidden>
-              <h3 class="section" style="margin-top:0">Transfer Requests, Wage Demands &amp; Retirement<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Experimental</span></h3>
+              <h3 class="section" style="margin-top:0">Transfer Requests, Wage Demands &amp; Retirement</h3>
               <div id="flagsList"></div>
             </div>
             <div class="panel" id="moveBox" hidden>
-              <h3 class="section" style="margin-top:0">Move to Another Team<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Experimental</span></h3>
+              <h3 class="section" style="margin-top:0">Move to Another Team</h3>
               <p class="hint">Move this person directly to any team in the game with a new contract.</p>
               <div class="row" style="margin-bottom:0">
                 <input id="moveSearch" placeholder="Search for team…" aria-label="Search target team" style="width:170px">
@@ -1265,7 +1257,7 @@
               </div>
             </div>
             <div class="panel" id="releaseBox" hidden>
-              <h3 class="section" style="margin-top:0">Release<span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Experimental</span></h3>
+              <h3 class="section" style="margin-top:0">Release</h3>
               <p class="hint" id="releaseText"></p>
               <button id="releaseButton" class="danger">Release to Free Agents</button>
             </div>
@@ -1324,7 +1316,7 @@
 
       <div id="finClub" hidden>
         <div class="panel">
-          <h3 class="cardHead"><span class="topicIcon" data-topic="profile"></span>Club profile: PR, ERS, colours &amp; veto maps<span class="expBadge" title="Experimental: PR, ERS, colors and veto maps are not yet verified in game.">Experimental</span></h3>
+          <h3 class="cardHead"><span class="topicIcon" data-topic="profile"></span>Club profile: PR, ERS, colours &amp; veto maps</h3>
           <div id="clubLogoBar" class="assetBar"></div>
           <div class="grid" id="clubGrid"></div>
           <p class="hint" style="margin:12px 0 0">PR Rating (0–100) is your club's reputation. ERS points are used for the world ranking (the game may recalculate them after the next match/update).</p>
@@ -1343,7 +1335,7 @@
       <div id="finAcademy" hidden>
         <div id="myAcademyBox"></div>
         <div class="panel">
-          <h3 class="cardHead"><span class="topicIcon" data-topic="squad"></span>All Academy Teams in Save<span class="expBadge" title="Experimental: academy editing is not yet verified in game.">Experimental</span></h3>
+          <h3 class="cardHead"><span class="topicIcon" data-topic="squad"></span>All Academy Teams in Save</h3>
           <p class="hint">Inspect or edit any academy team's squad, staff, budgets, map training and ERS points.</p>
           <div class="row">
             <input id="acadSearch" placeholder="Search academy, parent club or country…" aria-label="Search academy teams" style="flex:1; min-width:200px">
@@ -1360,7 +1352,7 @@
 
       <div id="finMaps" hidden>
         <div class="panel">
-          <h3 class="cardHead"><span class="topicIcon" data-topic="training"></span>Map training<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="How well your team knows each map. Allowed: 0–100.">?</span><span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></h3>
+          <h3 class="cardHead"><span class="topicIcon" data-topic="training"></span>Map training<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="How well your team knows each map. Allowed: 0–100.">?</span></h3>
           <div class="row">
             <label for="mapAll" style="margin:0">Set all maps to</label>
             <input id="mapAll" type="number" min="0" max="100" value="100" style="width:90px">
@@ -1369,7 +1361,7 @@
           <div class="grid" id="mapGrid"></div>
         </div>
         <div class="panel" id="mapPoolPanel">
-          <h3 class="cardHead"><span class="topicIcon" data-topic="maps"></span>Active map pool (7 maps)<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></h3>
+          <h3 class="cardHead"><span class="topicIcon" data-topic="maps"></span>Active map pool (7 maps)</h3>
           <p class="hint">Choose which 7 maps are in the game's active tournament map pool (e.g. bring Overpass or Train back).</p>
           <div class="mapPoolGrid" id="mapPoolGrid"></div>
           <div class="row" style="margin:14px 0 0">
@@ -1381,7 +1373,7 @@
 
       <div id="finCareer" hidden>
         <div class="panel">
-          <h3 class="cardHead"><span class="topicIcon" data-topic="safety"></span>Career settings &amp; safety resets<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></h3>
+          <h3 class="cardHead"><span class="topicIcon" data-topic="safety"></span>Career settings &amp; safety resets</h3>
           <p class="hint">Modify career rules, cooldowns and safety resets directly in the save file.</p>
           <div class="grid" id="careerGrid"></div>
         </div>
@@ -1399,7 +1391,7 @@
 
       <div id="incMine">
         <div class="row" style="margin-bottom:12px">
-          <p class="hint" style="margin:0; flex:1; min-width:220px">Edit money rewards, upgrade item rewards (e.g. to 5★), complete or claim objectives, or drop a sponsor to sign a stronger one.<span class="expBadge" title="Experimental: Complete all and Claim are not yet verified in game. A backup is made before every save.">Experimental</span></p>
+          <p class="hint" style="margin:0; flex:1; min-width:220px">Edit money rewards, upgrade item rewards (e.g. to 5★), complete or claim objectives, or drop a sponsor to sign a stronger one.</p>
           <button id="spCompleteAllBtn" type="button" class="small" title="Marks all unpaid objectives as completed (progress set to target) without claiming rewards.">Complete all objectives</button>
           <button id="spClaimAllBtn" type="button" class="small primary" title="Claims all unpaid objectives (including unfinished ones), adding money to your Unallocated budget and gear to your inventory.">Claim all rewards</button>
         </div>
@@ -1691,7 +1683,7 @@
           <div><label for="cEnd">Contract until</label><input id="cEnd" type="date"></div>
           <div><label for="cWage">Monthly wage ($)<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Allowed: 0–10,000,000 per month.">?</span></label><input id="cWage" type="number" min="0" max="10000000" step="100" value="3000"></div>
           <div><label for="cStats">All stats<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="Allowed: 1–20. Leave empty to keep the stats they already have.">?</span></label><input id="cStats" type="number" min="1" max="20" step="0.1" placeholder="keep existing"></div>
-          <div><label for="cPot">Potential / Ceiling (%)<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="How good the player can become. Allowed: 10–100 %. Leave empty to keep what they already have.">?</span><span class="expBadge" title="Experimental: not yet verified in game. Automatic backup is always created before saving.">Exp</span></label><input id="cPot" type="number" min="10" max="100" step="1" placeholder="keep existing"></div>
+          <div><label for="cPot">Potential / Ceiling (%)<span class="helpTip" tabindex="0" role="note" aria-label="Help" data-tip="How good the player can become. Allowed: 10–100 %. Leave empty to keep what they already have.">?</span></label><input id="cPot" type="number" min="10" max="100" step="1" placeholder="keep existing"></div>
         </div>
         <div style="margin-top:16px"><button class="primary" id="createButton">Create Player</button></div>
       </div>
@@ -1805,12 +1797,6 @@
             <li><b>Linux / Steam Deck:</b> <code>~/.local/share/Steam/steamapps/compatdata/&lt;id&gt;/pfx/drive_c/users/steamuser/AppData/LocalLow/NeuronaGames/EsportsManager/Save</code></li>
           </ul>
           <p>Settings is also where you check for updates.</p>
-        </section>
-
-        <section class="panel guideCard">
-          <h3 class="cardHead"><span class="topicIcon" data-topic="safety"></span>What "Experimental" means</h3>
-          <p>Parts marked <span class="expBadge" style="margin-left:0">Experimental</span> work in the save file, but they are <b>not yet checked in the game</b>.</p>
-          <p>Try the change in the game. If something looks wrong, restore a backup.</p>
         </section>
       </div>
 
@@ -2651,13 +2637,9 @@ function fieldBox(f, group = "fields") {
     const value = numeric && input.value !== "" ? Number(input.value) : f.kind === "color" ? input.value.toUpperCase() : input.value;
     track(input, group, f.key, f.value, value, f.kind === "vetomap");
   };
-  const EXP_FIELDS = new Set(["title", "potential", "color", "color2", "pr", "ers", "firstPick", "firstBan"]);
   const lbl = el("label", { htmlFor: id }, f.label);
   const tip = FIELD_HELP[f.key] || (range && `Allowed: ${range[2]}.`);
   if (tip) lbl.append(help(tip));
-  if (EXP_FIELDS.has(f.key)) {
-    lbl.append(el("span", { className: "expBadge", title: "Experimental: not yet verified in game. Automatic backup is always created before saving." }, "Exp"));
-  }
   const extra = [];
   if (group === "fields" && f.kind === "date" && (f.key === "start" || f.key === "end")) {
     const shifts = [["-1y", { years: -1 }], ["-30d", { days: -30 }], ["+30d", { days: 30 }], ["+1y", { years: 1 }], ["+2y", { years: 2 }]];
@@ -3685,7 +3667,7 @@ async function openIncome() {
     ersIn.oninput = () => trackTour(ersIn, t.key, "ersFund", t.ersFund ?? 0, ersIn.value === "" ? 0 : Number(ersIn.value));
 
     const details = el("details", {},
-      el("summary", {}, "Edit details (name, city, country, LAN, tier, ERS)", el("span", { className: "expBadge", title: "Experimental: extra tournament fields are not yet verified in game." }, "Exp")),
+      el("summary", {}, "Edit details (name, city, country, LAN, tier, ERS)"),
       el("div", { className: "tourDetailsGrid" },
         el("div", { style: "grid-column: 1 / -1" }, el("label", {}, "Tournament name"), nameIn),
         el("div", {}, el("label", {}, "City"), cityIn),
@@ -4078,8 +4060,7 @@ async function openTeam(tag, from = "market") {
   $("title").textContent = data.name;
   const teamSub = [data.isAcademy ? "Academy" : "", data.parentTeam ? `Parent: ${data.parentTeam.name}` : "", data.tag, data.country, data.rank && `VRS/ERS #${data.rank}`, `Rating ${data.rating.toFixed(1)}`].filter(Boolean).join(" · ");
   $("subtitle").replaceChildren(...(data.country ? [flagNode(data.country), " ", teamSub] : [teamSub]),
-    data.isAcademy ? el("span", { className: "tag info", style: "margin-left:6px" }, "Academy") : "",
-    el("span", { className: "expBadge", title: "Experimental: editing other teams is not yet verified in game." }, "Experimental"));
+    data.isAcademy ? el("span", { className: "tag info", style: "margin-left:6px" }, "Academy") : "");
   const relBtns = [];
   if (data.parentTeam) relBtns.push(el("button", { type: "button", onclick: guard(() => openTeam(data.parentTeam.tag)) }, `Parent club: ${data.parentTeam.name}`));
   if (data.academyTag) relBtns.push(el("button", { type: "button", onclick: guard(() => openTeam(data.academyTag)) }, `Open Academy: ${data.academyName || data.academyTag}`));
