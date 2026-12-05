@@ -35,7 +35,7 @@ jobs:
         run: python tools/build_release.py
 
       - name: Keep the zip as a download (Actions tab → this run → Artifacts)
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: release
           path: dist/
