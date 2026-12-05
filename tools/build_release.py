@@ -23,6 +23,7 @@ VERSION = updater.VERSION
 TOP = "EM26-Save-Editor"
 PROGRAM = ["editor.py", "editor.html", "savefile.py", "updater.py", "CHANGELOG.md", "README.md", "READ ME FIRST.txt", "LICENSE"]
 OPTIONAL = ["branding"]  # included when present (logo, icon)
+SKIP_DIRS = {"export"}  # branding/export: images for the Nexus page, not needed by the program
 PY = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
 PY_URL = f"https://www.python.org/ftp/python/{PY}/python-{PY}-embed-amd64.zip"
 CACHE = os.path.join(ROOT, ".build-cache")
@@ -94,7 +95,8 @@ def main():
             z.write(os.path.join(ROOT, f), f"{TOP}/{f}")
         for d in OPTIONAL:
             base = os.path.join(ROOT, d)
-            for folder, _, files in os.walk(base):
+            for folder, dirs, files in os.walk(base):
+                dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
                 for f in files:
                     full = os.path.join(folder, f)
                     z.write(full, f"{TOP}/" + os.path.relpath(full, ROOT).replace(os.sep, "/"))
