@@ -27,7 +27,7 @@ assert all(s["value"] == s["initial"] for s in d_rst["stats"])
 print("player quick reset verified for", p["nick"])
 
 html = open(os.path.join(sys.argv[1], "editor.html"), encoding="utf-8").read()
-assert "Reset to game values" in html and "function shiftIsoDate(" in html
+assert "Reset stats to game values" in html and "function shiftIsoDate(" in html
 
 # 2. Sponsor quests: Complete all and Claim (single objective, single sponsor, and all sponsors)
 inc0 = e.api_income(save)

@@ -52,9 +52,9 @@ assert not missing_svg, f"ISO codes missing from FLAG_SVG: {missing_svg}"
 print("offline flags verified:", len(save.countries), "countries,", len(flag_keys), "SVG flag templates")
 
 # 4. AssetCatalog priority order, pack filtering, path traversal protection, and HTTP serving
-PNG_A = b"\x89PNG\r\n\x1a\nAAAA"
-PNG_B = b"\x89PNG\r\n\x1a\nBBBB"
-PNG_C = b"\x89PNG\r\n\x1a\nCCCC"
+PNG_A = b"\x89PNG\r\n\x1a\nAAAAAAAA"
+PNG_B = b"\x89PNG\r\n\x1a\nBBBBBBBB"
+PNG_C = b"\x89PNG\r\n\x1a\nCCCCCCCC"
 ws_mock = os.path.abspath("t23/mock_ws")
 custom_mock = os.path.abspath("t23/CustomAssets")
 for rel, data in [
@@ -91,8 +91,12 @@ try:
     assert [p["id"] for p in m["packs"]] == ["100", "200"], m["packs"]
     p_s1mple, src_s1mple = store.assets.resolve("Players", "s1mple")
     assert src_s1mple == "workshop" and open(p_s1mple, "rb").read() == PNG_A  # pack 100 beats pack 200
+    assert store.assets.source_of("Players", "s1mple") == ("workshop", "Older Pack")
+    assert m["sources"]["Players"]["s1mple"] == 0 and m["packs"][0]["name"] == "Older Pack"
     p_zywoo, src_zywoo = store.assets.resolve("Players", "zywoo")
     assert src_zywoo == "custom" and open(p_zywoo, "rb").read() == PNG_C  # CustomAssets beats pack 200
+    assert store.assets.source_of("Players", "zywoo") == ("custom", None)
+    assert store.assets.source_of("Players", "nobody_at_all") == (None, None)
     assert store.assets.resolve("Players", "ignored") == (None, None)  # Tactics pack ignored
     assert store.assets.resolve("Players", "../workshop") == (None, None)  # path traversal blocked
     assert store.assets.resolve("BadType", "s1mple") == (None, None)
@@ -116,8 +120,9 @@ try:
         with urllib.request.urlopen(req) as r:
             jm = json.loads(r.read())
             assert jm["hasAssets"] and "117" in jm["available"]["Sponsors"]
+            assert jm["labels"]["Players"]["zywoo"] == "ZywOo"
 
-        # 4d. Upload custom PNG, replace it (backs up old), then reset to default (backs up replaced)
+        # 4d. Upload custom PNG, replace it (backs up old), copy an existing Workshop PNG, then reset (backs up replaced)
         def post_json(path, payload):
             req = urllib.request.Request(
                 f"{base}{path}",
@@ -153,6 +158,21 @@ try:
         with urllib.request.urlopen(f"{base}/api/asset?type=Players&key=s1mple&token={e.TOKEN}") as r:
             assert r.read() == PNG_A  # reverted cleanly to Workshop pack 100
 
+        # Copy an existing Workshop photo (s1mple) onto a player with no photo (newplayer), then overwrite with custom (ZywOo)
+        st, res_cp1 = post_json("/api/assetCopy", {
+            "type": "Players", "key": "newplayer", "sourceType": "Players", "sourceKey": "s1mple",
+        })
+        assert st == 200 and res_cp1["ok"] and "newplayer" in res_cp1["manifest"]["custom"]["Players"]
+        with urllib.request.urlopen(f"{base}/api/asset?type=Players&key=newplayer&token={e.TOKEN}") as r:
+            assert r.read() == PNG_A
+        st, res_cp2 = post_json("/api/assetCopy", {
+            "type": "Players", "key": "newplayer", "sourceType": "Players", "sourceKey": "zywoo",
+        })
+        assert st == 200 and res_cp2["backup"] and open(res_cp2["backup"], "rb").read() == PNG_A
+        with urllib.request.urlopen(f"{base}/api/asset?type=Players&key=newplayer&token={e.TOKEN}") as r:
+            assert r.read() == PNG_C
+        post_json("/api/assetReset", {"type": "Players", "key": "newplayer"})
+
         # Invalid uploads & resets rejected
         for bad in [
             ("/api/assetUpload", {"type": "Players", "key": "s1mple", "data": base64.b64encode(b"not-a-png-at-all!!").decode()}),
@@ -181,5 +201,32 @@ finally:
         os.environ.pop("EM26_WORKSHOP_DIR", None)
     else:
         os.environ["EM26_WORKSHOP_DIR"] = old_ws
+
+# 5. Photo/logo controls UI contract: clickable avatar button with camera icon, popover with "Now showing",
+#    grouped player action row without photo buttons, and Starter/Bench badge next to title
+assert '<button type="button" class="avatar" id="pageAvatar" hidden></button>' in html
+assert "avatarEditStripEl()" in html and 'className: "avatarEditStrip"' in html
+assert "cameraBadgeEl()" in html and 'className: "camBadge"' in html
+assert 'id="photoPopover"' in html and 'role="dialog"' in html
+assert 'id="assetPickerModal"' in html and "function openAssetPicker(" in html and "async function copyExistingAsset(" in html
+assert '"Now showing: "' in html
+assert "Your own ${noun}" in html and "Workshop: ${pname}" in html and "No ${noun} (initials)" in html
+assert "Choose ${noun}" in html and "Upload new ${noun}" in html and "Use the game's ${noun}" in html
+assert "Also shows in the game. Your old ${noun} is kept in Backups." in html
+assert "function editableLogoButton(" in html
+
+# Starter/Bench badge sits next to the title, not in the action row
+assert '<span class="statusBadge" id="titleBadge" hidden></span>' in html
+assert 'setTitleBadge(me.starter ? "Starter" : "Bench"' in html
+
+# Player action row has Stats & Lineup groups separated by a divider, and NO photo buttons or Starter pill
+sa_m = re.search(r"function renderSquadActions\(\)\s*\{(.*?)\n\}", html, re.S)
+assert sa_m, "renderSquadActions not found"
+sa_body = sa_m.group(1)
+assert '"Stats"' in sa_body and '"Lineup"' in sa_body and 'className: "actionSep"' in sa_body
+assert '"Reset stats to game values"' in sa_body
+for forbidden in ("Upload photo", "Replace photo", "Reset photo", "pickAndUploadAsset", "resetAssetToDefault", '"Starter"'):
+    assert forbidden not in sa_body, f"{forbidden} should not be in renderSquadActions"
+print("photo popover, grouped player actions & Starter badge verified")
 
 print("ALL VISUAL TESTS PASSED")
