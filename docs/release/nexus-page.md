@@ -51,8 +51,8 @@ Pick the ones Nexus offers that fit:
 Do NOT use any multiplayer tag. The editor is single-player only.
 
 ## Images
-- **Header image (banner):** `branding/export/juicezm-banner.png` (1280 × 320). Check the size Nexus asks for in the
-  upload form; make a bigger version if it wants more.
+- **Header image (banner):** `branding/export/nexus-header.png` (1920 × 560, made for Nexus: the title and buttons Nexus
+  draws on top land on the empty bottom part). Source: `branding/nexus-header.svg`.
 - **Main image / thumbnail:** `branding/export/juicezm-avatar-dark.png` (512 × 512) or a screenshot.
 - **Screenshots (aim for 6–10):** Start page, Squad page with photos and flags, a player with the quick buttons,
   the photo popover, Sponsors with S/A/B/C/D tiers, the Academy tab, the Backups page, the welcome tour.
