@@ -2,22 +2,6 @@
 
 What is new in each version of the EM26 Save Editor. The newest version is at the top.
 
-## Unreleased
-
-### Added
-- **Photos, logos and flags:** player and staff photos, and team, sponsor and tournament logos, taken from the
-  game's own picture folder and your Steam Workshop picture packs. Country flags are built in, so nothing is
-  downloaded. Without picture packs you see initials instead.
-- **Your own pictures:** upload a photo or logo for a player, staff member, team, sponsor or tournament. It also
-  shows in the game. "Default photo" puts the old one back; your picture is moved to the backup folder, not deleted.
-- **Sponsor tiers as letters:** S, A, B, C and D, like in the game, instead of "Tier 4" to "Tier 0".
-- **Quick buttons for a player:** max all stats, reset stats to the game's values, and move contract dates.
-- **Sponsor goals:** "Complete all" and "Claim" for one goal, one sponsor or all sponsors. Claim also pays goals
-  that are not finished yet and asks you first. Marked Experimental.
-- **Academy:** a new Academy tab in Club & Money for your academy and every academy team: squad, staff, budgets
-  and ERS. Marked Experimental.
-- **Tournaments:** change the name, city, country, LAN or online, tier and ERS fund, not just the prize money.
-
 ## 0.9.0 – first public preview
 
 The first public version. This is what you get:
@@ -44,6 +28,21 @@ The first public version. This is what you get:
 - **Market:** the transfer list with prices, and every player, team and staff member in the game. Edit any team.
 - **Sponsors and prizes:** sign or drop sponsors, sponsor goals and rewards, and tournament prize money.
 - **Gear and shop:** the gear your team uses, a boost for it, and shop prices.
+- **Photos, logos and flags:** player and staff photos and team, sponsor and tournament logos from the game's own
+  picture folder and your Steam Workshop picture packs. Country flags are built in. Without picture packs you see
+  initials instead.
+- **Your own pictures:** click a photo or logo to upload your own, pick one from your picture packs, or go back to
+  the game's picture. Your picture also shows in the game, and an old one is moved to the backup folder, never
+  deleted.
+- **Sponsor tiers as letters:** S, A, B, C and D, like in the game.
+- **Quick buttons for a player:** max all stats, reset stats to the game's values, and move contract dates.
+- **Sponsor goals:** "Complete all" and "Claim" for one goal, one sponsor or all sponsors. Claim also pays goals
+  that are not finished yet and asks you first. Marked Experimental.
+- **Academy:** an Academy tab in Club & Money for your academy and every academy team: squad, staff, budgets and
+  ERS. Marked Experimental.
+- **Tournaments:** change the name, city, country, LAN or online, tier and ERS fund, not just the prize money.
+- **Reload:** a Reload button next to the save list. When the game saves again while the editor is open, the
+  editor loads the newest save by itself, or asks first if you have changes that are not saved.
 - **Whole squad:** change stats, mood, wages or contracts for everyone at once.
 - **Help built in:** a welcome tour, a guide, small "?" tips with the allowed range of each value, and number
   fields that stop values the game does not allow.
