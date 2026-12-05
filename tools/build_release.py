@@ -1,10 +1,13 @@
 """Build the release zip that players download from Nexus Mods and GitHub.
 
-    python tools/build_release.py
+    python tools/build_release.py          (main file, Python included)
+    python tools/build_release.py --lite   (no Python: for players who have Python 3.12+ installed)
 
 Makes dist/EM26-Save-Editor-<version>.zip with the program, a bundled Python for Windows (the official "embeddable"
 package from python.org, so players install nothing) and the start files. Also writes dist/release-notes-<version>.md
 (this version's CHANGELOG section) and prints the sha256. The version comes from updater.VERSION.
+--lite makes dist/EM26-Save-Editor-Lite-<version>.zip instead: the same program without the python/ folder, so it has
+no .exe, .dll or zip inside the zip (Nexus quarantines those until a person checks them).
 
 Release contract (updater.py depends on it): GitHub release tag v<version>, one asset named
 EM26-Save-Editor-<version>.zip, program files inside one top folder.
@@ -30,9 +33,21 @@ rem Starts the EM26 Save Editor in its own window. Close the window to stop it.
 cd /d "%~dp0"
 if exist "python\pythonw.exe" (
   start "" "python\pythonw.exe" "editor.py"
-) else (
-  start "" pythonw "editor.py" || python "editor.py"
+  exit /b
 )
+rem No Python in this folder (Lite download): use the Python installed on this PC.
+where pyw >nul 2>nul && (
+  start "" pyw -3 "editor.py"
+  exit /b
+)
+where pythonw >nul 2>nul && (
+  start "" pythonw "editor.py"
+  exit /b
+)
+echo Python was not found on this PC.
+echo Install Python 3.12 or newer from https://www.python.org/downloads/
+echo or download the main file on Nexus Mods, which has Python built in.
+pause
 """
 
 START_LINUX = """#!/bin/sh
@@ -66,13 +81,14 @@ def changelog_section(version):
 
 
 def main():
+    lite = "--lite" in sys.argv[1:]
     for f in PROGRAM:
         if not os.path.isfile(os.path.join(ROOT, f)):
             sys.exit(f"Missing {f}")
     notes = changelog_section(VERSION)
-    py = zipfile.ZipFile(io.BytesIO(embeddable_python()))
+    py = None if lite else zipfile.ZipFile(io.BytesIO(embeddable_python()))
     os.makedirs(DIST, exist_ok=True)
-    out = os.path.join(DIST, f"{TOP}-{VERSION}.zip")
+    out = os.path.join(DIST, f"{TOP}{'-Lite' if lite else ''}-{VERSION}.zip")
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for f in PROGRAM:
             z.write(os.path.join(ROOT, f), f"{TOP}/{f}")
@@ -86,7 +102,7 @@ def main():
         info = zipfile.ZipInfo(f"{TOP}/start-linux.sh")
         info.external_attr = 0o755 << 16
         z.writestr(info, START_LINUX)
-        for item in py.infolist():
+        for item in (py.infolist() if py else []):
             data = py.read(item)
             if re.fullmatch(r"python\d+\._pth", item.filename):
                 # The program lives one folder above python/: put it on the import path.
@@ -95,8 +111,12 @@ def main():
     with open(os.path.join(DIST, f"release-notes-{VERSION}.md"), "w", encoding="utf-8") as f:
         f.write(notes)
     digest = hashlib.sha256(open(out, "rb").read()).hexdigest()
-    print(f"Built {os.path.relpath(out, ROOT)} ({os.path.getsize(out) / 1e6:.1f} MB), Python {PY}")
+    print(f"Built {os.path.relpath(out, ROOT)} ({os.path.getsize(out) / 1e6:.1f} MB), "
+          + ("no Python (Lite)" if lite else f"Python {PY}"))
     print("sha256", digest)
+    if lite:
+        print("Upload it on Nexus as an Optional file with the same version. It is not a GitHub release asset.")
+        return
     print(f"Release: tag v{VERSION}, asset {os.path.basename(out)}, notes dist/release-notes-{VERSION}.md")
 
 
