@@ -368,7 +368,7 @@ def _scan_image_folder(folder):
     for fn in entries:
         stem, ext = os.path.splitext(fn)
         ext_l = ext.lower()
-        if not stem or ext_l not in IMAGE_EXTS:
+        if not stem or ext_l not in IMAGE_EXTS or stem.lower().endswith((".7z", ".zip", ".rar", ".dll")):
             continue
         full = os.path.join(folder, fn)
         if not os.path.isfile(full):
@@ -463,6 +463,14 @@ class AssetCatalog:
         with self.lock:
             avail = {t: sorted(set(self.custom_map[t]) | set(self.workshop_map[t])) for t in ASSET_TYPES}
             custom = {t: sorted(self.custom_map[t]) for t in ASSET_TYPES}
+            labels = {}
+            for t in ASSET_TYPES:
+                lmap = {}
+                for k in avail[t]:
+                    p = self.custom_map[t].get(k) or self.workshop_map[t].get(k)
+                    if p:
+                        lmap[k] = os.path.splitext(os.path.basename(p))[0]
+                labels[t] = lmap
             total = sum(len(v) for v in avail.values())
             return {
                 "version": self.version,
@@ -471,6 +479,7 @@ class AssetCatalog:
                 "packs": [{"id": p["id"], "name": p["name"]} for p in self.packs],
                 "custom": custom,
                 "available": avail,
+                "labels": labels,
                 "sources": {t: dict(self.workshop_pack[t]) for t in ASSET_TYPES},
             }
 
@@ -519,6 +528,35 @@ class AssetCatalog:
             raise UserError("Only valid PNG images can be saved.")
         if len(raw) > MAX_ASSET_BYTES:
             raise UserError("The image is too large (maximum 5 MB).")
+        with self.lock:
+            folder = os.path.join(self.custom_dir(), kind)
+            os.makedirs(folder, exist_ok=True)
+            moved = self._backup_existing(kind, [clean, *alt_keys])
+            target = os.path.join(folder, clean + ".png")
+            if os.path.commonpath([os.path.abspath(folder), os.path.abspath(target)]) != os.path.abspath(folder):
+                raise UserError("Invalid image path.")
+            replace_file(target, raw)
+            self.refresh()
+            return {"ok": True, "type": kind, "key": clean, "path": target,
+                    "backup": moved[-1] if moved else None, "manifest": self.manifest()}
+
+    def copy_existing(self, kind, key, source_kind, source_key, alt_keys=()):
+        """Copy an existing image from CustomAssets or a Workshop pack into CustomAssets for this person/team/logo."""
+        clean = self._validate_key(kind, key)
+        if source_kind not in ASSET_TYPES:
+            raise UserError("Unknown source image category.")
+        src_path, _ = self.resolve(source_kind, source_key)
+        if not src_path:
+            raise UserError("The selected image could not be found.")
+        try:
+            with open(src_path, "rb") as f:
+                raw = f.read(MAX_ASSET_BYTES + 1)
+        except OSError:
+            raise UserError("The selected image could not be read.")
+        if len(raw) > MAX_ASSET_BYTES:
+            raise UserError("The image is too large (maximum 5 MB).")
+        if len(raw) < 16 or not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise UserError("Only valid PNG images can be saved.")
         with self.lock:
             folder = os.path.join(self.custom_dir(), kind)
             os.makedirs(folder, exist_ok=True)
@@ -2894,6 +2932,11 @@ def make_server(store, port=0):
                 if url.path == "/api/assetUpload" and body is not None:
                     return self.reply(200, store.assets.save_custom(
                         body.get("type", ""), body.get("key", ""), body.get("data", ""), body.get("altKeys") or ()))
+                if url.path == "/api/assetCopy" and body is not None:
+                    return self.reply(200, store.assets.copy_existing(
+                        body.get("type", ""), body.get("key", ""),
+                        body.get("sourceType") or body.get("type", ""), body.get("sourceKey", ""),
+                        body.get("altKeys") or ()))
                 if url.path == "/api/assetReset" and body is not None:
                     return self.reply(200, store.assets.reset_custom(
                         body.get("type", ""), body.get("key", ""), body.get("altKeys") or ()))

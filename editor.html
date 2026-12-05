@@ -299,17 +299,17 @@
     flex-wrap: wrap;
   }
   .avatar {
-    width: 52px;
-    height: 52px;
+    width: 72px;
+    height: 72px;
     padding: 0;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: 10px;
     background: linear-gradient(135deg, var(--accent), var(--accent2));
     color: var(--accent-btn-text);
     display: grid;
     place-items: center;
     font-weight: 900;
-    font-size: 17px;
+    font-size: 22px;
     letter-spacing: .04em;
     flex-shrink: 0;
     overflow: hidden;
@@ -322,11 +322,13 @@
   }
   .avatar.editable {
     cursor: pointer;
+    border: 1px solid var(--accent-ring);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .35);
     transition: border-color .15s, box-shadow .15s, transform .12s;
   }
   .avatar.editable:hover, .avatar.editable:focus-visible {
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px var(--accent-ring);
+    box-shadow: 0 0 0 2px var(--accent-ring), 0 4px 16px rgba(0, 212, 255, .2);
     filter: none;
     outline: none;
   }
@@ -342,27 +344,51 @@
   }
   .avatar.logo img {
     object-fit: contain;
-    padding: 4px;
+    padding: 6px 6px 20px;
     filter: drop-shadow(0 0 1px rgba(255, 255, 255, .35));
+  }
+  .avatarEditStrip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 21px;
+    background: rgba(8, 11, 16, .84);
+    border-top: 1px solid rgba(0, 212, 255, .32);
+    color: var(--accent-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    pointer-events: none;
+    transition: background .15s, color .15s;
+  }
+  .avatarEditStrip svg { width: 11px; height: 11px; display: block; flex-shrink: 0; }
+  .avatar.editable:hover .avatarEditStrip, .avatar.editable:focus-visible .avatarEditStrip {
+    background: var(--accent);
+    color: var(--accent-btn-text);
   }
   .camBadge {
     position: absolute;
-    right: 2px;
-    bottom: 2px;
-    width: 20px;
-    height: 20px;
+    right: -3px;
+    bottom: -3px;
+    width: 18px;
+    height: 18px;
     border-radius: 999px;
-    background: rgba(8, 11, 16, .88);
-    border: 1px solid rgba(255, 255, 255, .3);
-    color: #e2e8f0;
+    background: rgba(8, 11, 16, .92);
+    border: 1px solid var(--accent-ring);
+    color: var(--accent-text);
     display: grid;
     place-items: center;
     pointer-events: none;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, .55);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .6);
     transition: background .15s, color .15s, border-color .15s;
   }
-  .camBadge svg { width: 11px; height: 11px; display: block; }
-  .avatar.editable:hover .camBadge, .avatar.editable:focus-visible .camBadge,
+  .camBadge svg { width: 10px; height: 10px; display: block; }
   .logoBtn:hover .camBadge, .logoBtn:focus-visible .camBadge {
     background: var(--accent);
     color: var(--accent-btn-text);
@@ -373,7 +399,7 @@
     display: inline-grid;
     place-items: center;
     padding: 0;
-    border: 1px solid transparent;
+    border: 1px solid var(--line-strong);
     border-radius: 7px;
     background: transparent;
     cursor: pointer;
@@ -387,8 +413,73 @@
     filter: none;
     outline: none;
   }
-  .logoBtn .camBadge { width: 16px; height: 16px; right: -3px; bottom: -3px; }
-  .logoBtn .camBadge svg { width: 9px; height: 9px; }
+  .pickerBox {
+    width: min(860px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--accent-ring);
+    border-top: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, .65);
+  }
+  .pickerHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .pickerHead h3 { margin: 0; font-size: 17px; font-weight: 800; }
+  .pickerGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
+    gap: 10px;
+    overflow-y: auto;
+    padding: 4px 2px;
+    max-height: 56vh;
+    min-height: 160px;
+  }
+  .pickerTile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 6px;
+    background: var(--card-inner);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    color: var(--text);
+    cursor: pointer;
+    text-align: center;
+    transition: border-color .14s, background .14s, transform .1s;
+  }
+  .pickerTile:hover, .pickerTile:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    transform: translateY(-1px);
+    filter: none;
+    outline: none;
+  }
+  .pickerTile img {
+    width: 74px;
+    height: 74px;
+    border-radius: 6px;
+    object-fit: cover;
+    object-position: top center;
+    background: var(--panel2);
+    display: block;
+  }
+  .pickerTile.logo img {
+    object-fit: contain;
+    padding: 6px;
+    background: rgba(255, 255, 255, .07);
+  }
+  .pickerTile span {
+    font-size: 11.5px;
+    font-weight: 700;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pickerFoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); flex-wrap: wrap; }
   .titleRow {
     display: flex;
     align-items: center;
@@ -1693,7 +1784,7 @@
         <h3 class="cardHead"><span class="topicIcon" data-topic="tools"></span>What each menu item does</h3>
         <div class="menuMap">
           <div class="menuItem"><b><span class="topicIcon" data-topic="start"></span>Start</b><span>Change club money and max out your whole squad, and see your squad with photos and flags. These buttons save at once. Click Undo in the message that pops up to take it back.</span></div>
-          <div class="menuItem"><b><span class="topicIcon" data-topic="squad"></span>Squad</b><span>Click a player or staff member to edit them. Add people, swap starters and bench, and set the training plan. Quick buttons max all stats, reset stats to the game's values or move contract dates. Click the photo (camera icon) to upload your own or switch back to the game's photo; it also shows in the game.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="squad"></span>Squad</b><span>Click a player or staff member to edit them. Add people, swap starters and bench, and set the training plan. Quick buttons max all stats, reset stats to the game's values or move contract dates. Click the photo (Edit) to browse existing photos, upload your own or switch back to the game's photo; it also shows in the game.</span></div>
           <div class="menuItem"><b><span class="topicIcon" data-topic="club"></span>Club &amp; Money</b><span>Budgets, wages, club profile and logo, lineup, maps, career settings, a list of money in and out, and the Academy tab for academy squads, staff, budgets and ERS.</span></div>
           <div class="menuItem"><b><span class="topicIcon" data-topic="market"></span>Market</b><span>The transfer list, and every player, team and staff member in the game, with photos, logos and flags. You can edit any team, academies too.</span></div>
           <div class="menuItem"><b><span class="topicIcon" data-topic="sponsors"></span>Sponsors</b><span>Your sponsors with logos and S/A/B/C/D tiers. Complete or claim sponsor goals, sign a new sponsor, and edit tournaments: prize money, name, city, country, LAN or online, tier and ERS fund.</span></div>
@@ -1783,6 +1874,31 @@
   <p class="photoPopSource" id="photoPopSource"></p>
   <div class="photoPopActions" id="photoPopActions"></div>
   <p class="photoPopNote" id="photoPopNote"></p>
+</div>
+<div id="assetPickerModal" class="modalBack" hidden>
+  <div class="pickerBox" role="dialog" aria-modal="true" aria-labelledby="assetPickerTitle">
+    <div class="pickerHead">
+      <div>
+        <h3 id="assetPickerTitle">Choose photo</h3>
+        <div class="sub" id="assetPickerSub">Pick any existing image below, or upload your own file. Also shows in the game.</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <button type="button" id="pickerUploadBtn" class="small">Upload from PC…</button>
+        <button type="button" id="pickerCloseBtn" class="small">Close</button>
+      </div>
+    </div>
+    <div class="row" style="margin-bottom:10px">
+      <input id="pickerSearch" type="search" placeholder="Search by name…" aria-label="Search images" style="flex:1; min-width:180px">
+      <select id="pickerCat" aria-label="Category"></select>
+      <select id="pickerPack" aria-label="Source pack"></select>
+      <span class="sub" id="pickerCount" style="margin:0 0 0 auto"></span>
+    </div>
+    <div id="pickerGrid" class="pickerGrid"></div>
+    <div class="pickerFoot">
+      <span class="sub" id="pickerNote" style="margin:0">Your old photo is kept in Backups.</span>
+      <button type="button" id="pickerMoreBtn" class="small" hidden>Show 60 more</button>
+    </div>
+  </div>
 </div>
 <div id="toasts" aria-live="polite"></div>
 <input type="file" id="assetFilePicker" accept="image/png,image/jpeg,image/webp" hidden>
@@ -1923,10 +2039,11 @@ function kpiCard(label, value, sub = "") {
 }
 
 // Steam Workshop + CustomAssets image manifest (loaded once, refreshed on upload/reset)
-let assetManifest = { version: 0, hasAssets: false, packs: [], custom: {}, available: {}, sources: {} };
+let assetManifest = { version: 0, hasAssets: false, packs: [], custom: {}, available: {}, labels: {}, sources: {} };
 const assetAvail = { Players: new Set(), Staffs: new Set(), Teams: new Set(), Sponsors: new Set(), Tournaments: new Set() };
 const assetCustom = { Players: new Set(), Staffs: new Set(), Teams: new Set(), Sponsors: new Set(), Tournaments: new Set() };
 const assetSources = { Players: {}, Staffs: {}, Teams: {}, Sponsors: {}, Tournaments: {} };
+const assetLabels = { Players: {}, Staffs: {}, Teams: {}, Sponsors: {}, Tournaments: {} };
 function applyAssetManifest(data) {
   if (!data) return;
   assetManifest = data;
@@ -1934,6 +2051,7 @@ function applyAssetManifest(data) {
     assetAvail[t] = new Set(data.available?.[t] || []);
     assetCustom[t] = new Set(data.custom?.[t] || []);
     assetSources[t] = data.sources?.[t] || {};
+    assetLabels[t] = data.labels?.[t] || {};
   }
 }
 async function loadAssets(refresh = false) {
@@ -1994,6 +2112,11 @@ function cameraBadgeEl() {
   s.innerHTML = CAM_SVG;
   return s;
 }
+function avatarEditStripEl() {
+  const s = el("span", { className: "avatarEditStrip", ariaHidden: "true" });
+  s.innerHTML = CAM_SVG + "<span>Edit</span>";
+  return s;
+}
 function assetSourceText(type, keys, kind = "face") {
   const noun = kind === "logo" ? "logo" : "photo";
   if (hasCustomAsset(type, keys)) return `Your own ${noun}`;
@@ -2006,6 +2129,124 @@ function assetSourceText(type, keys, kind = "face") {
   }
   return `No ${noun} (initials)`;
 }
+
+async function copyExistingAsset({ type, key, altKeys = [], sourceType, sourceKey, label, onDone }) {
+  status(`Updating image for ${label}…`);
+  let res;
+  try {
+    res = await api("assetCopy", {}, { type, key, altKeys, sourceType, sourceKey });
+  } catch (err) {
+    // Fallback if a source image is JPG/WebP instead of PNG: convert via canvas and upload as PNG.
+    const imgRes = await fetch(assetUrl(sourceType, sourceKey));
+    if (!imgRes.ok) throw err;
+    const blob = await imgRes.blob();
+    const dataUrl = await fileToPngDataUrl(blob);
+    res = await api("assetUpload", {}, { type, key, altKeys, data: dataUrl });
+  }
+  applyAssetManifest(res.manifest);
+  if (onDone) await onDone();
+  status(`Image updated for ${label}. It will also show in the game.`, "ok");
+}
+
+let pickerSpec = null, pickerLimit = 60;
+const ASSET_CAT_LABELS = { Players: "Players", Staffs: "Staff", Teams: "Teams", Sponsors: "Sponsors", Tournaments: "Tournaments" };
+function closeAssetPicker() {
+  $("assetPickerModal").hidden = true;
+  pickerSpec = null;
+}
+function renderAssetPickerGrid() {
+  if (!pickerSpec) return;
+  const srcType = $("pickerCat").value || pickerSpec.type;
+  const packFilter = $("pickerPack").value;
+  const q = $("pickerSearch").value.trim().toLowerCase();
+  const isLogo = srcType === "Teams" || srcType === "Sponsors" || srcType === "Tournaments";
+  const allKeys = assetManifest.available?.[srcType] || [];
+  const customSet = assetCustom[srcType] || new Set();
+  const srcMap = assetSources[srcType] || {};
+  const labelMap = assetLabels[srcType] || {};
+  const filtered = [];
+  for (const k of allKeys) {
+    const disp = labelMap[k] || k;
+    if (q && !disp.toLowerCase().includes(q) && !k.includes(q)) continue;
+    const isCust = customSet.has(k);
+    const pidx = srcMap[k];
+    if (packFilter === "custom" && !isCust) continue;
+    if (packFilter !== "all" && packFilter !== "custom" && String(pidx) !== packFilter) continue;
+    filtered.push({ key: k, label: disp, isCust, pidx });
+  }
+  const noun = pickerSpec.kind === "logo" ? "logo" : "photo";
+  $("pickerCount").textContent = `Showing ${Math.min(filtered.length, pickerLimit).toLocaleString("en-US")} of ${filtered.length.toLocaleString("en-US")}`;
+  $("pickerMoreBtn").hidden = filtered.length <= pickerLimit;
+  const grid = $("pickerGrid");
+  if (!filtered.length) {
+    grid.replaceChildren(el("div", { className: "emptyState", style: "grid-column: 1 / -1" },
+      allKeys.length
+        ? "No images match your search."
+        : `No existing ${ASSET_CAT_LABELS[srcType].toLowerCase()} images found. Click "Upload from PC…" above to pick your own file.`));
+    return;
+  }
+  grid.replaceChildren(...filtered.slice(0, pickerLimit).map(item => {
+    const packName = item.isCust ? `Your own ${noun}` : (item.pidx !== undefined && assetManifest.packs?.[item.pidx]?.name ? `Workshop: ${assetManifest.packs[item.pidx].name}` : "Steam Workshop");
+    const tile = el("button", {
+      type: "button",
+      className: "pickerTile" + (isLogo ? " logo" : ""),
+      title: `${item.label} (${packName})`,
+      onclick: guard(async () => {
+        const spec = pickerSpec;
+        closeAssetPicker();
+        await copyExistingAsset({
+          type: spec.type, key: spec.key, altKeys: spec.altKeys || [],
+          sourceType: srcType, sourceKey: item.key, label: spec.label, onDone: spec.onDone,
+        });
+      }),
+    },
+      el("img", { src: assetUrl(srcType, item.key), alt: item.label, loading: "lazy" }),
+      el("span", {}, item.label));
+    return tile;
+  }));
+}
+function fillPickerPacks() {
+  const srcType = $("pickerCat").value;
+  const srcMap = assetSources[srcType] || {};
+  const usedPacks = new Set(Object.values(srcMap));
+  const opts = [el("option", { value: "all" }, "All sources")];
+  if ((assetCustom[srcType]?.size || 0) > 0) opts.push(el("option", { value: "custom" }, "Your custom images"));
+  (assetManifest.packs || []).forEach((p, idx) => {
+    if (usedPacks.has(idx)) opts.push(el("option", { value: String(idx) }, p.name || p.id));
+  });
+  $("pickerPack").replaceChildren(...opts);
+  $("pickerPack").value = "all";
+}
+function openAssetPicker(spec) {
+  closePhotoPopover();
+  pickerSpec = spec;
+  pickerLimit = 60;
+  const noun = spec.kind === "logo" ? "logo" : "photo";
+  $("assetPickerTitle").textContent = `Choose ${noun} for ${spec.label}`;
+  $("pickerNote").textContent = `Also shows in the game. Your old ${noun} is kept in Backups.`;
+  const cats = (spec.type === "Players" || spec.type === "Staffs")
+    ? ["Players", "Staffs"]
+    : [spec.type];
+  $("pickerCat").replaceChildren(...cats.map(c => el("option", { value: c }, `${ASSET_CAT_LABELS[c]} (${(assetManifest.available?.[c] || []).length})`)));
+  $("pickerCat").value = spec.type;
+  $("pickerCat").hidden = cats.length <= 1;
+  $("pickerSearch").value = "";
+  fillPickerPacks();
+  renderAssetPickerGrid();
+  $("pickerUploadBtn").onclick = () => {
+    const s = pickerSpec;
+    closeAssetPicker();
+    pickAndUploadAsset({ type: s.type, key: s.key, altKeys: s.altKeys || [], label: s.label, onDone: s.onDone });
+  };
+  $("assetPickerModal").hidden = false;
+  $("pickerSearch").focus();
+}
+$("pickerCloseBtn").onclick = closeAssetPicker;
+$("pickerSearch").oninput = () => { pickerLimit = 60; renderAssetPickerGrid(); };
+$("pickerCat").onchange = () => { pickerLimit = 60; fillPickerPacks(); renderAssetPickerGrid(); };
+$("pickerPack").onchange = () => { pickerLimit = 60; renderAssetPickerGrid(); };
+$("pickerMoreBtn").onclick = () => { pickerLimit += 60; renderAssetPickerGrid(); };
+$("assetPickerModal").onclick = e => { if (e.target === $("assetPickerModal")) closeAssetPicker(); };
 
 let photoPopAnchor = null, photoPopSpec = null;
 function positionPhotoPopover() {
@@ -2035,6 +2276,8 @@ function renderPhotoPopoverContent(spec) {
   const cap = spec.kind === "logo" ? "Logo" : "Photo";
   const allKeys = [spec.key, ...(spec.altKeys || [])].filter(Boolean);
   const isCustom = hasCustomAsset(spec.type, allKeys);
+  const hasGallery = (assetManifest.available?.[spec.type]?.length || 0) > 0
+    || ((spec.type === "Players" || spec.type === "Staffs") && ((assetManifest.available?.Players?.length || 0) + (assetManifest.available?.Staffs?.length || 0)) > 0);
   const srcText = assetSourceText(spec.type, allKeys, spec.kind);
   $("photoPopTitle").textContent = `${cap} for ${spec.label}`;
   $("photoPopSource").replaceChildren("Now showing: ", el("b", {}, srcText));
@@ -2042,14 +2285,17 @@ function renderPhotoPopoverContent(spec) {
     closePhotoPopover();
     if (spec.onDone) await spec.onDone();
   };
-  const upBtn = el("button", { type: "button", className: "primary small",
+  const chooseBtn = el("button", { type: "button", className: (hasGallery ? "primary " : "") + "small",
+    onclick: () => openAssetPicker({ ...spec, onDone: afterChange }) },
+    `Choose ${noun}`);
+  const upBtn = el("button", { type: "button", className: (hasGallery ? "" : "primary ") + "small",
     onclick: () => pickAndUploadAsset({ type: spec.type, key: spec.key, altKeys: spec.altKeys || [], label: spec.label, onDone: afterChange }) },
     `Upload new ${noun}`);
   const resetBtn = isCustom ? el("button", { type: "button", className: "small",
     onclick: guard(() => resetAssetToDefault({ type: spec.type, key: spec.key, altKeys: spec.altKeys || [], label: spec.label, onDone: afterChange })) },
     `Use the game's ${noun}`) : "";
   const closeBtn = el("button", { type: "button", className: "small", onclick: () => closePhotoPopover(true) }, "Close");
-  $("photoPopActions").replaceChildren(upBtn, resetBtn, closeBtn);
+  $("photoPopActions").replaceChildren(chooseBtn, upBtn, resetBtn, closeBtn);
   $("photoPopNote").textContent = `Also shows in the game. Your old ${noun} is kept in Backups.`;
 }
 function openPhotoPopover(anchor, spec) {
@@ -2074,9 +2320,16 @@ document.addEventListener("click", e => {
   closePhotoPopover();
 });
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && !$("photoPopover").hidden) {
-    e.stopPropagation();
-    closePhotoPopover(true);
+  if (e.key === "Escape") {
+    if (!$("assetPickerModal").hidden) {
+      e.stopPropagation();
+      closeAssetPicker();
+      return;
+    }
+    if (!$("photoPopover").hidden) {
+      e.stopPropagation();
+      closePhotoPopover(true);
+    }
   }
 });
 window.addEventListener("resize", positionPhotoPopover);
@@ -2193,14 +2446,14 @@ function setAvatar(text, assetSpec = null) {
     const img = el("img", { src: assetUrl(assetSpec.type, match), alt: text });
     img.onerror = () => {
       box.classList.remove("has-img");
-      box.replaceChildren(abbr, ...(editable ? [cameraBadgeEl()] : []));
+      box.replaceChildren(abbr, ...(editable ? [avatarEditStripEl()] : []));
     };
     nodes.push(img);
   } else {
     nodes.push(abbr);
   }
   if (editable) {
-    nodes.push(cameraBadgeEl());
+    nodes.push(avatarEditStripEl());
     const label = assetSpec.label || text;
     box.title = `Change ${noun}`;
     box.setAttribute("aria-label", `Change ${noun} for ${label}`);
@@ -2233,6 +2486,7 @@ function setAvatar(text, assetSpec = null) {
 
 function show(name) {
   closePhotoPopover();
+  closeAssetPicker();
   view = name;
   for (const v of VIEWS) $(v).hidden = v !== name;
   $("marketView").hidden = name !== "transfersView" && name !== "overviewView";
