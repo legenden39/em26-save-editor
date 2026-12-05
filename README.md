@@ -17,8 +17,7 @@ Change money, players, staff, transfers, sponsors, gear and more, then keep play
 ### Windows
 
 1. Download the file `EM26-Save-Editor-<version>.zip`:
-   - from the **Files** tab on the Nexus Mods page, or
-   - from [GitHub Releases](https://github.com/legenden39/em26-save-editor/releases).
+   from the **Files** tab on the [Nexus Mods page](https://www.nexusmods.com/esportsmanager2026/mods/130).
 
    A **zip** is one file that holds many files packed together.
    You must unpack ("extract") it before you can use it.
@@ -138,8 +137,7 @@ Copy the `backup` folder from your old editor folder into the new one.
 
 **Where:**
 
-- [GitHub Issues](https://github.com/legenden39/em26-save-editor/issues) (free GitHub account needed), or
-- the **Bugs** tab on the Nexus Mods page.
+- the **Bugs** tab on the [Nexus Mods page](https://www.nexusmods.com/esportsmanager2026/mods/130?tab=bugs).
 
 **Please tell me:**
 
@@ -169,6 +167,7 @@ It sends no personal data, and you can turn the check off in **Tools → Setting
 ## Credits and licence
 
 - Made by **JuiceZm**: https://www.nexusmods.com/profile/JuiceZm
+- Mod page: https://www.nexusmods.com/esportsmanager2026/mods/130
 - Free and open source under the [MIT licence](LICENSE).
 - A fan-made tool. Not affiliated with or endorsed by the makers of Esports Manager 2026.
   Esports Manager 2026 and all related names belong to their owners.

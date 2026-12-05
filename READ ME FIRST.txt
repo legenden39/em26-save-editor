@@ -20,6 +20,6 @@ BACKUPS
 
 PROBLEMS OR BUGS
 - Help for the most common problems: README.md, section "Something went wrong?"
-- Report a bug on the Bugs tab of the Nexus Mods page, or here:
-  https://github.com/legenden39/em26-save-editor/issues
+- Report a bug on the Bugs tab of the Nexus Mods page:
+  https://www.nexusmods.com/esportsmanager2026/mods/130?tab=bugs
 - Please include the editor version (bottom-left of the menu) and a screenshot.
