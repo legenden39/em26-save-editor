@@ -1,37 +1,59 @@
 name: Bug report
-description: Something does not work in the editor or looks wrong in the game after editing
+description: Something does not work in the editor, or looks wrong in the game after a change.
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting! If your game looks wrong, first restore the newest backup in **Backups** in the editor.
-        Please do not upload saves that contain anything private.
+        Thanks for helping! Short answers are fine.
+
+        **Game looks wrong?** Close the game, open **Tools → Backups** in the editor and restore the newest backup first.
+
+        **Please do not upload your save file** unless I ask for it. It contains your whole career.
   - type: input
     id: version
     attributes:
       label: Editor version
-      description: Shown on the Settings page (for example 0.9.0)
+      description: It is shown at the bottom-left of the editor's menu.
+      placeholder: "v0.9.0"
     validations:
       required: true
   - type: dropdown
     id: system
     attributes:
-      label: System
+      label: Computer
       options: [Windows 11, Windows 10, Steam Deck, Linux, Other]
     validations:
       required: true
   - type: textarea
     id: what
     attributes:
-      label: What did you do?
-      description: Which page, which player/club, which values did you change?
+      label: What did you click or change?
+      description: Which page, which person or club, and which values.
+      placeholder: "Example: Squad → clicked a player → set Rifle to 20 → Save Changes."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+      placeholder: "Example: The player has Rifle 20 in the game."
     validations:
       required: true
   - type: textarea
     id: result
     attributes:
-      label: What happened, and what did you expect?
-      description: Copy any error message from the bottom bar of the editor.
+      label: What happened instead?
+      description: If you saw a message, copy it here word for word.
+      placeholder: "Example: The message said \"Please close Esports Manager 2026 completely and try again.\" The game was closed."
     validations:
       required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: |
+        Press Windows key + Shift + S to take a screenshot, then press Ctrl+V in this box.
+        You can also drag an image file into this box.
+    validations:
+      required: false

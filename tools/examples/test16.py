@@ -5,12 +5,15 @@ sys.path.insert(0, sys.argv[1])
 import editor as e
 import savefile as sf
 
-src = os.path.expandvars(r"%USERPROFILE%\AppData\LocalLow\NeuronaGames\EsportsManager\Save\17382")
+SAVES = os.path.expandvars(r"%USERPROFILE%\AppData\LocalLow\NeuronaGames\EsportsManager\Save")
+# The save slot to copy: EM26_TEST_SAVE, or the first slot found. Tests only ever change the copy.
+src = os.environ.get("EM26_TEST_SAVE") or sorted(d.path for d in os.scandir(SAVES) if os.path.isfile(os.path.join(d.path, "SlotData.mpack")))[0]
+SLOT = os.path.basename(src)
 shutil.rmtree("t17", ignore_errors=True)
-shutil.copytree(src, "t17/Save/17382")
-orig = open("t17/Save/17382/SlotData.mpack", "rb").read()
+shutil.copytree(src, f"t17/Save/{SLOT}")
+orig = open(f"t17/Save/{SLOT}/SlotData.mpack", "rb").read()
 store = e.Store(os.path.abspath("t17/Save"))
-save = store.load("17382")
+save = store.load(SLOT)
 stamp = lambda: str(save.stamp)
 
 # 1. Active map pool (swap Cache(8) out for Overpass(4))
@@ -37,7 +40,7 @@ e.api_save(store, save, {"stamp": stamp(), "club": {"trophies": 5, "achPoints": 
 c2 = {f["key"]: f["value"] for f in e.api_club(save)["club"]}
 assert c2["trophies"] == 5 and c2["achPoints"] == 42
 
-data = open("t17/Save/17382/SlotData.mpack", "rb").read()
+data = open(f"t17/Save/{SLOT}/SlotData.mpack", "rb").read()
 full = sf.parse(data)
 a = sf.parse(orig)
 secs = [i for i, (x, y) in enumerate(zip(a.value, full.value)) if sf.raw_of(orig, x) != sf.raw_of(data, y)]

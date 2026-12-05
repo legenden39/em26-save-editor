@@ -5,12 +5,15 @@ sys.path.insert(0, sys.argv[1])
 import editor as e
 import savefile as sf
 
-src = os.path.expandvars(r"%USERPROFILE%\AppData\LocalLow\NeuronaGames\EsportsManager\Save\17382")
+SAVES = os.path.expandvars(r"%USERPROFILE%\AppData\LocalLow\NeuronaGames\EsportsManager\Save")
+# The save slot to copy: EM26_TEST_SAVE, or the first slot found. Tests only ever change the copy.
+src = os.environ.get("EM26_TEST_SAVE") or sorted(d.path for d in os.scandir(SAVES) if os.path.isfile(os.path.join(d.path, "SlotData.mpack")))[0]
+SLOT = os.path.basename(src)
 shutil.rmtree("t12", ignore_errors=True)
-shutil.copytree(src, "t12/Save/17382")
-orig = open("t12/Save/17382/SlotData.mpack", "rb").read()
+shutil.copytree(src, f"t12/Save/{SLOT}")
+orig = open(f"t12/Save/{SLOT}/SlotData.mpack", "rb").read()
 store = e.Store(os.path.abspath("t12/Save"))
-save = store.load("17382")
+save = store.load(SLOT)
 stamp = lambda: str(save.stamp)
 
 
@@ -41,7 +44,7 @@ expect_error({"gear": {"1": "keyboard_5"}})
 expect_error({"gear": {"1": "nope"}})
 expect_error({"shopPrices": {"9999": 5}})
 expect_error({"shopPrices": {"0": -5}})
-data = open("t12/Save/17382/SlotData.mpack", "rb").read()
+data = open(f"t12/Save/{SLOT}/SlotData.mpack", "rb").read()
 full = sf.parse(data)
 print("fuld kontrol", full.end == len(data))
 a = sf.parse(orig)

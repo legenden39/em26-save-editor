@@ -7,12 +7,15 @@ sys.path.insert(0, sys.argv[1])
 import editor as e
 import savefile as sf
 
-src = os.path.expandvars(r"%USERPROFILE%\AppData\LocalLow\NeuronaGames\EsportsManager\Save\17382")
+SAVES = os.path.expandvars(r"%USERPROFILE%\AppData\LocalLow\NeuronaGames\EsportsManager\Save")
+# The save slot to copy: EM26_TEST_SAVE, or the first slot found. Tests only ever change the copy.
+src = os.environ.get("EM26_TEST_SAVE") or sorted(d.path for d in os.scandir(SAVES) if os.path.isfile(os.path.join(d.path, "SlotData.mpack")))[0]
+SLOT = os.path.basename(src)
 shutil.rmtree("t18", ignore_errors=True)
-shutil.copytree(src, "t18/Save/17382")
-orig = open("t18/Save/17382/SlotData.mpack", "rb").read()
+shutil.copytree(src, f"t18/Save/{SLOT}")
+orig = open(f"t18/Save/{SLOT}/SlotData.mpack", "rb").read()
 store = e.Store(os.path.abspath("t18/Save"))
-save = store.load("17382")
+save = store.load(SLOT)
 stamp = lambda: str(save.stamp)
 
 
@@ -61,7 +64,7 @@ shop = {g["id"]: g["bonuses"] for g in e.api_gear(save)["shop"]}
 assert all(shop[best[s]["id"]] == before[s] for s in before), "butikken må ikke ændres"
 print("forstærket", n, "bonusser, butikken uændret")
 
-data = open("t18/Save/17382/SlotData.mpack", "rb").read()
+data = open(f"t18/Save/{SLOT}/SlotData.mpack", "rb").read()
 full = sf.parse(data)
 a = sf.parse(orig)
 secs = [i for i, (x, y) in enumerate(zip(a.value, full.value)) if sf.raw_of(orig, x) != sf.raw_of(data, y)]

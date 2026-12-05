@@ -1,83 +1,181 @@
-# EM26 Save Editor
+# EM26 Save Editor by JuiceZm
 
-**A save editor for Esports Manager 2026 — by [JuiceZm](https://www.nexusmods.com/profile/JuiceZm)**
+A free tool that changes your saved games in **Esports Manager 2026**.
+Change money, players, staff, transfers, sponsors, gear and more, then keep playing.
 
-Edit your club, players, staff, money, transfers, sponsors, gear and much more in your Esports Manager 2026
-saves. Runs on your own PC in its own window, makes a backup before every change, and refuses to save while the
-game is running.
+![The Start page of the editor](docs/images/start.png)
 
-> Fan-made tool, not affiliated with Neurona Games. Always keep the automatic backups — use at your own risk.
+> [!WARNING]
+> **Close the game before you save.**
+> The editor will not save while Esports Manager 2026 is running.
+>
+> **A backup is made before every save.**
+> A backup is a copy of your save from before the change. You can always go back.
 
-## Features
+## Download and install
 
-- **Players and staff:** every attribute (with sliders), add missing stats, copy/paste stats between people,
-  contracts and wages, potential, mood, status, reputation, transfer requests, wage demands, retirement plans.
-  Create new players and staff, move or release anyone.
-- **Club:** money and budgets, PR rating, ERS points, lineup and bench, map training and map pool, trophies,
-  career settings, and resets for bankruptcy, inactivity and lawsuit warnings.
-- **Market:** transfer list prices, add or remove listed players.
-- **Sponsors and prizes:** sign or drop sponsors, objective progress and rewards, tournament prize pools.
-- **Gear and shop:** equip any item, stock the best gear for free, boost gear bonuses, change shop prices.
-- **Overview:** searchable, sortable tables of all players, teams and staff; edit any team.
-- Team-wide training plan and bulk edits for the whole squad.
-- **Safety:** automatic backup before every save, one-click restore, and a check of the whole file before it is
-  written.
+### Windows
 
-Features marked **Experimental** in the editor work in the save file but have not been confirmed in the game yet.
+1. Download the file `EM26-Save-Editor-<version>.zip`:
+   - from the **Files** tab on the Nexus Mods page, or
+   - from [GitHub Releases](https://github.com/legenden39/em26-save-editor/releases).
 
-## Install and start (Windows)
+   A **zip** is one file that holds many files packed together.
+   You must unpack ("extract") it before you can use it.
+2. Find the zip in your **Downloads** folder.
+   A **folder** is a place on your PC that holds files. It has a yellow icon.
+3. Right-click the zip and choose **Extract All…**, then click **Extract**.
+   - Tip: you can pick a place you will remember, like `Documents`.
+   - Do not put it in `Program Files`. The editor must be able to save backups next to itself.
+4. Open the new folder. Then open the `EM26-Save-Editor` folder inside it.
+5. Double-click **`Start EM26 Save Editor.bat`**.
+   Windows may hide the `.bat` at the end, so it can show as `Start EM26 Save Editor`.
 
-1. Download `EM26-Save-Editor-<version>.zip` from [Nexus Mods](https://www.nexusmods.com/games/esportsmanager2026)
-   or from [GitHub Releases](https://github.com/legenden39/em26-save-editor/releases).
-2. Extract it to a normal folder, for example `Documents\EM26-Save-Editor`.
-   Not inside `Program Files` — the editor keeps its backups next to itself.
-3. **Close Esports Manager 2026**, then double-click **`Start EM26 Save Editor.bat`**.
+That is all. Python (the language the editor is written in) is included in the `python` folder.
+You do not need to install anything else.
 
-The editor opens in its own window (Chrome, Edge or Brave in app mode — no address bar). Close the window and the
-editor stops by itself. Nothing to install: Python is included in the `python` folder.
+**Windows may ask if you trust the file.**
+If you see a blue box that says "Windows protected your PC":
 
-If Windows shows a "Windows protected your PC" message, click **More info → Run anyway**. That happens with many
-new downloads from the internet; the full source code is on GitHub.
+1. Click **More info**.
+2. Click **Run anyway**.
 
-## Linux and Steam Deck
+This happens with many new files from the internet. All the code is public on GitHub.
 
-The game runs through Proton; the editor finds saves inside the Proton folder (also on SD cards).
-Extract the zip and run `./start-linux.sh` (needs `python3`, which SteamOS and most Linux systems have). On the
-Steam Deck, use Desktop Mode. This is less tested than Windows — please report problems.
+### Steam Deck and Linux
 
-## Where are my saves?
+1. On the Steam Deck, switch to **Desktop Mode** (Steam button → Power → Switch to Desktop).
+2. Download the zip and extract it (right-click → Extract).
+3. Open a terminal in the `EM26-Save-Editor` folder.
+   In the Dolphin file manager you can press **Shift+F4**.
+4. Type `./start-linux.sh` and press Enter.
 
-The editor finds them by itself. If it cannot, open **Settings** in the editor and paste the folder:
+This needs `python3`. SteamOS and most Linux systems already have it.
+Linux is tested less than Windows, so please report problems.
 
-- Windows: `%USERPROFILE%\AppData\LocalLow\NeuronaGames\EsportsManager\Save`
-- Linux / Steam Deck: `~/.local/share/Steam/steamapps/compatdata/<number>/pfx/drive_c/users/steamuser/AppData/LocalLow/NeuronaGames/EsportsManager/Save`
+## First start
+
+- The editor opens in its own window. It looks like an app, not like a web page.
+  If it cannot, it opens in your web browser instead.
+- A black window may flash for a moment. That is normal.
+- A short welcome tour shows you around. You can see it again in **Tools → Guide**.
+- The editor finds your saves by itself.
+  Pick the saved game you want in the **Save** list at the top.
+- If no saves show up, open **Tools → Settings**.
+  Click **Find automatically**, or paste your save folder and click **Use this folder**.
+  On Windows the folder is:
+  `C:\Users\<you>\AppData\LocalLow\NeuronaGames\EsportsManager\Save`
+- To stop the editor, just close its window.
+
+## What is in the menu
+
+| Menu item | What you can do there |
+|---|---|
+| **Start** | Change club money and max out your whole squad in one click. See your squad and newest backup. |
+| **Squad** | Edit your players and staff, add new people, swap starters and bench, and set the training plan. |
+| **Club & Money** | Budgets, wages, club profile, lineup, maps, career settings and a list of money in and out. |
+| **Market** | The transfer list, and every player, team and staff member in the game. |
+| **Sponsors** | Your sponsors, signing a new sponsor, and tournament prizes. |
+| **Gear** | The gear your team uses, a boost for it, and shop prices. |
+| **Tools** | Change the whole squad at once, Backups, Settings, the Guide and What's new. |
+
+How to change something:
+
+1. Pick your saved game in the **Save** list at the top.
+2. Change what you want.
+3. Click **Save Changes** at the bottom (or press Ctrl+S).
+
+The buttons on the Start page save at once.
+Changed your mind? Click **Undo** in the message that pops up.
+
+Some parts are marked **Experimental**.
+They work in the save file, but they have not been checked in the game yet.
+
+![The Squad page](docs/images/squad.png)
+
+![The Club & Money page](docs/images/club.png)
+
+![The Market page](docs/images/market.png)
 
 ## Backups
 
-Before every save the editor copies your save to the `backup` folder next to the editor. Open **Backups** in the
-editor to restore one with one click (the current file is backed up first). Never delete this folder while you
-still need it.
+Before every save, the editor copies your save into the `backup` folder next to the editor.
 
-## Updates
+- For each saved game it keeps your very first original, plus the 10 newest backups.
+- Do not delete the `backup` folder while you still need it.
 
-The editor checks GitHub for new versions when it starts and offers **Update now**. Updating keeps your backups and
-settings, and the old version is kept in `backup/program-<version>`. You can turn the check off in **Settings**.
+**How to restore a backup:**
+
+1. Open **Tools → Backups**.
+2. Find the backup with the date and time you want.
+3. Click **Restore** and confirm.
+
+Your current save is backed up first, so you can always go back again.
+
+## Updating
+
+- When a new version is out, the editor tells you at the top of the window.
+- Click **Update now**. The editor updates itself and restarts.
+- Your backups and settings are kept.
+- The old version is kept too, in `backup\program-<version>`.
+- You can check by hand, or turn the check off, in **Tools → Settings**.
+
+Did you download a new version by hand instead?
+Copy the `backup` folder from your old editor folder into the new one.
+
+## Something went wrong?
+
+| Problem | What to do |
+|---|---|
+| Nothing happens when I double-click the start file. | Make sure you extracted the zip first (step 3). Do not start it from inside the zip. Then try again. |
+| "Please close Esports Manager 2026 completely and try again." | Quit the game fully, not just to its menu. Wait a few seconds, then save again. |
+| "The game saved after you opened this page." | Press **F5** to reload the editor window, make your change again and save. |
+| The **Save** list is empty. | Start the game once and save your career. Then open **Tools → Settings** and click **Find automatically**. |
+| Something looks wrong in the game after a change. | Close the game. Open **Tools → Backups** and restore the newest backup. Then report it (see below). |
+| I closed the editor window by mistake. | Double-click the start file again. Your saved changes are safe. |
+
+## How to report a bug
+
+**Where:**
+
+- [GitHub Issues](https://github.com/legenden39/em26-save-editor/issues) (free GitHub account needed), or
+- the **Bugs** tab on the Nexus Mods page.
+
+**Please tell me:**
+
+1. Your editor version. It is shown at the bottom-left of the menu, for example `v0.9.0`.
+2. What you clicked or changed.
+3. What you expected to happen.
+4. What happened instead. Copy any message you saw.
+5. A screenshot, if you can. Press **Windows key + Shift + S** to take one.
+
+Please do not upload your save file unless I ask for it.
+It contains your whole career.
+
+## Uninstall
+
+1. Close the editor.
+2. Delete the editor folder.
+
+Want to keep your backups? Copy the `backup` folder somewhere else first.
+The editor does not change anything else on your PC.
 
 ## Privacy
 
-Everything runs locally on `127.0.0.1`. The only internet access is the optional update check to this project's
-GitHub page, which sends no personal data.
+The editor runs only on your own PC.
+It only uses the internet to check GitHub for new versions and news.
+It sends no personal data, and you can turn the check off in **Tools → Settings**.
 
-## Problems?
+## Credits and licence
 
-- **"Close Esports Manager 2026"** — the game must be fully closed (not just in the menu) before saving.
-- **"The game has saved since you opened the page"** — reload the editor window and try again.
-- **Something looks wrong in the game** — restore the newest backup in **Backups**, then
-  [report it](https://github.com/legenden39/em26-save-editor/issues) with what you changed.
+- Made by **JuiceZm**: https://www.nexusmods.com/profile/JuiceZm
+- Free and open source under the [MIT licence](LICENSE).
+- A fan-made tool. Not affiliated with or endorsed by the makers of Esports Manager 2026.
+  Esports Manager 2026 and all related names belong to their owners.
 
 ## For developers
 
-Pure Python standard library (3.10+) and one HTML page, no dependencies.
+Pure Python standard library (3.10 or newer) and one HTML page. No dependencies.
 
 ```
 python editor.py                 # the real editor
@@ -85,8 +183,9 @@ python editor.py <copy>\Save     # test mode on a copy of a save folder (random 
 python tools/build_release.py    # build dist/EM26-Save-Editor-<version>.zip
 ```
 
-Never test on your real saves — copy a save folder first. Test scripts are in `tools/examples`.
-
-## License
-
-[MIT](LICENSE) © 2026 JuiceZm. Esports Manager 2026 and all related names belong to their owners.
+- Tests are in `tools/examples`. Run them from a temporary folder outside the repo:
+  `python <repo>\tools\examples\test10.py <repo>` (and so on up to `test22.py`).
+  They copy a save slot and only change the copy.
+  Set the environment variable `EM26_TEST_SAVE` to the path of a save slot folder to pick which one.
+  Without it, the first slot is used.
+- How to make a release: [docs/release/RELEASING.md](docs/release/RELEASING.md)
