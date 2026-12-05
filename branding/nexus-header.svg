@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 560" width="1920" height="560" role="img" aria-label="EM26 Save Editor by JuiceZm — Nexus header">
+  <!-- Nexus puts the mod title bottom-left and buttons bottom-right on top of this image:
+       keep the important parts in the upper middle. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050912"/>
+      <stop offset="55%" stop-color="#0b1426"/>
+      <stop offset="100%" stop-color="#071a1f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.32"/>
+      <stop offset="60%" stop-color="#0891b2" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0891b2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#a3e635" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#a3e635" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="volt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="55%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#a3e635"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="65%" stop-color="#a3e635"/>
+      <stop offset="100%" stop-color="#a3e635" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="streak" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#67e8f9" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#a3e635" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fadeDown" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#02050b" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="hexFade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#fff" stop-opacity="0.15"/>
+    </linearGradient>
+    <mask id="hexMask"><rect width="1920" height="560" fill="url(#hexFade)"/></mask>
+    <pattern id="hex" width="56" height="97" patternUnits="userSpaceOnUse">
+      <path d="M28,0 L56,16 L56,48 L28,64 L0,48 L0,16 Z M28,64 L28,97 M0,97 L0,81 L28,64 L56,81 L56,97" fill="none" stroke="#67e8f9" stroke-opacity="0.07" stroke-width="1.2"/>
+    </pattern>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1920" height="560" fill="url(#bg)"/>
+  <rect width="1920" height="560" fill="url(#hex)" mask="url(#hexMask)"/>
+  <ellipse cx="760" cy="200" rx="560" ry="300" fill="url(#glow)"/>
+  <ellipse cx="1500" cy="150" rx="420" ry="240" fill="url(#glow2)"/>
+
+  <!-- Diagonal energy slashes, left and right -->
+  <g opacity="0.85">
+    <polygon points="0,120 260,0 300,0 0,150" fill="url(#streak)" opacity="0.35"/>
+    <polygon points="0,260 420,0 436,0 0,272" fill="url(#streak)" opacity="0.55"/>
+    <polygon points="60,560 560,0 568,0 72,560" fill="url(#streak)" opacity="0.18"/>
+    <polygon points="1920,300 1560,560 1520,560 1920,270" fill="url(#streak)" opacity="0.35"/>
+    <polygon points="1920,160 1440,560 1426,560 1920,150" fill="url(#streak)" opacity="0.5"/>
+    <polygon points="1920,40 1700,0 1760,0 1920,20" fill="url(#streak)" opacity="0.3"/>
+  </g>
+
+  <!-- Ghost editor cards on the right: a player with a tier letter and stat bars -->
+  <g transform="translate(1655,84) rotate(-6) scale(0.88)" opacity="0.55" filter="url(#shadow)">
+    <rect width="250" height="150" rx="16" fill="#0d1a2e" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="2"/>
+    <circle cx="42" cy="44" r="24" fill="#16263f" stroke="#67e8f9" stroke-opacity="0.5" stroke-width="2"/>
+    <rect x="80" y="30" width="96" height="11" rx="5.5" fill="#cbd5e1" opacity="0.7"/>
+    <rect x="80" y="50" width="22" height="14" rx="3" fill="#c8102e"/>
+    <rect x="80" y="55" width="22" height="4" fill="#fff"/>
+    <rect x="88" y="50" width="4" height="14" fill="#fff"/>
+    <rect x="108" y="52" width="56" height="9" rx="4.5" fill="#64748b" opacity="0.7"/>
+    <rect x="196" y="22" width="38" height="38" rx="9" fill="#a3e635"/>
+    <text x="215" y="50" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="26" font-weight="900" fill="#0b1322">S</text>
+    <rect x="22" y="88" width="206" height="8" rx="4" fill="#1e2b42"/>
+    <rect x="22" y="88" width="180" height="8" rx="4" fill="url(#line)"/>
+    <rect x="22" y="106" width="206" height="8" rx="4" fill="#1e2b42"/>
+    <rect x="22" y="106" width="150" height="8" rx="4" fill="url(#line)"/>
+    <rect x="22" y="124" width="206" height="8" rx="4" fill="#1e2b42"/>
+    <rect x="22" y="124" width="196" height="8" rx="4" fill="url(#line)"/>
+  </g>
+  <g transform="translate(1700,262) rotate(-6) scale(0.9)" opacity="0.28">
+    <rect width="200" height="64" rx="14" fill="#0d1a2e" stroke="#a3e635" stroke-opacity="0.5" stroke-width="2"/>
+    <rect x="16" y="14" width="36" height="36" rx="9" fill="#22d3ee"/>
+    <text x="34" y="41" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="24" font-weight="900" fill="#0b1322">A</text>
+    <rect x="66" y="20" width="110" height="10" rx="5" fill="#cbd5e1" opacity="0.6"/>
+    <rect x="66" y="38" width="70" height="8" rx="4" fill="#64748b" opacity="0.7"/>
+  </g>
+
+  <!-- Emblem -->
+  <g transform="translate(330,52)">
+    <polygon points="64,6 114,28 114,82 64,122 14,82 14,28" transform="scale(2.05)" fill="none" stroke="#22d3ee" stroke-width="7" stroke-linejoin="round" opacity="0.55" filter="url(#soft)"/>
+    <g transform="scale(2.05)" filter="url(#shadow)">
+      <polygon points="64,6 114,28 114,82 64,122 14,82 14,28" fill="#0b1322" stroke="url(#volt)" stroke-width="5.5" stroke-linejoin="round"/>
+      <polygon points="64,15 105,33 105,77 64,111 23,77 23,33" fill="none" stroke="rgba(103,232,249,0.22)" stroke-width="2"/>
+      <path d="M35,38 H58 V74 C58,86 50,92 39,92 C31,92 26,88 26,81 H38 C38,83 39,84 42,84 C45,84 47,82 47,76 V48 H35 Z" fill="#f8fafc"/>
+      <polygon points="64,32 97,32 77,60 95,60 61,98 72,68 55,68" fill="url(#volt)"/>
+      <polygon points="68,85 97,85 93,95 62,95" fill="#f8fafc"/>
+    </g>
+  </g>
+
+  <!-- Wordmark -->
+  <g font-family="Segoe UI, system-ui, -apple-system, sans-serif">
+    <text x="636" y="118" font-size="30" font-weight="700" letter-spacing="9" fill="#22d3ee">ESPORTS MANAGER 2026</text>
+    <text x="628" y="226" font-size="98" font-weight="800" letter-spacing="-1" fill="#f8fafc" filter="url(#shadow)">EM26 SAVE EDITOR</text>
+    <rect x="636" y="258" width="760" height="5" rx="2.5" fill="url(#line)"/>
+    <text x="636" y="312" font-size="30" font-weight="600" letter-spacing="1.5" fill="#94a3b8">Squad <tspan fill="#22d3ee">·</tspan> Money <tspan fill="#22d3ee">·</tspan> Sponsors <tspan fill="#22d3ee">·</tspan> Academy <tspan fill="#22d3ee">·</tspan> Photos <tspan fill="#22d3ee">·</tspan> Backups</text>
+    <text x="1840" y="40" text-anchor="end" font-size="24" font-weight="600" letter-spacing="1" fill="#94a3b8" opacity="0.9">crafted by <tspan fill="#a3e635" font-weight="800">JuiceZm</tspan></text>
+  </g>
+
+  <!-- Darker bottom so the Nexus title and buttons stay readable -->
+  <rect width="1920" height="560" fill="url(#fadeDown)"/>
+</svg>
