@@ -73,8 +73,5 @@ Not fully confirmed: the game code is IL2CPP and the order is not visible withou
 - Tests: `python <repo>\tools\examples\testNN.py <repo>` for NN = 10…22, run from a temp folder outside the repo.
 - Commit only, never push. Achievements were removed and must not be mentioned.
 
-## Git state (4 Dec 2026)
-- Branch `claude/guide-tour-18e719` has two commits not yet in `main`:
-  `279e328` Guide, What's new and welcome tour; `dafb6a2` Add MIT license.
-- Local `main` is 2 commits behind `origin/main` (034427b release prep, b48a24e README without achievements)
-  and 15 ahead. Merge `origin/main` into `main` before any push; expect conflicts in README.md / CHANGELOG.md.
+## Git state
+- Everything from this hand-over is merged into `main` and released (v0.9.0, v0.9.1).
