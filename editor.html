@@ -934,6 +934,16 @@
     flex-wrap: wrap;
   }
   .flagRow:last-child, .backup:last-child { border-bottom: 0; }
+  .backupActions { display: flex; gap: 8px; }
+  .backupDiff { flex-basis: 100%; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .backupDiff h4 { margin: 12px 0 4px; font-size: 13px; font-weight: 800; color: var(--text); }
+  .backupDiff p { margin: 6px 0; }
+  .backupDiff details { margin: 2px 0; }
+  .backupDiff summary { cursor: pointer; color: var(--text); }
+  .diffRow { display: flex; gap: 10px; padding: 1px 0 1px 14px; }
+  .diffRow .diffWhat { min-width: 220px; color: var(--text); }
+  .diffOld { text-decoration: line-through; opacity: .7; }
+  .diffNew { color: var(--ok); font-weight: 700; }
   .changed { border-color: var(--warn) !important; box-shadow: 0 0 0 2px var(--warn-soft); }
 
   /* Footer save bar */
@@ -1777,6 +1787,7 @@
           <ol class="guideList">
             <li>Open <b>Tools → Backups</b>.</li>
             <li>Find the backup with the date and time you want.</li>
+            <li>Not sure which one? Click <b>What changed?</b> to see what is different in your save now.</li>
             <li>Click <b>Restore</b>.</li>
           </ol>
           <ul class="guideList">
@@ -4253,11 +4264,45 @@ async function openBackups() {
   show("backupView");
   $("title").textContent = "Backups";
   $("subtitle").textContent = $("slot").selectedOptions[0]?.text || "";
-  $("backupList").replaceChildren(...rows.map(r => el("div", { className: "backup" },
-    el("div", {}, el("b", {}, r.time || r.file), " ",
-      el("small", { className: "sub" }, [r.gameDate && "game date " + r.gameDate, r.size + " MB", r.first && "original before first edit"].filter(Boolean).join(" · "))),
-    el("button", { onclick: guard(() => restore(r)) }, "Restore"))));
+  $("backupList").replaceChildren(...rows.map(r => {
+    const diff = el("div", { className: "backupDiff", hidden: true });
+    const diffBtn = el("button", { type: "button", title: "Compare this backup with your save as it is now" }, "What changed?");
+    diffBtn.onclick = guard(() => toggleBackupDiff(r, diff, diffBtn));
+    return el("div", { className: "backup" },
+      el("div", {}, el("b", {}, r.time || r.file), " ",
+        el("small", { className: "sub" }, [r.gameDate && "game date " + r.gameDate, r.size + " MB", r.first && "original before first edit"].filter(Boolean).join(" · "))),
+      el("div", { className: "backupActions" }, diffBtn, el("button", { onclick: guard(() => restore(r)) }, "Restore")),
+      diff);
+  }));
   if (!rows.length) $("backupList").append(el("div", { className: "emptyState" }, "No backups yet. One is created automatically the first time you save."));
+  status("");
+}
+
+// Shows what is different in the save now compared with a backup: your club, people and other parts of the game.
+async function toggleBackupDiff(r, box, btn) {
+  if (!box.hidden) { box.hidden = true; btn.textContent = "What changed?"; return; }
+  status("Comparing…");
+  const d = await api("backupDiff", { file: r.file });
+  const fmt = v => typeof v === "number" ? v.toLocaleString("en-US") : String(v);
+  const row = c => el("div", { className: "diffRow" }, el("span", { className: "diffWhat" }, c.what),
+    el("span", { className: "diffOld" }, fmt(c.old)), "→", el("span", { className: "diffNew" }, fmt(c.new)));
+  const parts = [];
+  if (d.gameDate[0] !== d.gameDate[1])
+    parts.push(el("p", {}, `The game went from ${d.gameDate[0]} to ${d.gameDate[1]} since this backup, so many of these changes come from playing.`));
+  if (d.club.length) parts.push(el("h4", {}, "Your club"), ...d.club.map(row));
+  if (d.people.length) {
+    parts.push(el("h4", {}, "People"));
+    for (const p of d.people) parts.push(el("details", {}, el("summary", {}, p.nick, p.mine ? el("span", { className: "tag info", style: "margin-left:6px" }, "your team") : "",
+      el("small", { className: "sub" }, ` · ${p.changes.length} change${p.changes.length === 1 ? "" : "s"}`)), ...p.changes.map(row)));
+  }
+  if (d.morePeople) parts.push(el("p", {}, `…and ${d.morePeople.toLocaleString("en-US")} more people changed. Your own team is always listed first.`));
+  if (d.gone.length) parts.push(el("p", {}, "No longer in the save: " + d.gone.join(", ")));
+  const other = [...d.other, ...(d.otherUnnamed ? [`${d.otherUnnamed} other part${d.otherUnnamed === 1 ? "" : "s"} of the game`] : [])];
+  if (other.length) parts.push(el("h4", {}, "Also changed"), el("p", {}, other.join(", ")));
+  if (!parts.length) parts.push(el("p", {}, "Nothing is different: this backup is the same as your save now."));
+  box.replaceChildren(el("p", {}, el("b", {}, "From this backup to your save now:")), ...parts);
+  box.hidden = false;
+  btn.textContent = "Hide changes";
   status("");
 }
 

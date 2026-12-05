@@ -160,6 +160,7 @@ class Save:
         self.slot_id, self.stamp, self.doc = slot_id, stamp, doc
         self.game_date = read_date(meta[META_GAME_DATE]) or datetime.date.today().isoformat()
         self.my_nick, self.team_name = meta[1].value, meta[6].value
+        self.meta = meta
         self.index()
 
     def index(self):
@@ -757,6 +758,26 @@ class Store:
             self.current = None
             return backup
 
+    def backup_diff(self, slot_id, name):
+        """What changed from a backup to the save as it is now."""
+        with self.lock:
+            files = self.backup_files(slot_id)
+            if name not in files:
+                raise UserError("Unknown backup.")
+            data_path, meta_path = files[name]
+            now = self.load(slot_id)
+            try:
+                with open(data_path, "rb") as f:
+                    doc = Doc(f.read())
+                meta = now.meta
+                if os.path.isfile(meta_path):
+                    with open(meta_path, "rb") as f:
+                        meta = parse(f.read()).value
+                old = Save(slot_id, 0, doc, meta)
+            except (FormatError, UserError, IndexError, ValueError):
+                raise UserError("The backup could not be read, so it cannot be compared.")
+            return diff_saves(old, now)
+
 
 def replace_file(target, data):
     temp = target + ".tmp"
@@ -865,6 +886,87 @@ def describe(save, p):
             "teams": [[text_or_empty(t.value[T_TAG]), text_or_empty(t.value[T_NAME])]
                       for t in sorted(save.doc.section(TEAMS).value, key=lambda x: text_or_empty(x.value[T_NAME]).lower())]
                       if not p["me"] else []}
+
+
+# ---------------------------------------------------------------- what changed since a backup
+DIFF_SECTIONS = {TEAMS: "Teams", GLOBALS: "Career settings", TRAINING: "Training plan", FINANCE: "Club money",
+                 SPONSORS: "Sponsors", TOURNAMENTS: "Tournaments", SHOP: "Shop", OWNED: "Gear you own",
+                 EQUIPPED: "Equipped gear"}
+DIFF_PEOPLE_MAX = 60  # people listed with every change; the rest are only counted
+
+
+def shown_value(info):
+    value = info["value"]
+    if info.get("options"):
+        value = next((label for v, label in info["options"] if v == value), value)
+    if info["kind"] == "percent":
+        return f"{value} %"
+    return "–" if value in ("", None) else value
+
+
+def person_values(save, p):
+    """{label: value} for a person's fields and stats, as the editor shows them."""
+    doc, values = save.doc, {}
+    for key, (path, label, kind) in person_paths(save, p).items():
+        values[label] = shown_value(field_info(save, key, doc.node(path), label, kind))
+    _, stats = stat_map(save, p)
+    for key, stat in stats.items():
+        values[NAMES[key] if key < len(NAMES) else f"Stat {key}"] = round(stat[1].value[0].value[-1].value, 1)
+    values["Team"] = save.team_name_of(p["team"]) if p["team"] else "free agent"
+    return values
+
+
+def changed(old, new):
+    return [{"what": k, "old": old.get(k, "–"), "new": new.get(k, "–")}
+            for k in list(old) + [k for k in new if k not in old] if old.get(k, "–") != new.get(k, "–")]
+
+
+def diff_saves(old, new):
+    """Changes from save `old` (a backup) to save `new`: your club, people, and other parts of the game."""
+    def raw(save, s, i):
+        offs = save.doc.records[s]
+        return save.doc.data[offs[i]:offs[i + 1]]
+
+    def club(save):
+        team, finance = save.team(), save.doc.section(FINANCE).value
+        values = {label: shown_value(field_info(save, key, team[index], label, kind))
+                  for key, (index, label, kind) in CLUB_FIELDS.items()
+                  if index < len(team) and team[index].kind == ("int" if kind in ("int100", "int10k") else "str")}
+        values.update({f"{label} budget ($)": round(finance[i].value) for _, (i, label) in BUDGETS.items()})
+        values["Club funds ($)"] = round(sum(finance[i].value for _, (i, _) in BUDGETS.items()))
+        return values
+
+    old_ids = {p["id"] or p["ref"]: p for p in old.people}
+    new_ids = {p["id"] or p["ref"]: p for p in new.people}
+    candidates = []
+    for key, p in new_ids.items():
+        q = old_ids.get(key)
+        if q is None or raw(old, q["s"], q["i"]) != raw(new, p["s"], p["i"]):
+            mine = p["team"] == new.tag or (q is not None and q["team"] == old.tag)
+            candidates.append((not mine, p["nick"].lower(), q, p))
+    candidates.sort(key=lambda c: c[:2])
+    people, hidden = [], 0
+    for _, _, q, p in candidates:
+        if len(people) >= DIFF_PEOPLE_MAX:
+            hidden += 1
+            continue
+        rows = changed(person_values(old, q), person_values(new, p)) if q else [{"what": "New person", "old": "–", "new": p["nick"]}]
+        if rows:
+            people.append({"nick": p["nick"], "ref": p["ref"], "mine": p["team"] == new.tag, "changes": rows})
+    gone = [p["nick"] for k, p in old_ids.items() if k not in new_ids]
+
+    other, unnamed = [], 0
+    for s in range(min(len(old.doc.top), len(new.doc.top)) - 1):
+        if s in (SQUAD, STAFF):
+            continue
+        if old.doc.data[old.doc.top[s]:old.doc.top[s + 1]] != new.doc.data[new.doc.top[s]:new.doc.top[s + 1]]:
+            if s in DIFF_SECTIONS:
+                other.append(DIFF_SECTIONS[s])
+            else:
+                unnamed += 1
+    return {"gameDate": [old.game_date, new.game_date], "club": changed(club(old), club(new)),
+            "people": people, "morePeople": hidden, "gone": gone[:DIFF_PEOPLE_MAX], "other": sorted(other),
+            "otherUnnamed": unnamed}
 
 
 # ---------------------------------------------------------------- ændringer
@@ -2990,6 +3092,8 @@ def make_server(store, port=0):
                         result = api_team_detail(save, q.get("tag", ""))
                     elif url.path == "/api/backups":
                         result = store.backups(save.slot_id)
+                    elif url.path == "/api/backupDiff":
+                        result = store.backup_diff(save.slot_id, q.get("file", ""))
                     elif body is not None and url.path in POSTS:
                         result = POSTS[url.path](store, save, body)
                         if store.current is save:  # siden skal kende filens nye tidsstempel
