@@ -886,6 +886,7 @@
   <div class="slotBox">
     <label for="slot">Save</label>
     <select id="slot"></select>
+    <button type="button" class="small" id="reloadSaveBtn" title="Load the newest version of this save, for example after you played in the game">&#x21bb; Reload</button>
   </div>
   <div class="topRight">
     <div class="topState" id="topState"><span class="dot"></span><span id="topStateText">Ready</span></div>
@@ -1722,10 +1723,11 @@ function status(text, kind = "") {
   if (text && (kind === "error" || kind === "ok")) toast(text, { kind });
 }
 // Small message bottom right. undo: async function shown as an "Undo" button.
-function toast(message, { kind = "ok", undo = null, ms = 8000 } = {}) {
+function toast(message, { kind = "ok", undo = null, action = null, ms = 8000 } = {}) {
   const box = el("div", { className: "toast " + kind, role: kind === "error" ? "alert" : "status" }, el("span", {}, message));
   const close = () => box.remove();
   if (undo) box.append(el("button", { type: "button", className: "undoBtn", onclick: async () => { close(); try { await undo(); } catch (e) { toast(e.message, { kind: "error" }); } } }, "Undo"));
+  if (action) box.append(el("button", { type: "button", className: "undoBtn", onclick: async () => { close(); try { await action.fn(); } catch (e) { toast(e.message, { kind: "error" }); } } }, action.label));
   box.append(el("button", { type: "button", className: "ghost", ariaLabel: "Close", onclick: close }, "✕"));
   $("toasts").append(box);
   while ($("toasts").children.length > 4) $("toasts").firstChild.remove();
@@ -1766,7 +1768,13 @@ async function api(path, params = {}, body) {
   }
 }
 const guard = fn => async (...args) => {
-  try { await fn(...args); } catch (e) { status(e.message, "error"); }
+  try { await fn(...args); } catch (e) {
+    if (/game saved after you opened/i.test(e.message)) {
+      $("status").textContent = e.message;
+      $("status").className = "error";
+      toast(e.message, { kind: "error", ms: 60000, action: { label: "Reload", fn: () => reloadSave() } });
+    } else status(e.message, "error");
+  }
 };
 const editCount = () => Object.entries(edits).reduce((n, [k, g]) => n + (k === "tournamentEdits"
   ? Object.values(g).reduce((m, p) => m + Object.keys(p).length, 0) : Object.keys(g).length), 0);
@@ -3766,6 +3774,40 @@ const usd = n => "$" + Math.round(n).toLocaleString("en-US");
 const BUDGET_MAX = 2_000_000_000;
 let startData = null;
 // Writes the save at once and offers Undo (restores the backup made just before the write).
+// ---- Notice when the game saved again, and load the newest save
+async function fetchSaveStamp() {
+  if (!$("slot").value) return "";
+  try {
+    const res = await fetch("/api/saveStamp?" + new URLSearchParams({ slot: $("slot").value }), { headers: { "X-Token": token } });
+    return res.ok ? (await res.json()).stamp || "" : "";
+  } catch { return ""; }
+}
+async function reloadSave(newStamp = "") {
+  const s = newStamp || await fetchSaveStamp();
+  if (s) stamp = s;
+  clearEdits();
+  dropUndo();
+  const active = Object.keys(MENU).find(id => $(id).classList.contains("on")) || "goStart";
+  $(active).click();
+}
+let stampNotice = "";
+async function checkSaveStamp() {
+  if (!stamp || inflight || document.visibilityState !== "visible") return;
+  const s = await fetchSaveStamp();
+  if (!s || s === stamp || s === stampNotice || inflight) return;
+  if (!dirty()) {
+    await reloadSave(s);
+    toast("The game saved again, so the newest save is now loaded.", { kind: "ok" });
+    return;
+  }
+  stampNotice = s;
+  toast("The game saved again. Your unsaved changes are for the older save. Reload to see the newest save; your unsaved changes will be lost.",
+    { kind: "error", ms: 60000, action: { label: "Reload", fn: () => reloadSave(s) } });
+}
+setInterval(checkSaveStamp, 5000);
+addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkSaveStamp(); });
+$("reloadSaveBtn").onclick = () => mayLeave() && guard(() => reloadSave())();
+
 function dropUndo() { for (const b of document.querySelectorAll(".toast .undoBtn")) b.remove(); }
 async function instantSave(path, body, label) {
   if (dirty()) throw new Error("Save or discard your changes first.");
