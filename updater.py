@@ -8,7 +8,7 @@ starts with "EM26-Save-Editor". The zip holds the program files at its root or i
 """
 import hashlib, io, json, os, py_compile, re, shutil, tempfile, threading, time, urllib.request, zipfile
 
-VERSION = "0.9.0"
+VERSION = "0.9.1"
 REPO = "legenden39/em26-save-editor"
 API_LATEST = f"https://api.github.com/repos/{REPO}/releases/latest"
 NEWS_URL = f"https://raw.githubusercontent.com/{REPO}/main/news.json"

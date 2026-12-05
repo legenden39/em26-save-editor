@@ -2,7 +2,7 @@
 
 What is new in each version of the EM26 Save Editor. The newest version is at the top.
 
-## Unreleased
+## 0.9.1 – Wonderkid and "What changed?"
 
 - **Wonderkid:** a new button on the New Player page fills in a 16-year-old with 95–100 % potential and all stats
   12. Change anything you like, enter a nickname and click Create Player.
