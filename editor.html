@@ -225,6 +225,9 @@
     background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, .42); color: var(--warn);
     margin-left: 6px; line-height: 1.4;
   }
+  button.primary .expBadge {
+    background: rgba(8, 11, 16, .82); border-color: rgba(245, 158, 11, .72); color: #fbbf24;
+  }
 
   /* Guide & What's New formatting */
   .guideGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px; }
@@ -1171,8 +1174,8 @@
       <div id="incMine">
         <div class="row" style="margin-bottom:12px">
           <p class="hint" style="margin:0; flex:1; min-width:220px">Edit money rewards, upgrade item rewards (e.g. to 5★), complete or claim objectives, or drop a sponsor to sign a stronger one.</p>
-          <button id="spCompleteAllBtn" type="button" class="small">Complete all objectives</button>
-          <button id="spClaimAllBtn" type="button" class="small primary">Claim all rewards</button>
+          <button id="spCompleteAllBtn" type="button" class="small">Complete all objectives<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></button>
+          <button id="spClaimAllBtn" type="button" class="small primary">Claim all rewards<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></button>
         </div>
         <div id="sponsorList"></div>
       </div>
@@ -2833,6 +2836,7 @@ async function openIncome() {
   show("incomeView");
   $("title").textContent = "Sponsors & Prizes";
   $("subtitle").textContent = `${data.team} · ${data.sponsors.length} sponsors · ${data.tournaments.length} tournaments`;
+  const expBadgeEl = () => el("span", { className: "expBadge", title: "Experimental: not yet verified in game." }, "Experimental");
   const anyUnpaid = data.sponsors.some(s => s.goals.some(g => !g.paid));
   const anyIncomplete = data.sponsors.some(s => s.goals.some(g => !g.paid && (!g.done || (g.target !== null && g.current !== g.target))));
   $("spCompleteAllBtn").disabled = !anyIncomplete;
@@ -2878,7 +2882,7 @@ async function openIncome() {
         clearEdits();
         await openIncome();
         status(`Completed ${res.count} objective${res.count === 1 ? "" : "s"} for ${s.name}. A backup was made first.`, "ok");
-      }) }, "Complete all") : "",
+      }) }, "Complete all", expBadgeEl()) : "",
       spUnpaid ? el("button", { type: "button", className: "small primary", onclick: guard(async () => {
         if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
         status(`Claiming rewards for ${s.name}…`);
@@ -2889,7 +2893,7 @@ async function openIncome() {
         if (res.moneyAdded) parts.push(`+$${res.moneyAdded.toLocaleString("en-US")}`);
         if (res.itemsAdded) parts.push(`+${res.itemsAdded} gear`);
         status(parts.join(" · ") + ". A backup was made first.", "ok");
-      }) }, "Claim all") : "",
+      }) }, "Claim all", expBadgeEl()) : "",
       el("button", { type: "button", className: "small", onclick: () => pickAndUploadAsset({ type: "Sponsors", key: s.id, altKeys: [s.name], label: s.name, onDone: refreshSp }) }, spCustom ? "Replace logo" : "Upload logo"),
       spCustom ? el("button", { type: "button", className: "small", onclick: guard(() => resetAssetToDefault({ type: "Sponsors", key: s.id, altKeys: [s.name], label: s.name, onDone: refreshSp })) }, "Reset logo") : "",
       el("button", { type: "button", className: "small danger", onclick: guard(async () => {
@@ -2927,7 +2931,7 @@ async function openIncome() {
         await openIncome();
         const extra = res.moneyAdded ? ` (+$${res.moneyAdded.toLocaleString("en-US")})` : res.itemsAdded ? " (+1 gear item)" : "";
         status(`Objective claimed${extra}. A backup was made first.`, "ok");
-      }) }, "Claim") : "";
+      }) }, "Claim", expBadgeEl()) : "";
       const resetBtn = (g.paid || g.done) ? el("button", { type: "button", className: "small", onclick: guard(async () => {
         if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
         status("Resetting objective…");
