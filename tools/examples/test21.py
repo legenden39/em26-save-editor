@@ -106,6 +106,7 @@ for i in ('id="guideView"', 'id="whatsNewView"', 'id="replayTourBtn"', '"em26_to
 assert "close the game" in html.lower()
 guide = html[html.index('<div id="guideView"'):html.index("<!-- TOOLS -->")]
 assert "Overview" not in guide
+assert "Academy" in guide
 assert "achievement" not in guide.lower()
 
 print("ALL UI CONTRACT TESTS PASSED")

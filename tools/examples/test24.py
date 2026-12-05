@@ -1,6 +1,6 @@
 # GodPanel-inspired feature tests: player quick actions (and later sponsor quests, academy, tournaments).
 # Run from a temp folder: python test24.py <repo folder>
-import sys, os, shutil
+import sys, os, re, shutil
 sys.dont_write_bytecode = True
 sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, sys.argv[1])
@@ -68,6 +68,23 @@ except e.UserError:
 print("sponsor complete-all & claim verified:", res_claim_all["claimed"], "remaining objectives claimed")
 
 assert "spCompleteAllBtn" in html and "spClaimAllBtn" in html
+# Sponsor Complete all / Claim buttons carry the Experimental badge and clear confirmation + unfinished tooltip
+assert re.search(r'id="spCompleteAllBtn"[^>]*>Complete all objectives<span class="expBadge" title="Experimental: not yet verified in game\.">Experimental</span></button>', html)
+assert re.search(r'id="spClaimAllBtn"[^>]*unfinished[^>]*>Claim all rewards<span class="expBadge" title="Experimental: not yet verified in game\.">Experimental</span></button>', html)
+assert '"Complete all", expBadgeEl()' in html
+assert '"Claim all", expBadgeEl()' in html
+assert '"Claim", expBadgeEl()' in html
+assert "const confirmSponsorClaim = " in html
+assert html.count("confirmSponsorClaim(") >= 3
+assert "Unallocated budget" in html and "Gear added to inventory" in html and "unfinished objective" in html
+assert html.count("including unfinished ones") >= 2 and "including if unfinished" in html
+# PNG decode error message does not falsely mention JPG/WebP on server side
+try:
+    store.assets.save_custom("Players", "badb64", "!!!not-base64!!!")
+    raise AssertionError("expected UserError on invalid base64")
+except e.UserError as err:
+    msg = str(err)
+    assert "PNG" in msg and "JPG" not in msg and "WebP" not in msg, msg
 
 # 3. Academy teams: listing, parent link, squad + staff + budgets + ERS editing
 club = e.api_club(save)

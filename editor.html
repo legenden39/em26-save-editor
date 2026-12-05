@@ -225,6 +225,9 @@
     background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, .42); color: var(--warn);
     margin-left: 6px; line-height: 1.4;
   }
+  button.primary .expBadge {
+    background: rgba(8, 11, 16, .82); border-color: rgba(245, 158, 11, .72); color: #fbbf24;
+  }
 
   /* Guide & What's New formatting */
   .guideGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px; }
@@ -1171,8 +1174,8 @@
       <div id="incMine">
         <div class="row" style="margin-bottom:12px">
           <p class="hint" style="margin:0; flex:1; min-width:220px">Edit money rewards, upgrade item rewards (e.g. to 5★), complete or claim objectives, or drop a sponsor to sign a stronger one.</p>
-          <button id="spCompleteAllBtn" type="button" class="small">Complete all objectives</button>
-          <button id="spClaimAllBtn" type="button" class="small primary">Claim all rewards</button>
+          <button id="spCompleteAllBtn" type="button" class="small" title="Marks all unpaid objectives as completed (progress set to target) without claiming rewards.">Complete all objectives<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></button>
+          <button id="spClaimAllBtn" type="button" class="small primary" title="Claims all unpaid objectives (including unfinished ones), adding money to your Unallocated budget and gear to your inventory.">Claim all rewards<span class="expBadge" title="Experimental: not yet verified in game.">Experimental</span></button>
         </div>
         <div id="sponsorList"></div>
       </div>
@@ -1570,11 +1573,11 @@
       <section class="panel guideCard">
         <h3 class="cardHead"><span class="topicIcon" data-topic="tools"></span>What each menu item does</h3>
         <div class="menuMap">
-          <div class="menuItem"><b><span class="topicIcon" data-topic="start"></span>Start</b><span>Club money with "+ $1M" and "Set amount", "Max whole squad", your squad at a glance and your newest backup. These buttons save at once, and you can Undo from the message that pops up.</span></div>
-          <div class="menuItem"><b><span class="topicIcon" data-topic="squad"></span>Squad</b><span>Your starters, bench and staff, with a search of the whole game. Add people with "+ New player" or "+ New staff", click anyone to edit them, and use Make starter / Move to bench to swap. The Training plan tab has Starters and Bench groups.</span></div>
-          <div class="menuItem"><b><span class="topicIcon" data-topic="club"></span>Club &amp; Money</b><span>Budgets, wages, club profile (PR, ERS, colours, veto maps), lineup, map training and map pool, career settings and safety resets, and the ledger of money in and out.</span></div>
-          <div class="menuItem"><b><span class="topicIcon" data-topic="market"></span>Market</b><span>Four tabs: Transfers, Players, Teams and Staff. From Teams you can edit any team in the game.</span></div>
-          <div class="menuItem"><b><span class="topicIcon" data-topic="sponsors"></span>Sponsors</b><span>Your sponsors, signing a new sponsor, and tournament prizes.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="start"></span>Start</b><span>Club money with "+ $1M" and "Set amount", "Max whole squad", your squad at a glance (with photos and country flags) and your newest backup. These buttons save at once, and you can Undo from the message that pops up.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="squad"></span>Squad</b><span>Your starters, bench and staff with photos and country flags, plus a search of the whole game. Click anyone to edit them, use quick buttons (Max all stats, Reset to game values, and contract date shifts), swap starters/bench, add "+ New player" / "+ New staff", or upload your own photo (also shown in the game; resetting moves it to backup without deleting anything). The Training plan tab has Starters and Bench groups.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="club"></span>Club &amp; Money</b><span>Budgets, wages, club profile (PR, ERS, colours, veto maps and club logo upload), lineup, the Academy tab (your academy and all academy teams' squads, staff, budgets and ERS), map training and map pool, career settings and safety resets, and the ledger of money in and out.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="market"></span>Market</b><span>Four tabs: Transfers, Players, Teams and Staff, with photos, team logos and country flags. From Teams you can edit any team or academy team in the game.</span></div>
+          <div class="menuItem"><b><span class="topicIcon" data-topic="sponsors"></span>Sponsors</b><span>Your sponsors (with logos and S/A/B/C/D tier badges), sponsor objective actions (Complete all and Claim), signing a new sponsor, and tournaments (prizes plus name, city, country, LAN/Online, tier, ERS fund and logo upload).</span></div>
           <div class="menuItem"><b><span class="topicIcon" data-topic="gear"></span>Gear</b><span>The gear your team has equipped, a boost for it, and shop prices.</span></div>
           <div class="menuItem"><b><span class="topicIcon" data-topic="tools"></span>Tools</b><span>Whole squad bulk edit, Backups, Settings, this Guide and What's new.</span></div>
         </div>
@@ -2833,6 +2836,26 @@ async function openIncome() {
   show("incomeView");
   $("title").textContent = "Sponsors & Prizes";
   $("subtitle").textContent = `${data.team} · ${data.sponsors.length} sponsors · ${data.tournaments.length} tournaments`;
+  const expBadgeEl = () => el("span", { className: "expBadge", title: "Experimental: not yet verified in game." }, "Experimental");
+  const confirmSponsorClaim = (goals, scopeLabel = "") => {
+    const unpaid = goals.filter(g => !g.paid);
+    if (!unpaid.length) return false;
+    const unfinished = unpaid.filter(g => !g.done).length;
+    const money = unpaid.filter(g => g.reward === "money").reduce((n, g) => n + Number(g.value || 0), 0);
+    const gear = unpaid.filter(g => g.reward === "item").map(g => g.itemLabel || g.value);
+    const lines = [
+      `Claim ${unpaid.length} objective${unpaid.length === 1 ? "" : "s"}${scopeLabel ? ` (${scopeLabel})` : ""}?`,
+    ];
+    if (unfinished) {
+      lines.push(`Includes ${unfinished} unfinished objective${unfinished === 1 ? "" : "s"} — they will also be marked completed and paid.`);
+    }
+    lines.push("");
+    if (money > 0) lines.push(`Money added to Unallocated budget: +$${money.toLocaleString("en-US")}`);
+    if (gear.length) lines.push(`Gear added to inventory (${gear.length}): ${gear.join(", ")}`);
+    if (!money && !gear.length) lines.push("No money or gear rewards on these objectives.");
+    lines.push("", "A backup is made before saving.");
+    return confirm(lines.join("\n"));
+  };
   const anyUnpaid = data.sponsors.some(s => s.goals.some(g => !g.paid));
   const anyIncomplete = data.sponsors.some(s => s.goals.some(g => !g.paid && (!g.done || (g.target !== null && g.current !== g.target))));
   $("spCompleteAllBtn").disabled = !anyIncomplete;
@@ -2847,7 +2870,8 @@ async function openIncome() {
   });
   $("spClaimAllBtn").onclick = guard(async () => {
     if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
-    if (!confirm("Claim all unpaid sponsor rewards now?\n\nMoney rewards are added to your Unallocated budget and gear rewards are added to your inventory. A backup is made first.")) return;
+    const allGoals = data.sponsors.flatMap(s => s.goals);
+    if (!confirmSponsorClaim(allGoals, "all sponsors")) return;
     status("Claiming all sponsor rewards…");
     const res = await api("sponsorClaim", {}, { stamp });
     clearEdits();
@@ -2878,9 +2902,12 @@ async function openIncome() {
         clearEdits();
         await openIncome();
         status(`Completed ${res.count} objective${res.count === 1 ? "" : "s"} for ${s.name}. A backup was made first.`, "ok");
-      }) }, "Complete all") : "",
-      spUnpaid ? el("button", { type: "button", className: "small primary", onclick: guard(async () => {
+      }) }, "Complete all", expBadgeEl()) : "",
+      spUnpaid ? el("button", { type: "button", className: "small primary",
+        title: "Claims all unpaid objectives for this sponsor (including unfinished ones), adding money to your Unallocated budget and gear to your inventory.",
+        onclick: guard(async () => {
         if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+        if (!confirmSponsorClaim(s.goals, s.name)) return;
         status(`Claiming rewards for ${s.name}…`);
         const res = await api("sponsorClaim", {}, { stamp, sponsorId: s.id });
         clearEdits();
@@ -2889,7 +2916,7 @@ async function openIncome() {
         if (res.moneyAdded) parts.push(`+$${res.moneyAdded.toLocaleString("en-US")}`);
         if (res.itemsAdded) parts.push(`+${res.itemsAdded} gear`);
         status(parts.join(" · ") + ". A backup was made first.", "ok");
-      }) }, "Claim all") : "",
+      }) }, "Claim all", expBadgeEl()) : "",
       el("button", { type: "button", className: "small", onclick: () => pickAndUploadAsset({ type: "Sponsors", key: s.id, altKeys: [s.name], label: s.name, onDone: refreshSp }) }, spCustom ? "Replace logo" : "Upload logo"),
       spCustom ? el("button", { type: "button", className: "small", onclick: guard(() => resetAssetToDefault({ type: "Sponsors", key: s.id, altKeys: [s.name], label: s.name, onDone: refreshSp })) }, "Reset logo") : "",
       el("button", { type: "button", className: "small danger", onclick: guard(async () => {
@@ -2919,15 +2946,18 @@ async function openIncome() {
         rewardEl = sel;
       }
       const progParts = [];
-      const claimBtn = !g.paid ? el("button", { type: "button", className: "small primary", onclick: guard(async () => {
+      const claimBtn = !g.paid ? el("button", { type: "button", className: "small primary",
+        title: "Claims this objective (including if unfinished), adding its reward to your Unallocated budget or gear inventory.",
+        onclick: guard(async () => {
         if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
+        if (!confirmSponsorClaim([g], `${s.name}, Objective ${i + 1}`)) return;
         status("Claiming objective…");
         const res = await api("sponsorClaim", {}, { stamp, key: g.key });
         clearEdits();
         await openIncome();
         const extra = res.moneyAdded ? ` (+$${res.moneyAdded.toLocaleString("en-US")})` : res.itemsAdded ? " (+1 gear item)" : "";
         status(`Objective claimed${extra}. A backup was made first.`, "ok");
-      }) }, "Claim") : "";
+      }) }, "Claim", expBadgeEl()) : "";
       const resetBtn = (g.paid || g.done) ? el("button", { type: "button", className: "small", onclick: guard(async () => {
         if (dirty() && !confirm("Unsaved changes will be discarded. Continue?")) return;
         status("Resetting objective…");
